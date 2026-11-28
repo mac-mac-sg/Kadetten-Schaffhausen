@@ -152,12 +152,12 @@ Richtung «Abend» (Spielkarte mit Hallenfoto, schmale Anzeigetafel-Ziffern, ruh
 |---|---|
 | `js/main.js` | setzt nur zusammen: Datendienst, Speicher, Ansichten, Steuermodule |
 | `js/shell.js` | Hülle: Navigation (Verlauf, Scrollposition, Fokus), Zeichnen, Klick-Verteiler |
-| `js/controllers/*.js` | je ein Steuermodul pro Bereich: `story` (Geschichten mit Zeitsteuerung), `cards` (Karten abholen, Fächer, Umdrehen), `wissen` (Nachladen, Regel-Blatt), `personal` (Darstellung, Lieblingsspieler, Tipp, Quiz, Installieren), `push`, `votes`, `sharing`, `gestures` (Halten und Wischen) |
+| `js/controllers/*.js` | je ein Steuermodul pro Bereich: `story` (Geschichten mit Zeitsteuerung), `cards` (Karten abholen, Fächer, Umdrehen), `wissen` (Nachladen, Regel-Blatt), `personal` (Darstellung, Lieblingsspieler, Tipp, Quiz, Installieren), `duell` (7-Meter-Duell: Wischen, Tippen, Weiter), `push`, `votes`, `sharing`, `gestures` (Halten und Wischen) |
 | `js/views/*.js` | Ansichten, reine Funktionen ohne Seitenzugriff |
 
 Ein Steuermodul meldet seine Klick-Aktionen als `[data-Attribut, Funktion]` an (`actions`) und kann `beforeRender`, `afterRender`, `onEnter` und `beforeNavigate` nutzen; Details im Kopf von `shell.js`. Neue Bedienung kommt als Aktion in das passende Steuermodul, nicht in `main.js`.
 
-**Browser-Test:** `npm run test:browser` (nach `npm run build:pages`; Chromium einmalig mit `npx playwright install chromium`) prüft die Bedienung in echtem Chromium gegen `dist/client` mit nachgebildetem Datendienst und festem Datum: Navigation, Tickets-Marke, Filter, Lieblingsspieler, Tipp, Hallenbesuch, Quiz, Sammelkarten, Wissen, Geschichten mit Pause und «Bewegung reduzieren». In CI läuft er als eigener Auftrag «browser».
+**Browser-Test:** `npm run test:browser` (nach `npm run build:pages`; Chromium einmalig mit `npx playwright install chromium`) prüft die Bedienung in echtem Chromium gegen `dist/client` mit nachgebildetem Datendienst und festem Datum: Navigation, Tickets-Marke, Filter, Lieblingsspieler, Tipp, Hallenbesuch, Quiz, 7-Meter-Duell, Sammelkarten, Wissen, Geschichten mit Pause und «Bewegung reduzieren». In CI läuft er als eigener Auftrag «browser».
 
 | Teil | Umsetzung |
 |---|---|
@@ -419,3 +419,14 @@ Der Kader gliedert sich in zwei Abschnitte mit Zwischentitel im Stil der übrige
 
 - Daten: `src/kadetten/data/staff.js` (Name, Rolle, Reihenfolge wie auf kadettensh.ch/1-mannschaft/: Trainer, Assistenztrainer, Torhütertrainer, zwei Betreuer, Physio, Präsident, Manager/Geschäftsführer). Fotos als eigene Kopien in `assets/staff/<id>.webp` (600 × 400, wie die Spielerfotos; nicht im Vorab-Cache).
 - Staff-Karten haben keine Rückennummer und kein Profil (nicht antippbar). Änderungen im Staff: `staff.js` und das Foto anpassen.
+
+## 7-Meter-Duell (28. November 2026)
+
+Mini-Spiel unter «Mein Bereich» (`#/duell`, Kachel nach der Quiz-Bilanz), Entwurf A im Design-Canvas «7-Meter-Duell». Fünf Würfe gegen einen Torhüter, danach das Ergebnis.
+
+- Werfen: vom Ball nach oben wischen (Richtung = Seite, langer Wisch = oben, schneller Wisch = hart) oder eine der sechs Zonen im Tor antippen (platziert; echte Knöpfe, auch mit Tastatur und Screenreader). Nach dem Wurf geht es nach gut 2 Sekunden von selbst weiter oder mit «Nächster Wurf».
+- Logik in `js/duell.js` (ohne Darstellung, Zufall austauschbar): Der Torhüter rät frei oder liest mit 40 % die bisher bevorzugte Seite. Richtige Ecke: platziert gehalten, hart zur Hälfte. Richtige Seite, falsche Höhe: 35 % gehalten (hart 15 %). Hart in eine Ecke geht in 12 % daneben.
+- Ansicht `js/views/duell.js`, Steuerung `js/controllers/duell.js` (Zustand in `ui.duell`). Die Wurf-Animation (Ball, Sprung mit kurzer Unschärfe, Reaktion, Stempel) läuft nur beim ersten Zeichnen; spätere Neuzeichnungen und «Bewegung reduzieren» zeigen den Endstand.
+- Ergebnis: grosse Zahl, Stempel (Eiskalt, Nervenstark, Solide, Ausbaufähig, Pech gehabt), Wurfbild im Mini-Tor, Bestwert, längste Torserie (läuft über Runden weiter), Trefferquote; Teilen als Text. Rekorde nur auf dem Gerät (`v2:app-duell`).
+- Torhüter: erfundene, KI-generierte Figur (keine Ähnlichkeit mit echten Spielern), 9 Posen als WebP mit Transparenz in `assets/torhueter/` (768 × 512, je rund 20 KB, im Vorab-Cache, damit das Spiel offline läuft). Der Bildrahmen entspricht dem Tor mit 40 cm Rand; das Tor zeichnet CSS darüber (Tor links 10,55 %, Breite 78,9 %, oben 14,26 %, Höhe 71,5 %). Weitere Posen (Heber, halbhoch, Ausfallschritt) sind erzeugt, aber noch nicht eingebunden.
+

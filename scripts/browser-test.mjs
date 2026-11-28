@@ -115,6 +115,52 @@ test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link'
   await page.close();
 });
 
+test('7-Meter-Duell: Tippen und Wischen werfen, nach fünf Würfen Ergebnis und Rekord auf dem Gerät', async () => {
+  const page = await open('/ich');
+  await page.click('[aria-labelledby="m-duell"] a[href="#/duell"]');
+  await page.waitForSelector('[data-duell-pitch]');
+  assert.equal(await page.locator('.band-sub a.back').getAttribute('href'), '#/ich');
+  const loaded = await page.$$eval('.duell-kp img', imgs => Promise.all(imgs.map(i => i.decode().then(() => i.naturalWidth))));
+  assert.deepEqual(loaded, Array(9).fill(768), 'alle Posen geladen');
+  // Antippen: platzierter Wurf; danach geht es von selbst weiter.
+  await page.click('[data-duell-zone="or"]');
+  assert.match(await page.textContent('[role="status"]'), /^(Tor oben rechts|Gehalten|Daneben)/);
+  assert.equal(await page.locator('[data-duell-zone]:disabled').count(), 6);
+  await page.waitForSelector('.band-k:has-text("Wurf 2 von 5")', {timeout: 4000});
+  // Wischen vom Ball nach links oben.
+  const ball = await page.locator('.duell-ball').boundingBox();
+  await page.mouse.move(ball.x + ball.width / 2, ball.y + ball.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ball.x - 60, ball.y - 120, {steps: 2});
+  await page.mouse.move(ball.x - 110, ball.y - 260, {steps: 2});
+  await page.mouse.up();
+  await page.waitForSelector('[data-duell="weiter"]');
+  assert.equal(await page.locator('.duell-dots i.on, .duell-dots i.miss').count(), 2);
+  assert.match(await page.getAttribute('.duell-ball', 'class'), /z-ol/);
+  await page.waitForTimeout(450); // Tippen direkt nach einem Wisch zählt bewusst nicht
+  // «Nächster Wurf» oder von selbst weiter (nach gut 2 Sekunden): der Knopf kann beim Klicken schon weg sein.
+  const next = async () => {
+    await page
+      .locator('[data-duell="weiter"]')
+      .click({timeout: 1000})
+      .catch(() => {});
+  };
+  for (const zone of ['ul', 'um', 'ur']) {
+    await next();
+    await page.click(`[data-duell-zone="${zone}"]:not([disabled])`);
+  }
+  await next();
+  await page.waitForSelector('.duell-result');
+  assert.equal(await page.locator('.duell-mark').count(), 5);
+  const record = await stored(page, 'v2:app-duell');
+  assert.equal(record.rounds, 1);
+  assert.equal(record.shots, 5);
+  await page.click('[data-duell="neu"]');
+  await page.waitForSelector('.band-k:has-text("Wurf 1 von 5")');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test('Navigation: Tab «Ich» und Wissen in Mein Bereich', async () => {
   const page = await open('/');
   await page.click('nav.nav a[href="#/ich"]');

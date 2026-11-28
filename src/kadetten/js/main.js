@@ -19,6 +19,7 @@ import {createCards} from './controllers/cards.js';
 import {createSharing} from './controllers/sharing.js';
 import {createPushController} from './controllers/push.js';
 import {createShop} from './controllers/shop.js';
+import {createDuell} from './controllers/duell.js';
 import {renderJetzt, renderNews} from './views/jetzt.js';
 import {renderSpiel} from './views/spiel.js';
 import {renderSaison} from './views/saison.js';
@@ -28,6 +29,7 @@ import {renderIch} from './views/ich.js';
 import {renderDatenschutz} from './views/datenschutz.js';
 import {renderArtikel} from './views/artikel.js';
 import {renderQuiz} from './views/quiz.js';
+import {renderDuell} from './views/duell.js';
 import {renderStart} from './views/start.js';
 import {renderRueckblick} from './views/rueckblick.js';
 import {renderMein, renderSammlung, renderKarte, renderNeu} from './views/sammlung.js';
@@ -73,6 +75,7 @@ const controllers = [
   createCards(ctx, gestures),
   createSharing(ctx),
   createShop(ctx),
+  createDuell(ctx, gestures),
   pushController
 ];
 
@@ -91,6 +94,7 @@ const VIEWS = {
   ich: renderIch,
   datenschutz: renderDatenschutz,
   quiz: renderQuiz,
+  duell: renderDuell,
   mein: renderMein,
   sammlung: renderSammlung,
   karte: renderKarte,
