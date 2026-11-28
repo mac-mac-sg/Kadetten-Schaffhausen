@@ -1001,3 +1001,67 @@ a.sk:active { transform: scale(.97); }
 .rowcard .sub-bar i { display: block; height: 100%; background: var(--c-accent); }
 .quizcard .grow { min-width: 0; }
 .quizcard .s { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 7-Meter-Duell (views/duell.js). Der Bildrahmen der Torhüter-Posen (3:2) entspricht dem Tor mit 40 cm Rand: Tor links 10,55 %,
+   Breite 78,9 %, oben 14,26 %, Höhe 71,5 %. Endzustand ohne Animation; .play spielt den Wurf einmal ab (nicht bei «Bewegung reduzieren»). */
+.duell-head { display: flex; align-items: center; gap: var(--s-3); margin-bottom: var(--s-3); }
+.duell-head .h3 { flex: 1; margin: 0; }
+.duell-dots { margin: 0; }
+.duell-dots i.miss { background: var(--c-graph-loss); }
+.duell-goals { font: italic 600 var(--fs-h1)/1 var(--f-display); color: var(--c-accent-text); min-width: 24px; text-align: right; }
+.duell-pitch { position: relative; padding: var(--s-5) var(--s-3) 24%; overflow: hidden; background: radial-gradient(120% 70% at 50% 15%, var(--c-tile), var(--c-black) 75%); touch-action: none; user-select: none; -webkit-user-select: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 calc(100% - 18px)); }
+.duell-pitch::after { content: ''; position: absolute; left: -10%; right: -10%; top: 78%; height: 60%; border: 3px solid var(--c-accent); border-bottom: 0; border-radius: 50%; opacity: .45; pointer-events: none; }
+.duell-frame { position: relative; aspect-ratio: 3 / 2; }
+.duell-net, .duell-posts, .duell-zones { position: absolute; left: 10.55%; top: 14.26%; width: 78.9%; height: 71.5%; box-sizing: border-box; }
+.duell-net { background: repeating-linear-gradient(45deg, var(--c-on-tile) 0 1px, transparent 1px 10px), repeating-linear-gradient(-45deg, var(--c-on-tile) 0 1px, transparent 1px 10px); opacity: .12; }
+.duell-posts { border: 6px solid; border-bottom: 0; border-image: repeating-linear-gradient(45deg, var(--c-live) 0 12px, var(--c-on-tile) 12px 24px) 6; margin: -6px; width: calc(78.9% + 12px); height: calc(71.5% + 6px); pointer-events: none; }
+.duell-kp { position: absolute; inset: 0; }
+.duell-kp .tw { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.duell-kp .tw.show, .duell-kp .tw.react { opacity: 1; }
+.duell-zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; z-index: 2; }
+.duell-zone { background: transparent; border: 0; padding: 0; cursor: crosshair; }
+.duell-zone:not(:disabled):hover, .duell-zone:focus-visible { background: var(--c-accent-20); outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.duell-zone:disabled { cursor: default; }
+.duell-ball { position: absolute; z-index: 3; left: 50%; top: 122%; width: 9%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 35% 35%, var(--c-on-tile), var(--c-on-tile) 30%, var(--c-accent) 31%, var(--c-accent) 58%, var(--c-ink) 60%); box-shadow: 0 6px 14px var(--c-ink-shadow-l); pointer-events: none; }
+.duell-ball[class*=' z-'] { left: var(--bx); top: var(--by); transform: translate(-50%, -50%) scale(.5); }
+.duell-ball.z-ol { --bx: 23.7%; --by: 32.1%; } .duell-ball.z-om { --bx: 50%; --by: 32.1%; } .duell-ball.z-or { --bx: 76.3%; --by: 32.1%; }
+.duell-ball.z-ul { --bx: 23.7%; --by: 67.9%; } .duell-ball.z-um { --bx: 50%; --by: 67.9%; } .duell-ball.z-ur { --bx: 76.3%; --by: 67.9%; }
+.duell-ball.out.z-ol, .duell-ball.out.z-ul { --bx: 5%; } .duell-ball.out.z-or, .duell-ball.out.z-ur { --bx: 95%; }
+.duell-ball.out.z-ol, .duell-ball.out.z-or { --by: 7%; }
+/* Gehalten: Der Ball prallt ab und liegt vor dem Tor. */
+.duell-ball.gehalten { top: 94%; }
+.duell-stamp { position: absolute; z-index: 4; left: 50%; top: -9%; padding: 2px var(--s-4); transform: translateX(-50%) rotate(-4deg); font: italic 600 var(--fs-xl)/1.1 var(--f-display); background: var(--c-on-tile); color: var(--c-ink); white-space: nowrap; pointer-events: none; }
+.duell-stamp.tor { background: var(--c-accent); }
+.duell-status { min-height: 2.8em; margin: var(--s-3) 0 var(--s-2); font: 500 var(--fs-body)/1.4 var(--f-text); }
+.duell .fine { margin-top: 0; }
+.play .tw.out { animation: duell-hold 10ms linear .34s backwards; }
+.play .tw.dive { animation: duell-dive .86s var(--ease) .32s; }
+.play .tw.react { animation: duell-late 1.18s step-end; }
+.play .duell-ball { animation: duell-fly .42s cubic-bezier(.2, .7, .3, 1) backwards; }
+.play .duell-ball.gehalten { animation: duell-save .95s linear backwards; }
+.play .duell-stamp { animation: duell-stamp .4s var(--ease) 1.05s backwards; }
+@keyframes duell-hold { from, to { opacity: 1; } }
+@keyframes duell-dive { 0% { opacity: 1; filter: blur(3px); transform: scale(1.03); } 30% { filter: blur(0); transform: none; } 100% { opacity: 1; } }
+@keyframes duell-late { from, to { opacity: 0; } }
+@keyframes duell-fly { from { left: 50%; top: 122%; transform: translate(-50%, -50%) scale(1); } }
+@keyframes duell-save { 0% { left: 50%; top: 122%; transform: translate(-50%, -50%) scale(1); animation-timing-function: cubic-bezier(.2, .7, .3, 1); } 44% { left: var(--bx); top: var(--by); transform: translate(-50%, -50%) scale(.5); animation-timing-function: ease-in; } }
+@keyframes duell-stamp { from { opacity: 0; transform: translateX(-50%) rotate(-4deg) scale(2); } }
+@media (prefers-reduced-motion: reduce) { .play .tw, .play .duell-ball, .play .duell-stamp { animation: none; } }
+.duell-result { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); padding: var(--s-5); background: var(--c-accent); color: var(--c-ink); }
+.duell-k { font: 600 var(--fs-meta)/1.2 var(--f-text); letter-spacing: .08em; text-transform: uppercase; }
+.duell-score { font: italic 600 var(--fs-score)/.85 var(--f-display); }
+.duell-verdict { padding: 2px var(--s-4); background: var(--c-ink); color: var(--c-accent); font: italic 600 var(--fs-h3)/1.2 var(--f-display); transform: rotate(-4deg); }
+.duell-new { font: 600 var(--fs-small)/1.3 var(--f-text); }
+.duell-map { position: relative; align-self: stretch; aspect-ratio: 3 / 2; max-height: 180px; margin: var(--s-3) 0; border: 6px solid var(--c-ink); border-bottom: 0; background: var(--c-accent-40); }
+.duell-mark { position: absolute; width: 28px; height: 28px; margin: -14px 0 0 -14px; display: grid; place-items: center; border-radius: 50%; font: 700 var(--fs-small)/1 var(--f-text); background: var(--c-ink); color: var(--c-on-tile); border: 2px solid var(--c-on-tile); box-sizing: border-box; }
+.duell-mark.tor { background: var(--c-on-tile); color: var(--c-ink); border-color: var(--c-ink); }
+.duell-mark.daneben { opacity: .55; }
+.duell-mark.z-ol { left: 16.7%; top: 25%; } .duell-mark.z-om { left: 50%; top: 25%; } .duell-mark.z-or { left: 83.3%; top: 25%; }
+.duell-mark.z-ul { left: 16.7%; top: 75%; } .duell-mark.z-um { left: 50%; top: 75%; } .duell-mark.z-ur { left: 83.3%; top: 75%; }
+.duell-mark.n1 { translate: 10px -8px; } .duell-mark.n2 { translate: -10px 8px; } .duell-mark.n3 { translate: 12px 10px; } .duell-mark.n4 { translate: -12px -10px; }
+.duell-kn { align-self: stretch; }
+.duell-kn .kn { background: var(--c-ink); }
+.duell-kn .kn .v { color: var(--c-tile-hot); } .duell-kn .kn .k { color: var(--c-tile-muted); }
+.duell-result .acts { align-self: stretch; }
+.duell-result .btn.pri { --fill: var(--c-ink); color: var(--c-on-tile); }
+.duell-result .btn:not(.pri) { color: var(--c-ink); }

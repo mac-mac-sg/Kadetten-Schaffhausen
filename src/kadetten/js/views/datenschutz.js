@@ -18,7 +18,7 @@ export function renderDatenschutz({analytics = ANALYTICS} = {}) {
       'Spieldaten stammen vom Schweizerischen Handballverband und der EHF, News, Bilder und Fanshop-Artikel von kadettensh.ch. Die Rechte liegen bei den jeweiligen Urhebern.'
     ])}
     ${block('ds-geraet', 'Was auf deinem Gerät bleibt', [
-      'Tipps, Sammelkarten, Quiz, Lieblingsspieler, «Meine Spiele», Darstellung, Warenkorb und die Angaben in der Kasse speichert die App nur im Browser dieses Geräts. Sie werden nicht übertragen.',
+      'Tipps, Sammelkarten, Quiz, Rekorde im 7-Meter-Duell, Lieblingsspieler, «Meine Spiele», Darstellung, Warenkorb und die Angaben in der Kasse speichert die App nur im Browser dieses Geräts. Sie werden nicht übertragen.',
       'Du löschst sie, indem du die Website-Daten der App im Browser löschst. Die Angaben der Kasse lassen sich dort auch einzeln löschen.'
     ])}
     ${block('ds-dienst', 'Was der Datendienst speichert', [
