@@ -248,7 +248,7 @@ Nicht gegen die Quelle geprüft: die Bezeichnung der Playoff-Spiele (im November
 
 ### Sammelkarten und Mein Bereich (14. November 2026)
 
-`#/ich` ist «Mein Bereich» mit Quiz-Bilanz und Sammelkarten, die Einstellungen liegen unter `#/ich/einstellungen`. 112 Karten zu Kader, Geschichte, Orten, Titeln, legendären Spielen, Legenden, Trainern und Machern, dazu Momentkarten für besuchte Heimspiele. Karten gibt es für Quiz, Tipps, Hallenbesuche und live verfolgte Spiele, ohne Konto und ohne Doppelte. Details, Regeln und Quellen: [sammelkarten.md](sammelkarten.md).
+`#/ich` ist «Mein Bereich» mit Quiz-Bilanz und Sammelkarten, die Einstellungen liegen unter `#/ich/einstellungen`. 113 Karten zu Kader, Geschichte, Orten, Titeln, legendären Spielen, Legenden (darunter das «Meister-Trikot»), Trainern und Machern, dazu Momentkarten für besuchte Heimspiele. Karten gibt es für Quiz, Tipps, Hallenbesuche und live verfolgte Spiele, ohne Konto und ohne Doppelte. Details, Regeln und Quellen: [sammelkarten.md](sammelkarten.md).
 
 ### Spielort (15. November 2026)
 
