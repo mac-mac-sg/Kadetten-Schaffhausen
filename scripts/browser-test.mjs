@@ -116,10 +116,10 @@ test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link'
 });
 
 test('7-Meter-Duell: Tippen und Wischen werfen, nach fünf Würfen Ergebnis und Rekord auf dem Gerät', async () => {
-  const page = await open('/ich');
-  await page.click('[aria-labelledby="m-duell"] a[href="#/duell"]');
+  const page = await open('/ich/einstellungen');
+  await page.click('.duell-egg a[href="#/duell"]');
   await page.waitForSelector('[data-duell-pitch]');
-  assert.equal(await page.locator('.band-sub a.back').getAttribute('href'), '#/ich');
+  assert.equal(await page.locator('.band-sub a.back').getAttribute('href'), '#/ich/einstellungen');
   const loaded = await page.$$eval('.duell-kp img', imgs => Promise.all(imgs.map(i => i.decode().then(() => i.naturalWidth))));
   assert.deepEqual(loaded, Array(9).fill(768), 'alle Posen geladen');
   // Antippen: platzierter Wurf; danach geht es von selbst weiter.

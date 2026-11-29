@@ -422,7 +422,7 @@ Der Kader gliedert sich in zwei Abschnitte mit Zwischentitel im Stil der übrige
 
 ## 7-Meter-Duell (28. November 2026)
 
-Mini-Spiel unter «Mein Bereich» (`#/duell`, Kachel nach der Quiz-Bilanz), Entwurf A im Design-Canvas «7-Meter-Duell». Fünf Würfe gegen einen Torhüter, danach das Ergebnis.
+Mini-Spiel (`#/duell`), seit 29. November 2026 nur über einen kleinen Knopf «7-Meter-Duell» in den Einstellungen (Abschnitt App, unter dem Hinweis zur Fan-App) erreichbar; «Zurück» führt zu den Einstellungen. Entwurf A im Design-Canvas «7-Meter-Duell». Fünf Würfe gegen einen Torhüter, danach das Ergebnis.
 
 - Werfen: vom Ball nach oben wischen (Richtung = Seite, langer Wisch = oben, schneller Wisch = hart) oder eine der sechs Zonen im Tor antippen (platziert; echte Knöpfe, auch mit Tastatur und Screenreader). Nach dem Wurf geht es nach gut 2 Sekunden von selbst weiter oder mit «Nächster Wurf».
 - Logik in `js/duell.js` (ohne Darstellung, Zufall austauschbar): Der Torhüter rät frei oder liest mit 40 % die bisher bevorzugte Seite. Richtige Ecke: platziert gehalten, hart zur Hälfte. Richtige Seite, falsche Höhe: 35 % gehalten (hart 15 %). Hart in eine Ecke geht in 12 % daneben.
