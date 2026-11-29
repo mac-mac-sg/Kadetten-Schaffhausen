@@ -181,6 +181,7 @@ export function parentHash(hash, origin = null) {
     case 'sammlung':
     case 'neu':
     case 'shop':
+    case 'duell':
       return href.ich();
     case 'duell':
       return href.einstellungen();
