@@ -3,7 +3,8 @@
 // Nur belegte Angaben; was eine Quelle nicht sagt, steht nicht auf der Karte.
 //
 // Felder: id, art (titel, spiel, ort, trainer, macher, legende), title, kicker, big (grosse Zahl oder Jahr auf der Vorderseite),
-// text (Rückseite), facts ([[Bezeichnung, Wert]]), image (nur Archivbilder des Vereins oder Bilder der App), src (Quellen-Kürzel).
+// text (Rückseite), facts ([[Bezeichnung, Wert]]), image (nur Archivbilder des Vereins oder Bilder der App, z. B. assets/karten/),
+// src (Quellen-Kürzel).
 
 const WALL = 'https://kadettensh.ch/wp-content/uploads/2025/12/';
 
@@ -598,6 +599,16 @@ const legenden = [
     big: 'CH',
     text: 'Schweizer Nationalspieler, spielte für TV Suhr, die Kadetten und GC. Später wurde er Tourismusdirektor von Arosa.',
     src: 'wp'
+  },
+  {
+    id: 'l-meister-trikot',
+    art: 'legende',
+    title: 'Meister-Trikot',
+    kicker: 'Torhütertrikot · Nr. 1',
+    big: '1',
+    text: 'Rotes Torhütertrikot mit der Nummer 1, dem Kadetten-Wappen und weissen Streifen an den Ärmeln. Das Bild ist eine KI-generierte Illustration.',
+    image: 'assets/karten/meister-trikot.webp',
+    src: 'ki'
   }
 ];
 
@@ -609,5 +620,6 @@ export const SOURCES = {
   kader: 'kadettensh.ch, Spielerprofile',
   mp: 'Matchprogramm 2026/27',
   wp: 'Wikipedia',
-  ehf: 'EHF-Archiv'
+  ehf: 'EHF-Archiv',
+  ki: 'Illustration, KI-generiert'
 };

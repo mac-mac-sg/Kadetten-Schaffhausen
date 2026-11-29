@@ -21,7 +21,9 @@ import {
   recordRound,
   quote
 } from '../src/kadetten/js/duell.js';
-import {renderDuell, duellTile, shotText} from '../src/kadetten/js/views/duell.js';
+import {renderDuell, shotText} from '../src/kadetten/js/views/duell.js';
+import {renderIch} from '../src/kadetten/js/views/ich.js';
+import {renderMein} from '../src/kadetten/js/views/sammlung.js';
 
 const seq = values => {
   let i = 0;
@@ -34,10 +36,10 @@ const memory = () => {
 const doc = view => parseHTML('<html><body>' + String(view) + '</body></html>').document;
 const shot = (zone, result, guess = zone, power = 'platziert') => ({zone, result, guess, power});
 
-test('Duell: Route #/duell unter «Mein Bereich», Zurück führt dorthin', () => {
+test('Duell: Route #/duell unter den Einstellungen, Zurück führt dorthin', () => {
   assert.deepEqual(parseRoute('#/duell'), {area: null, view: 'duell'});
   assert.equal(href.duell(), '#/duell');
-  assert.equal(parentHash('#/duell'), '#/ich');
+  assert.equal(parentHash('#/duell'), '#/ich/einstellungen');
 });
 
 test('Duell: Posen für jede Zone, Bilder liegen als eigene Kopien bei (klein, WebP)', () => {
@@ -184,8 +186,17 @@ test('Duell-Ansicht: Ergebnis mit Zahl, Stempel, Wurfbild, Rekorden und Teilen',
   assert.match(d.body.textContent, /erfundene, KI-generierte Figur/);
 });
 
-test('Duell: Kachel in «Mein Bereich» führt ins Spiel', () => {
-  const d = doc(duellTile());
-  assert.equal(d.querySelector('a').getAttribute('href'), '#/duell');
-  assert.match(d.body.textContent, /Fünf Würfe gegen den Torhüter/);
+test('Duell: nur über einen kleinen Knopf in den Einstellungen erreichbar, nicht in «Mein Bereich»', () => {
+  const settings = doc(renderIch({theme: 'system', state: {data: null}, ui: {}, now: Date.now()}));
+  const link = settings.querySelector('.duell-egg a');
+  assert.equal(link.getAttribute('href'), '#/duell');
+  assert.equal(link.textContent, '7-Meter-Duell');
+  const mein = doc(renderMein({state: {data: null}, now: Date.now(), ui: {}}));
+  assert.equal(mein.querySelector('a[href="#/duell"]'), null);
+  assert.equal(
+    doc(renderDuell({ui: {duell: {shots: []}}}))
+      .querySelector('.band-sub a.back')
+      .getAttribute('href'),
+    '#/ich/einstellungen'
+  );
 });

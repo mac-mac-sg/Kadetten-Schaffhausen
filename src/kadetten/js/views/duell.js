@@ -4,7 +4,7 @@ import {html} from '../text.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {SHOTS, ZONES, DIVE, POSES, poseSrc, zoneLabel, goals, verdict, duellStats, quote} from '../duell.js';
-import {subBand, backLink, sectionHead} from './parts.js';
+import {subBand, backLink} from './parts.js';
 
 const RESULT = {tor: 'Tor!', gehalten: 'Gehalten', daneben: 'Daneben'};
 
@@ -92,10 +92,10 @@ export function renderDuell({ui}) {
   const n = d.shots.length,
     shot = d.current;
   if (d.done)
-    return html`${subBand(backLink('Mein Bereich', href.ich()), '7-Meter-Duell', 'Runde vorbei')}${result(d)}
+    return html`${subBand(backLink('Einstellungen', href.einstellungen()), '7-Meter-Duell', 'Runde vorbei')}${result(d)}
     <section class="sec"><p class="fine">Der Torhüter ist eine erfundene, KI-generierte Figur. Rekorde bleiben auf diesem Gerät.</p></section>`;
   const last = shot || d.shots.at(-1);
-  return html`${subBand(backLink('Mein Bereich', href.ich()), '7-Meter-Duell', `Wurf ${Math.min(n + (shot ? 0 : 1), SHOTS)} von ${SHOTS}`)}
+  return html`${subBand(backLink('Einstellungen', href.einstellungen()), '7-Meter-Duell', `Wurf ${Math.min(n + (shot ? 0 : 1), SHOTS)} von ${SHOTS}`)}
     <section class="sec duell" aria-labelledby="d-spiel">
       <div class="duell-head"><h2 class="h3" id="d-spiel">Du gegen den Torhüter</h2>${shotDots(d.shots)}<b class="duell-goals num" aria-label="${`${goals(d.shots)} Tore`}">${goals(d.shots)}</b></div>
       ${pitch(d)}
@@ -106,13 +106,4 @@ export function renderDuell({ui}) {
           : html`<p class="fine">Wischen: Richtung wählt die Ecke, ein langer Wisch geht hoch, ein schneller ist hart (schwerer zu halten, aber öfter daneben). Tippen wirft platziert.</p>`
       }
     </section>`;
-}
-
-/** Kachel in «Mein Bereich». */
-export function duellTile() {
-  const stats = duellStats();
-  return html`<section class="sec" aria-labelledby="m-duell">${sectionHead('7-Meter-Duell', '', '', 'm-duell')}
-    <a class="card rowcard tile" href="${href.duell()}"><b class="fig qno num">${stats.rounds ? stats.best + '/' + SHOTS : '7m'}</b><span class="grow"><span class="t">${
-      stats.rounds ? 'Nochmals werfen' : 'Fünf Würfe gegen den Torhüter'
-    }</span><span class="s">${stats.rounds ? `Bestwert · ${stats.rounds} ${stats.rounds === 1 ? 'Runde' : 'Runden'} gespielt` : 'Wischen oder tippen, eine Runde dauert eine Minute'}</span></span>${icon('go')}</a></section>`;
 }

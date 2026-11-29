@@ -248,7 +248,7 @@ Nicht gegen die Quelle geprüft: die Bezeichnung der Playoff-Spiele (im November
 
 ### Sammelkarten und Mein Bereich (14. November 2026)
 
-`#/ich` ist «Mein Bereich» mit Quiz-Bilanz und Sammelkarten, die Einstellungen liegen unter `#/ich/einstellungen`. 112 Karten zu Kader, Geschichte, Orten, Titeln, legendären Spielen, Legenden, Trainern und Machern, dazu Momentkarten für besuchte Heimspiele. Karten gibt es für Quiz, Tipps, Hallenbesuche und live verfolgte Spiele, ohne Konto und ohne Doppelte. Details, Regeln und Quellen: [sammelkarten.md](sammelkarten.md).
+`#/ich` ist «Mein Bereich» mit Quiz-Bilanz und Sammelkarten, die Einstellungen liegen unter `#/ich/einstellungen`. 113 Karten zu Kader, Geschichte, Orten, Titeln, legendären Spielen, Legenden (darunter das «Meister-Trikot»), Trainern und Machern, dazu Momentkarten für besuchte Heimspiele. Karten gibt es für Quiz, Tipps, Hallenbesuche und live verfolgte Spiele, ohne Konto und ohne Doppelte. Details, Regeln und Quellen: [sammelkarten.md](sammelkarten.md).
 
 ### Spielort (15. November 2026)
 
@@ -422,7 +422,7 @@ Der Kader gliedert sich in zwei Abschnitte mit Zwischentitel im Stil der übrige
 
 ## 7-Meter-Duell (28. November 2026)
 
-Mini-Spiel unter «Mein Bereich» (`#/duell`, Kachel nach der Quiz-Bilanz), Entwurf A im Design-Canvas «7-Meter-Duell». Fünf Würfe gegen einen Torhüter, danach das Ergebnis.
+Mini-Spiel (`#/duell`), seit 29. November 2026 nur über einen kleinen Knopf «7-Meter-Duell» in den Einstellungen (Abschnitt App, unter dem Hinweis zur Fan-App) erreichbar; «Zurück» führt zu den Einstellungen. Entwurf A im Design-Canvas «7-Meter-Duell». Fünf Würfe gegen einen Torhüter, danach das Ergebnis.
 
 - Werfen: vom Ball nach oben wischen (Richtung = Seite, langer Wisch = oben, schneller Wisch = hart) oder eine der sechs Zonen im Tor antippen (platziert; echte Knöpfe, auch mit Tastatur und Screenreader). Nach dem Wurf geht es nach gut 2 Sekunden von selbst weiter oder mit «Nächster Wurf».
 - Logik in `js/duell.js` (ohne Darstellung, Zufall austauschbar): Der Torhüter rät frei oder liest mit 40 % die bisher bevorzugte Seite. Richtige Ecke: platziert gehalten, hart zur Hälfte. Richtige Seite, falsche Höhe: 35 % gehalten (hart 15 %). Hart in eine Ecke geht in 12 % daneben.

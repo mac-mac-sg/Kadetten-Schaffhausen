@@ -12,7 +12,7 @@ Stand 14. November 2026. Konzept und Skizzen: Design-Canvas, Bretter «Mein Bere
 
 ## Karten
 
-112 feste Karten plus Momentkarten (eine je besuchtem Heimspiel).
+113 feste Karten plus Momentkarten (eine je besuchtem Heimspiel).
 
 | Art | Anzahl | Seltenheit | Inhalt |
 |---|---|---|---|
@@ -21,7 +21,7 @@ Stand 14. November 2026. Konzept und Skizzen: Design-Canvas, Bretter «Mein Bere
 | Orte | 4 | Standard | BBC Arena, Zelt der Messe Frauenfeld, Kleinfeld im Freien, Kadetten-Hütte |
 | Titel | 27 | Spezial | 15 Meistertitel, 11 Cupsiege, Supercup-Rekord |
 | Spiele | 13 | Spezial | Legendäre Spiele 1974 bis 2017 |
-| Legenden | 20 | Legende | Ehemalige Spieler |
+| Legenden | 21 | Legende | Ehemalige Spieler und das «Meister-Trikot» (Torhütertrikot Nr. 1, KI-generierte Illustration in `assets/karten/`) |
 | Trainer | 11 | Legende | Von Giorgio Behr (1970er) bis Jonas Wille (2026/27) |
 | Macher | 8 | Legende | Präsidenten und Verantwortliche |
 
@@ -49,6 +49,7 @@ Jede Aussage auf einer Karte stützt sich auf mindestens eine dieser Quellen (K�
 
 - `ks`: https://kadettensh.ch/geschichte/ (Vereinsgeschichte, Wall of Fame, Archivbilder unter `wp-content/uploads/2025/12/`). Grundlage für frühe Jahre, Trainer bis 2010, Präsidenten und Orte.
 - `mp`: Matchprogramm 2026/27, https://kadettensh.ch/wp-content/downloads/Matchprogramm_Kadetten_QHL.pdf (Titeljahre, Staff 2026/27, Vorwort von Giorgio Behr und Jonas Wille).
+- `ki`: KI-generierte Illustration (nur Bild, keine Angaben aus der Illustration übernommen)
 - `wp`: Wikipedia (de), Artikel «Kadetten Schaffhausen» (Europacup-Resultate 1993 bis 2017, Saisonrückblick, ehemalige Spieler), «BBC Arena» und die Personenartikel der Legenden und Trainer (Stationen und Titel mit den Kadetten).
 - `ehf`: https://history.eurohandball.com/ec/ehfc/men/2009-10/round/7/Final (EHF-Cup-Final 2010).
 - `kader`: Spielerprofile auf kadettensh.ch (wie `data/squad.js`).

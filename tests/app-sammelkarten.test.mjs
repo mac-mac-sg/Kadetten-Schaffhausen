@@ -159,3 +159,12 @@ test('Kartenansicht: Vorder- und Rückseite liegen für die Drehung übereinande
   assert.match(out, /data-flipcard="k-10" role="button" tabindex="0" aria-pressed="true"/);
   delete globalThis.localStorage;
 });
+
+test('Sammelkarten: «Meister-Trikot» ist eine Legendenkarte mit eigenem Bild und Hinweis auf die KI-Illustration', async () => {
+  const {existsSync} = await import('node:fs');
+  const card = DECK.find(c => c.id === 'l-meister-trikot');
+  assert.equal(card.title, 'Meister-Trikot');
+  assert.equal(rarityOf(card), 'legende');
+  assert.ok(existsSync('src/kadetten/' + card.image));
+  assert.match(card.text, /KI-generierte Illustration/);
+});

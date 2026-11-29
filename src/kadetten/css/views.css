@@ -1065,3 +1065,6 @@ a.sk:active { transform: scale(.97); }
 .duell-result .acts { align-self: stretch; }
 .duell-result .btn.pri { --fill: var(--c-ink); color: var(--c-on-tile); }
 .duell-result .btn:not(.pri) { color: var(--c-ink); }
+/* Unauffälliger Zugang zum 7-Meter-Duell in den Einstellungen (Abschnitt App). */
+.duell-egg { display: flex; margin-top: var(--s-3); }
+.duell-egg .chip { min-height: 32px; padding: 0 var(--s-3); font-size: var(--fs-meta); }
