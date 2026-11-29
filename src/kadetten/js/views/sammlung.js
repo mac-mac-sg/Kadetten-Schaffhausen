@@ -2,7 +2,6 @@
 import {recapTeaser} from './rueckblick.js';
 import {cartCount} from '../shop.js';
 import {shopTile} from './shop.js';
-import {duellTile} from './duell.js';
 import {html} from '../text.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
@@ -185,7 +184,6 @@ export function renderMein({state, now, ui = {}}) {
         <span class="card kn"><span class="v num">${quiz.quote === null ? '–' : quiz.quote + ' %'}</span><span class="k">richtig beantwortet</span></span>
         <span class="card kn"><span class="v num">${quiz.perfect}</span><span class="k">${quiz.perfect === 1 ? 'Woche' : 'Wochen'} ohne Fehler</span></span>
       </div></section>
-    ${duellTile()}
     <section class="sec" aria-labelledby="m-karten">${sectionHead('Sammelkarten', 'Alle Karten', href.sammlung(), 'm-karten')}
       <a class="card rowcard tile" href="${href.sammlung()}"><b class="fig qno num">${prog.have}</b><span class="grow"><span class="t">Sammelkarten</span><span class="s">von ${prog.total} · ${rarityText(prog)}</span><span class="sub-bar" aria-hidden="true"><i data-style="${'width:' + Math.max(1, Math.round((prog.have / prog.total) * 100)) + '%'}"></i></span></span>${icon('go')}</a>
       ${latest.length ? html`<div class="sk-row${ui.enter ? ' enter' : ''}">${latest.map(c => cardFront(c, {size: 'sm'}))}</div>` : ''}
