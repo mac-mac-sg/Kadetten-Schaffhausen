@@ -2,10 +2,13 @@
 // Wurf geht es nach kurzer Zeit von selbst weiter. Zustand in ui.duell: {shots, current, anim, done, record}.
 import {SHOTS, shoot, swipeShot, recordRound, isZone} from '../duell.js';
 
+import {mountSimulator, newSimulation} from '../simulator-scene.js';
+
 const NEXT_MS = 2200;
 const fresh = () => ({shots: [], current: null, anim: false, done: false, record: null});
 
 export function createDuell({app, ui, render}, gestures) {
+  let unmount;
   let timer = null,
     start = null;
   const here = () => /^#\/duell\/?$/.test(location.hash);
@@ -52,6 +55,13 @@ export function createDuell({app, ui, render}, gestures) {
 
   return {
     actions: [
+      [
+        'data-simulator',
+        el => {
+          ui.simulator = el.dataset.simulator === 'start' ? newSimulation() : null;
+          render();
+        }
+      ],
       ['data-duell-zone', el => throwAt(el.dataset.duellZone, 'platziert'), {ignoreAfterSwipe: true}],
       [
         'data-duell',
@@ -72,9 +82,14 @@ export function createDuell({app, ui, render}, gestures) {
     },
     // Die Wurf-Animation läuft nur beim ersten Zeichnen; spätere Neuzeichnungen zeigen den Endstand.
     afterRender(route) {
+      unmount?.();
+      const canvas = route.view === 'duell' && app.querySelector('[data-simulator-court]');
+      if (canvas) unmount = mountSimulator(canvas, ui.simulator, render);
       if (route.view === 'duell' && ui.duell?.anim) ui.duell.anim = false;
     },
     beforeNavigate() {
+      unmount?.();
+      ui.simulator = null;
       if (ui.duell?.current) advance();
     }
   };

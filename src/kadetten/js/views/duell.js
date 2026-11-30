@@ -88,6 +88,20 @@ function result(d) {
 }
 
 export function renderDuell({ui}) {
+  if (ui.simulator) {
+    const {results} = ui.simulator,
+      done = results.length === SHOTS;
+    return html`${subBand(backLink('Einstellungen', href.einstellungen()), '7-Meter-Simulator', done ? 'Runde vorbei' : `Wurf ${results.length + 1} von ${SHOTS}`)}
+    <section class="sec duell"><div class="duell-head"><h2 class="h3">${done ? 'Ergebnis' : 'Deine Würfe'}</h2>${shotDots(results.map(r => ({result: r === 'Tor' ? 'tor' : 'miss'})))}<b class="duell-goals num">${results.filter(r => r === 'Tor').length}/5</b></div>
+    ${
+      done
+        ? html`<p>${results.join(' · ')}</p><button class="btn pri" data-simulator="start">Nochmals werfen</button>`
+        : html`<canvas class="simulator-court" data-simulator-court tabindex="0" aria-label="Siebenmeter werfen" aria-describedby="sim-help"></canvas>
+    <p role="status" class="duell-status">${results.length ? 'Letzter Wurf · ' + results.at(-1) : 'Bereit zum Wurf'}</p>
+    <p class="fine" id="sim-help">Vom unteren Spielfeld nach vorne wischen. Ein längerer Wisch zielt höher. Beim Loslassen wirfst du. Mit Tastatur über die Pfeiltasten zielen und mit Enter werfen.</p>`
+    }
+    <button class="btn" data-simulator="exit">Zum klassischen Duell</button></section>`;
+  }
   const d = ui.duell || {shots: []};
   const n = d.shots.length,
     shot = d.current;
@@ -105,5 +119,6 @@ export function renderDuell({ui}) {
           ? html`<div class="acts single"><button class="btn pri" type="button" data-duell="weiter">${n >= SHOTS ? 'Zum Ergebnis' : 'Nächster Wurf'}</button></div>`
           : html`<p class="fine">Wischen: Richtung wählt die Ecke, ein langer Wisch geht hoch, ein schneller ist hart (schwerer zu halten, aber öfter daneben). Tippen wirft platziert.</p>`
       }
+    ${!shot ? html`<button class="btn" data-simulator="start">Simulator ausprobieren</button>` : ''}
     </section>`;
 }
