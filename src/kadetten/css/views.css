@@ -1068,3 +1068,4 @@ a.sk:active { transform: scale(.97); }
 /* Unauffälliger Zugang zum 7-Meter-Duell in den Einstellungen (Abschnitt App). */
 .duell-egg { display: flex; margin-top: var(--s-3); }
 .duell-egg .chip { min-height: 32px; padding: 0 var(--s-3); font-size: var(--fs-meta); }
+.simulator-court { display: block; width: 100%; max-width: 34rem; aspect-ratio: 10 / 9; margin: .75rem auto; border-radius: 1rem; touch-action: none; }
