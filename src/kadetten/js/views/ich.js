@@ -107,7 +107,6 @@ export function renderIch({theme, state, ui, now}) {
         <p class="fine pad-top-s">${freshness.label} · Schweizer Zeit${freshness.stale ? ' · Aktualität bitte prüfen' : ''}</p>
       </details>
       <p class="fine pad-top">Inoffizielle Fan-App, kein Angebot von Kadetten Schaffhausen. Daten: kadettensh.ch, Schweizerischer Handball-Verband, EHF.${versionLabel() ? ' ' + versionLabel() + '.' : ''}</p>
-      <p class="duell-egg"><a class="chip" href="${href.duell()}">7-Meter-Duell</a></p>
       <details class="card more-card" id="i-bilder">
         <summary><span class="grow"><span class="t">Bildnachweise</span><span class="s">Fotos der Spielhallen</span></span></summary>
         <div class="list">${HALLEN.filter(h => h.author).map(h =>

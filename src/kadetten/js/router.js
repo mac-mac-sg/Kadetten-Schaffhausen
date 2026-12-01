@@ -63,8 +63,6 @@ export function parseRoute(hash = '') {
       return {area: null, view: 'start', step: /^[1-3]$/.test(second || '') ? Number(second) : 1};
     case 'quiz':
       return {area: null, view: 'quiz'};
-    case 'duell':
-      return {area: null, view: 'duell'};
     case 'shop':
       return /^\d{1,10}$/.test(second || '') ? {area: 'ich', view: 'produkt', id: second} : {area: 'ich', view: 'shop'};
     case 'warenkorb':
@@ -127,7 +125,6 @@ export const href = {
   karte: id => '#/sammlung/' + encodeURIComponent(id),
   neu: () => '#/sammlung/neu',
   quiz: () => '#/quiz',
-  duell: () => '#/duell',
   shop: () => '#/shop',
   produkt: id => '#/shop/' + encodeURIComponent(id),
   warenkorb: () => '#/warenkorb',
@@ -182,8 +179,6 @@ export function parentHash(hash, origin = null) {
     case 'neu':
     case 'shop':
       return href.ich();
-    case 'duell':
-      return href.einstellungen();
     case 'datenschutz':
       return href.einstellungen();
     case 'karte':
