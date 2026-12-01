@@ -263,9 +263,9 @@ export function renderJetzt({state, now, load, api, ui}) {
         <h2 class="sr" id="j-live">Live</h2>
         ${liveHero(game, own, state)}</section>
       ${own && ui?.votes ? liveVoteCard({game: own, vote: load('votes:' + own.id, () => ui.votes.status(own.id), 30000), mine: myVotes()[own.id]}) : ''}
+      ${newsAccess(data)}
       ${liveTableTeaser(data, {...game, league: game.league || own?.league})}
       ${liveScorers(game, own)}
-      ${newsAccess(data)}
       ${offline}`;
   }
 

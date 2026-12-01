@@ -135,7 +135,7 @@
 .band :focus-visible { outline-color: var(--c-ink); }
 
 /* Live-Kachel: schmale Anzeige über der Navigation, solange ein Kadetten-Spiel läuft (views/live-kachel.js). */
-.live-tile { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) - 8px); width: min(calc(100vw - 24px), 536px); transform: translateX(-50%); min-height: 62px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--s-2); align-items: center; padding: 6px var(--s-4) 6px var(--s-4); border-radius: 12px; overflow: hidden; background: var(--c-tile); color: var(--c-on-tile); box-shadow: 0 4px 16px var(--c-ink-glass-hover); }
+.live-tile { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s-2)); width: min(calc(100vw - 24px), 536px); transform: translateX(-50%); min-height: 62px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: var(--s-2); align-items: center; padding: 6px var(--s-4) 6px var(--s-4); border-radius: 12px; overflow: hidden; background: var(--c-tile); color: var(--c-on-tile); box-shadow: 0 4px 16px var(--c-ink-glass-hover); }
 .live-tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: repeating-linear-gradient(120deg, var(--c-accent) 0 3px, var(--c-tile) 3px 6px); }
 .live-tile .crest { grid-row: 1 / 3; background: none; }
 .live-tile .crest.own { width: 24px; height: 28px; }
@@ -146,7 +146,7 @@
 .live-tile .lt-detail .dot { width: 6px; height: 6px; background: var(--c-accent); }
 .live-tile.goal .lt-score { color: var(--c-tile-hot); }
 .live-tile:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
-html.has-tile main { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s-6) + 64px); }
+html.has-tile main { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s-6) + 72px); }
 /* Ticket-Marke in der Spieltagskarte: gleiche Höhe wie der Countdown, die Karte wächst nicht. */
 .hero-link.cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
 .meta.has-tk > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
