@@ -184,6 +184,14 @@ function newsBlock(data, count = 3) {
   </section>`;
 }
 
+/** Kompakter News-Zugang für Spieltag, Live und Nachspiel: die neueste Meldung und «Alle News», damit die News immer erreichbar bleiben. */
+function newsAccess(data) {
+  const story = (data.stories || [])[0];
+  return html`<section class="sec" aria-labelledby="j-news-kurz">
+    ${sectionHead('News', 'Alle News', href.news(), 'j-news-kurz')}
+    ${story ? html`<div class="news-rows">${storyRow(story)}</div>` : ''}</section>`;
+}
+
 function liveTableTeaser(data, match) {
   const table = liveTable(data.tables?.QHL, match);
   const own = table?.find(r => sameTeam(r.team, OWN_TEAM));
@@ -257,6 +265,7 @@ export function renderJetzt({state, now, load, api, ui}) {
       ${own && ui?.votes ? liveVoteCard({game: own, vote: load('votes:' + own.id, () => ui.votes.status(own.id), 30000), mine: myVotes()[own.id]}) : ''}
       ${liveTableTeaser(data, {...game, league: game.league || own?.league})}
       ${liveScorers(game, own)}
+      ${newsAccess(data)}
       ${offline}`;
   }
 
@@ -268,6 +277,7 @@ export function renderJetzt({state, now, load, api, ui}) {
         ${previewHero(game, now, {actions, status: waitingForLive(game, state, now)})}</section>
       ${matchdayStats(game, data)}
       ${tipFor(game, now)}
+      ${newsAccess(data)}
       ${offline}`;
   }
 
@@ -301,6 +311,7 @@ export function renderJetzt({state, now, load, api, ui}) {
         </section>`
           : ''
       }
+      ${newsAccess(data)}
       ${offline}`;
   }
 
