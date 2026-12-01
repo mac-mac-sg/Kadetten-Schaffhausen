@@ -295,3 +295,13 @@ test('Titelseite im Alltag: Saison, letztes Resultat und Quiz sind gleich hohe K
   assert.match(html, /<div class="card list tile">/);
   assert.match(html, /class="card rowcard tile" href="#\/quiz"/);
 });
+
+test('Titelseite: die News bleiben an Spieltagen, live und nach dem Spiel erreichbar', () => {
+  for (const moment of ['spieltag', 'live', 'nachspiel']) {
+    const out = render('#/', MOMENTS[moment]);
+    assert.match(out, /id="j-news-kurz"[\s\S]*href="#\/news"[^>]*>Alle News/, moment + ': Zugang zu «Alle News»');
+    assert.match(out, /news-rows[\s\S]*href="#\/news\//, moment + ': neueste Meldung');
+  }
+  // Im Alltag gibt es weiter den grossen News-Block, nicht den kompakten.
+  assert.doesNotMatch(render('#/', MOMENTS.alltag), /j-news-kurz/);
+});

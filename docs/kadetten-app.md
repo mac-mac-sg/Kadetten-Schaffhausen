@@ -410,7 +410,7 @@ Umgesetzt: Quiz-Bilanz in «Ich» als drei Kennzahl-Kacheln, Sammelkarten als Ze
 Konzept: Design-Canvas «Start je Spielzustand». Die Titelseite kannte die vier Zustände schon (`jetztState`: Alltag, Spieltag, Live, Nach dem Spiel); neu ist, dass jeder Zustand nur einen Fokus zeigt.
 
 - Neuigkeiten (grosse Bildgeschichte, «Kurz aus dem Verein») erscheinen nur im Alltag. Am Spieltag, live und nach dem Spiel fehlen sie.
-- Alltag: nächstes Spiel, Neuigkeiten, Saison, Letztes Resultat, Quiz.
+- Alltag: nächstes Spiel, Neuigkeiten, Saison, Letztes Resultat, Quiz. An Spieltagen, live und nach dem Spiel bleibt der Fokus auf dem Spiel; die neueste Meldung und «Alle News» folgen kompakt am Ende der Seite (seit 1. Dezember 2026), damit die News immer erreichbar sind.
 - Spieltag, Live und Nach dem Spiel sind sonst unverändert (Spielkarte, Tipp, Ausgangslage bzw. Live-Tabelle und Werfer bzw. Tabelle danach und nächstes Spiel).
 
 ## Kader: Staff (27. November 2026)
