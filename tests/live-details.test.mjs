@@ -325,3 +325,70 @@ test('EHF-Feed: ein unvollständiger Eintrag eines anderen Spiels stört weder L
   };
   assert.deepEqual(parseEhfLiveMatch(live).score, [5, 3]);
 });
+
+import {orientEhfTeamStats, getEhfDetails} from '../server/live.mjs';
+import {KNOWN_MATCHES} from '../scripts/lib/ehf-archive.mjs';
+
+const stat = (goals, shots) => ({
+  goals,
+  shots,
+  misses: shots - goals,
+  efficiency: 50,
+  sevenGoals: 0,
+  sevenShots: 0,
+  twoMinutes: 0,
+  warnings: 0,
+  disqualifications: 0,
+  technicalFaults: 0
+});
+const orient = (home, goals, shots) => ({home, goals, shots});
+
+test('EHF-Teamwerte mit vertauschten Seiten (Bukarest, 24:28) werden anhand der Spielerwerte zurückgetauscht', () => {
+  const players = [orient(true, 10, 20), orient(true, 14, 20), orient(false, 28, 48)];
+  const swapped = {home: stat(28, 48), guest: stat(24, 40), isLive: false};
+  const fixed = orientEhfTeamStats(swapped, players);
+  assert.equal(fixed.home.goals, 24);
+  assert.equal(fixed.guest.goals, 28);
+  assert.equal(fixed.isLive, false);
+  // Richtig geordnete Werte bleiben unverändert (dasselbe Objekt).
+  const straight = {home: stat(24, 40), guest: stat(28, 48), isLive: false};
+  assert.equal(orientEhfTeamStats(straight, players), straight);
+});
+
+test('EHF-Teamwerte: Remis entscheidet über die Würfe, unklare Lagen (laufendes Spiel, fehlende Werte) bleiben unverändert', () => {
+  const draw = [orient(true, 12, 25), orient(false, 12, 20)];
+  const swapped = {home: stat(12, 20), guest: stat(12, 25)};
+  assert.equal(orientEhfTeamStats(swapped, draw).home.shots, 25);
+  const same = {home: stat(12, 25), guest: stat(12, 20)};
+  assert.equal(orientEhfTeamStats(same, draw), same);
+  // Spieler- und Teamwerte ziehen im Spiel nicht gleichzeitig nach: kein Beleg, nichts tauschen.
+  const lag = {home: stat(13, 30), guest: stat(10, 20)};
+  assert.equal(orientEhfTeamStats(lag, [orient(true, 12, 29), orient(false, 10, 20)]), lag);
+  assert.equal(orientEhfTeamStats(lag, [orient(true, null, null), orient(false, 10, 20)]), lag);
+  assert.equal(orientEhfTeamStats(lag, null), lag);
+  assert.equal(orientEhfTeamStats(null, draw), null);
+});
+
+test('getEhfDetails liefert die Teamwerte in der Reihenfolge der Mannschaftslisten', async () => {
+  const side = (goals, shots) => ({totalGoals: goals, totalShots: shots, totalMisses: shots - goals, shotEfficiency: 50});
+  const roster = (id, goals, shots) => ({
+    players: [{id, shirtNumber: 7, isPlayer: true, person: {firstName: 'A', lastName: id}, score: {goals, shots}}]
+  });
+  const fetchFn = async url => ({
+    ok: true,
+    json: async () =>
+      String(url).includes('GetMatchDetailStatistic')
+        ? {isLive: false, homeStatistics: side(28, 48), guestStatistics: side(24, 40)}
+        : {matchDetails: {details: {homeTeam: roster('Heim', 24, 40), guestTeam: roster('Gast', 28, 48), venue: {}}}}
+  });
+  const details = await getEhfDetails('202711020901034', fetchFn);
+  assert.equal(details.teamStats.home.goals, 24);
+  assert.equal(details.teamStats.guest.goals, 28);
+  assert.equal(details.teamStats.guest.shots, 48);
+});
+
+test('Das Rückspiel in București ist als bekanntes EHF-Spiel hinterlegt (der Feed führt es nur am Spieltag)', () => {
+  const known = KNOWN_MATCHES['extra-ehl-20261201-csm-kadetten'];
+  assert.equal(known.matchId, '202711020901034');
+  assert.match(known.url, /\/202711020901034\//);
+});

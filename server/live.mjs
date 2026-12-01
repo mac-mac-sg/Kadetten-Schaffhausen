@@ -208,14 +208,38 @@ async function ehfJson(name, id, fetchFn = fetch) {
   if (!r.ok) throw Error('EHF ' + name + ' unavailable');
   return r.json();
 }
+/**
+ * Die EHF führt die Seiten der Teamwerte (GetMatchDetailStatistic) nicht immer wie die Mannschaftslisten (GetMatchDetails): Beim Spiel
+ * CSM București gegen Kadetten (1. Dezember 2026) stand «Heim» der Teamwerte für die Gäste. Die Spielerwerte stimmen mit der
+ * Mannschaftsliste überein; ihre Summen entscheiden, ob die Seiten getauscht werden. Ohne eindeutigen Beleg bleibt alles, wie es ist
+ * (zum Beispiel im laufenden Spiel, wenn Spieler- und Teamwerte nicht gleichzeitig nachziehen).
+ */
+export function orientEhfTeamStats(teamStats, players) {
+  if (!teamStats?.home || !teamStats?.guest || !Array.isArray(players) || !players.length) return teamStats;
+  const sum = (home, key) => {
+    const list = players.filter(p => p.home === home);
+    return list.length && list.every(p => Number.isInteger(p[key])) ? list.reduce((n, p) => n + p[key], 0) : null;
+  };
+  const verdict = key => {
+    const home = sum(true, key),
+      guest = sum(false, key);
+    if (home === null || guest === null) return null;
+    const keep = teamStats.home[key] === home && teamStats.guest[key] === guest,
+      swap = teamStats.home[key] === guest && teamStats.guest[key] === home;
+    return keep && !swap ? 'keep' : swap && !keep ? 'swap' : null;
+  };
+  // Tore entscheiden; bei Gleichstand der Tore (Remis) die Würfe.
+  const result = verdict('goals') || verdict('shots');
+  return result === 'swap' ? {...teamStats, home: teamStats.guest, guest: teamStats.home} : teamStats;
+}
 // Teamwerte und Spielerwerte werden unabhängig geholt; fällt eines aus, bleibt das andere erhalten.
 export async function getEhfDetails(id, fetchFn = fetch) {
   const [stats, players] = await Promise.allSettled([
     ehfJson('GetMatchDetailStatistic', id, fetchFn).then(parseEhfTeamStats),
     ehfJson('GetMatchDetails', id, fetchFn).then(d => ({players: parseEhfPlayers(d), spectators: parseEhfSpectators(d)}))
   ]);
-  const teamStats = stats.status === 'fulfilled' ? stats.value : null,
-    roster = players.status === 'fulfilled' ? players.value : null;
+  const roster = players.status === 'fulfilled' ? players.value : null,
+    teamStats = stats.status === 'fulfilled' ? orientEhfTeamStats(stats.value, roster?.players) : null;
   if (!teamStats && !roster) return {ok: false, updatedAt: null, events: null, players: null, teamStats: null};
   return {
     ok: true,
