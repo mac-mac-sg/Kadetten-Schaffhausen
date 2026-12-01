@@ -87,7 +87,7 @@ Abgenommen anhand der Skizzen in Graustufen (5. November 2026). Reihenfolge von 
 | Jetzt · Nachspiel | Endresultat mit Halbzeit und S/U/N · «Spielbericht» und «Resultat teilen» · Auszug aus dem Spielbericht · Tabelle danach · Nächstes Spiel |
 | Spielseite | Kopf mit Datum, Wettbewerb, Halle und Paarung; Zustandsanzeige Vorschau · Live · Bericht (wechselt automatisch) |
 | Spielseite · Vorschau | Ausgangslage mit Form beider Teams · Vorschau-Text · Direkte Duelle · Letzte Spiele beider Teams · Sender ↗ · Matchprogramm ↗ |
-| Spielseite · Live | Grosser Spielstand mit Phase, Spielzeit, Halbzeit · «Stand vor x s, alle 30 s» · Live-Tabelle · Hinweis «Spielbericht folgt nach Abpfiff» · Stand teilen |
+| Spielseite · Live | Grosser Spielstand mit Phase, Spielzeit, Halbzeit · «Stand vor x s» (Spielstand alle 5 s) · Live-Tabelle · Hinweis «Spielbericht folgt nach Abpfiff» · Stand teilen |
 | Spielseite · Bericht | Endresultat und Halbzeit · Torschützen (mit 7-m, verlinkt auf Spieler) · Teamvergleich Paraden, 7-m, Zeitstrafen · Tabelle danach · Artikel zum Spiel |
 | Saison | Umschalter Spielplan · Tabellen · Statistik |
 | Saison · Spielplan | Filter Alle/QHL/EHL/Cup/Test · Spiele nach Monat mit Resultat und S/U/N · springt zum nächsten Spiel |
@@ -104,7 +104,7 @@ Hauptnavigation unten: Jetzt, Saison, Team, Verein. «Ich» als Symbol oben rech
 | Bereich | Inhalt | Stand |
 |---|---|---|
 | Spiele | Spielplan aller Wettbewerbe (QHL, EHL, Cup, Testspiele) mit Datum, Zeit, Ort, Resultat und Halbzeitresultat | vorhanden |
-| | Live: Stand, Phase und Spielzeit | vorhanden (Abruf alle 30 Sekunden) |
+| | Live: Stand, Phase und Spielzeit | vorhanden (Spielstand alle 5 Sekunden, Team- und Spielerwerte alle 30 Sekunden) |
 | | Spielbericht nach dem Spiel | vorhanden (QHL, EHL) |
 | | Vorschau, direkte Duelle, letzte Spiele beider Teams | vorhanden |
 | | Matchprogramm (PDF) | vorhanden, wenn veröffentlicht |
@@ -120,7 +120,7 @@ Hauptnavigation unten: Jetzt, Saison, Team, Verein. «Ich» als Symbol oben rech
 ## Einschränkungen
 
 - **Keine Angaben zu Anreise, Türöffnung oder Abreise.**
-- **Live ohne Ereignisliste.** Der Live-Stand wird alle 30 Sekunden abgerufen. Angezeigt werden Spielstand, Phase, Halbzeit sowie laufend aktualisierte Team- und Spielerwerte (Entscheid 5.11.2026). Eine laufende Ereignisliste (Tor für Tor) gibt es bewusst nicht, obwohl der SHV sie liefern würde. Massgebend bleibt der bestätigte Spielbericht nach Abpfiff.
+- **Live ohne Ereignisliste.** Der Spielstand wird alle 5 Sekunden abgerufen (`LIVE_INTERVAL` in `live.js`, nur bei sichtbarer App und im Spielfenster), die Team- und Spielerwerte alle 30 Sekunden. Angezeigt werden Spielstand, Phase, Halbzeit sowie laufend aktualisierte Team- und Spielerwerte (Entscheid 5.11.2026). Eine laufende Ereignisliste (Tor für Tor) gibt es bewusst nicht, obwohl der SHV sie liefern würde. Massgebend bleibt der bestätigte Spielbericht nach Abpfiff.
 - Der letzte gültige Stand bleibt bei Ausfällen sichtbar; Live-Antworten werden nie aus dem Cache gezeigt.
 
 ## Gestaltung
@@ -162,7 +162,7 @@ Ein Steuermodul meldet seine Klick-Aktionen als `[data-Attribut, Funktion]` an (
 | Teil | Umsetzung |
 |---|---|
 | Quellen | `src/kadetten/`: `index.html`, `theme-init.js`, `manifest.webmanifest`, `sw.js`, `css/` (Layer `reset, tokens, base, components, views`; Tokens aus dem [Designsystem](kadetten-app-design.md)), `js/` (ES-Module), `assets/` (eigene Kopien von Wappen, Hallenfoto, App-Symbolen) |
-| Module | `logic.js` (Zürcher Zeit, Zustände von «Jetzt», Form S/U/N, Tabelle, Countdown), `api.js` (nur GET, ohne Anmeldedaten, Zeitlimit, nur JSON), `store.js` (Datenstand mit letztem gültigem Stand unter `v2:app-snapshot`), `live.js` (30 s nur bei sichtbarer App und im Spielfenster), `router.js` (Hash-Routen `#/`, `#/saison[/tabellen\|/statistik]`, `#/team[/id]`, `#/verein`, `#/ich`, `#/spiel/id`), `theme.js` (System/Hell/Dunkel unter `v2:app-theme`), `text.js` (Entitäten beim Einlesen dekodieren, bei der Ausgabe maskieren), `views/` |
+| Module | `logic.js` (Zürcher Zeit, Zustände von «Jetzt», Form S/U/N, Tabelle, Countdown), `api.js` (nur GET, ohne Anmeldedaten, Zeitlimit, nur JSON), `store.js` (Datenstand mit letztem gültigem Stand unter `v2:app-snapshot`), `live.js` (Spielstand alle 5 s, Details alle 30 s, nur bei sichtbarer App und im Spielfenster), `router.js` (Hash-Routen `#/`, `#/saison[/tabellen\|/statistik]`, `#/team[/id]`, `#/verein`, `#/ich`, `#/spiel/id`), `theme.js` (System/Hell/Dunkel unter `v2:app-theme`), `text.js` (Entitäten beim Einlesen dekodieren, bei der Ausgabe maskieren), `views/` |
 | Build | `npm run build:app` (esbuild, minimiert) nach `dist/app`; `KADETTEN_TARGET=pages` setzt den Datendienst `kadetten-api`. Inhaltsversion über alle Dateien der Hülle |
 | Schriften | Inter und Barlow Condensed aus `@fontsource` (SIL OFL), lateinisch und erweitert lateinisch, mit der App ausgeliefert; keine Drittserver |
 | Service Worker | Hülle aus dem Cache; `/api/data`, Berichte, Vorschauen u. a. zuerst aus dem Netz mit letztem gültigem Stand; `/api/live`, `/api/push/*` nie aus dem Cache; alte Hüllen-Caches werden beim Aktivieren gelöscht |
