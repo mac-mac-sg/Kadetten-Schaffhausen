@@ -305,3 +305,16 @@ test('Titelseite: die News bleiben an Spieltagen, live und nach dem Spiel erreic
   // Im Alltag gibt es weiter den grossen News-Block, nicht den kompakten.
   assert.doesNotMatch(render('#/', MOMENTS.alltag), /j-news-kurz/);
 });
+
+test('Titelseite live: die News stehen vor den langen Listen (Tabelle, Werfer)', () => {
+  const out = render('#/', MOMENTS.live);
+  const news = out.indexOf('j-news-kurz');
+  assert.ok(news > 0);
+  for (const later of ['j-tab', 'j-werfer', 'Werfer live'])
+    if (out.includes(later)) assert.ok(out.indexOf(later) > news, later + ' folgt nach den News');
+});
+
+test('Live-Kachel: schwebt mit Abstand über der Navigationsleiste, nicht darauf', () => {
+  const css = readFileSync('src/kadetten/css/components.css', 'utf8');
+  assert.match(css, /\.live-tile \{[^}]*bottom: calc\(var\(--nav-h\) \+ env\(safe-area-inset-bottom\) \+ var\(--s-2\)\)/);
+});
