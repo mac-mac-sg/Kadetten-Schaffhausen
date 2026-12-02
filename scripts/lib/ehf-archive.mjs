@@ -54,6 +54,11 @@ export const KNOWN_MATCHES = {
   bukarest: {
     matchId: '202711020901026',
     url: 'https://ehfel.eurohandball.com/men/2026-27/matches/details/202711020901026/KadettenSchaffhausen-CSMBucuresti/'
+  },
+  // Rückspiel in București (1. Dezember 2026): Der Feed führt es nur am Spieltag, die Teamwerte der EHF hatten vertauschte Seiten.
+  'extra-ehl-20261201-csm-kadetten': {
+    matchId: '202711020901034',
+    url: 'https://ehfel.eurohandball.com/men/2026-27/matches/details/202711020901034/CSMBucuresti-KadettenSchaffhausen/'
   }
 };
 export const RECORD_VERSION = 3;
