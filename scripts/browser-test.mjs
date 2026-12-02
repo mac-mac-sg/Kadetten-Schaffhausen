@@ -269,6 +269,19 @@ test('Sammelkarten: abholen, Fächer aufdecken und wischen, Kartenansicht', asyn
   assert.equal(await hash(page), '#/sammlung/neu');
   const count = await page.locator('.fan-c').count();
   assert.ok(count >= 2);
+  // Der Fächer steht mittig: Die Kartenzahl muss bei den Karten ankommen (früher verschob eine registrierte --n alles nach rechts).
+  const lage = await page.evaluate(() => {
+    const fan = document.querySelector('.fan').getBoundingClientRect();
+    const cards = [...document.querySelectorAll('.fan-c')].map(c => c.getBoundingClientRect());
+    const links = Math.min(...cards.map(r => r.left)) - fan.left,
+      rechts = fan.right - Math.max(...cards.map(r => r.right));
+    return {links, rechts, n: getComputedStyle(document.querySelector('.fan-c')).getPropertyValue('--fan-n').trim()};
+  });
+  assert.equal(lage.n, String(count), 'Kartenzahl kommt bei den Karten an');
+  assert.ok(
+    Math.abs(lage.links - lage.rechts) < 40,
+    `Fächer mittig (links ${Math.round(lage.links)} px, rechts ${Math.round(lage.rechts)} px)`
+  );
   await page.click('[data-reveal-all]');
   await page.waitForFunction(n => document.querySelectorAll('.fan-c.is-open').length === n, count);
   const before = await page.locator('.fan-c.is-top').getAttribute('data-reveal');
