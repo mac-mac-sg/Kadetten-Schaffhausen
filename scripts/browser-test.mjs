@@ -241,6 +241,10 @@ test('Sammelkarten: abholen, Fächer aufdecken und wischen, Kartenansicht', asyn
   const count = await page.locator('.fan-c').count();
   assert.ok(count >= 2);
   // Der Fächer steht mittig: Die Kartenzahl muss bei den Karten ankommen (früher verschob eine registrierte --n alles nach rechts).
+  // Erst messen, wenn die Karten fertig ausgeteilt sind (Animation und Übergang je Karte, zeitversetzt).
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.fan-c')].every(c => c.getAnimations().every(a => a.playState === 'finished'))
+  );
   const lage = await page.evaluate(() => {
     const fan = document.querySelector('.fan').getBoundingClientRect();
     const cards = [...document.querySelectorAll('.fan-c')].map(c => c.getBoundingClientRect());
