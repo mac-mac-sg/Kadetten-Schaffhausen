@@ -4,6 +4,7 @@
 //   early:        [{selector, run(element, event) → true wenn behandelt}], vor den Aktionen
 //   focusAttrs:   Attribute, über die der Fokus beim Neuzeichnen wiedergefunden wird
 //   beforeRender(route), afterRender(route), beforeNavigate(), onEnter(route, entry)
+import {BETA} from './config.js';
 import {parseRoute, createNavigation, href, replacesHistory, parentHash, ancestors, switchesSibling, sameHash} from './router.js';
 import {readTheme} from './theme.js';
 import {html} from './text.js';
@@ -118,7 +119,7 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
       entry.autoNext = false;
       jumpToNextGame();
     }
-    document.title = (document.querySelector('h1')?.textContent?.trim() || 'Jetzt') + ' · Kadetten';
+    document.title = (document.querySelector('h1')?.textContent?.trim() || 'Jetzt') + (BETA ? ' · Kadetten Beta' : ' · Kadetten');
   }
 
   function schedule() {

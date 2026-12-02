@@ -1,4 +1,7 @@
 const pagesOrigin = 'https://mac-mac-sg.github.io';
+// Die Testversion (Worker kadetten-beta) darf die öffentlichen Daten lesen, aber nichts schreiben: Fan-Wahl und Push erlauben weiter nur pagesOrigin.
+const betaOrigin = 'https://kadetten-beta.mac-mac-sg.workers.dev';
+export const READ_ORIGINS = [pagesOrigin, betaOrigin];
 export function publicReadCors(response, request) {
   const path = new URL(request.url).pathname;
   const publicPath =
@@ -12,6 +15,8 @@ export function publicReadCors(response, request) {
   if (request.method !== 'GET' || !publicPath) return response;
   // Constant allowlist, no credentials and no CORS on access/refresh/admin routes.
   const result = new Response(response.body, response);
-  result.headers.set('Access-Control-Allow-Origin', pagesOrigin);
+  const origin = request.headers.get('Origin');
+  result.headers.set('Access-Control-Allow-Origin', READ_ORIGINS.includes(origin) ? origin : pagesOrigin);
+  result.headers.append('Vary', 'Origin');
   return result;
 }
