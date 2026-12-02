@@ -26,11 +26,19 @@ export const ruleButton = id =>
   html`<button type="button" class="rule" data-rule="${id}" aria-label="${'Erklärung: ' + (RULE_LABELS[id] || 'Begriff')}">?</button>`;
 const minute = sec => `${Math.floor(sec / 60) + 1}.`;
 
-/** Vergleichszeile: Orange zeigt immer den Anteil der Kadetten, von ihrer Seite aus. */
+/** Grosse Zahl vor « · », der Zusatz (Quote, Wurfzahl) klein darunter. */
+function skalaZahl(text) {
+  const [big, ...rest] = String(text ?? '–').split(' · ');
+  return rest.length ? html`${big}<small>${rest.join(' · ')}</small>` : big;
+}
+
+/** Skalenzeile (Teamvergleich): grosse Zahlen aussen, in der Mitte Beschriftung und Skala; Orange gehört den Kadetten, der Strich markiert den Gegner. */
 function cmpRow(c, ownHome) {
   const own = ownHome ? c.share : 1 - c.share;
-  return html`<div class="cmp num">
-    <b${ownHome ? html` class="own"` : ''}>${c.homeText}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i aria-hidden="true"${ownHome ? '' : html` class="right"`}><b data-style="${'width:' + Math.round(own * 100) + '%'}"></b></i></span><b${ownHome ? '' : html` class="own"`}>${c.awayText}</b></div>`;
+  const [ownText, oppText] = ownHome ? [c.homeText, c.awayText] : [c.awayText, c.homeText];
+  const better = c.lower ? own <= 0.5 : own >= 0.5;
+  return html`<div class="cmp skala num">
+    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="sk-mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
 }
 
 /** Gleichmässige Kurve durch die Punkte (monotone kubische Interpolation: steigt nie zurück, kein Überschwingen). */
@@ -327,7 +335,7 @@ function shotAnalysis(shotStats, report) {
         ended.length
           ? html`<h3 class="h4 first">Wie die Würfe endeten</h3>
         <div class="cmp head">
-        <span>${homeName}</span><span></span><span>${awayName}</span></div>
+        <span>${ownHome ? homeName : awayName}</span><span></span><span>${ownHome ? awayName : homeName}</span></div>
         ${ended.map(c => cmpRow(c, ownHome))}`
           : ''
       }
@@ -518,7 +526,7 @@ export function renderBericht({game, data, entry, ui, normalized, voting = '', p
     ${
       rows.length
         ? html`<section class="sec" aria-labelledby="g-cmp">${sectionHead('Teamvergleich', '', '', 'g-cmp')}<div class="card list">
-      <div class="cmp head"><span>${shortTeam(game.home)}</span><span></span><span>${shortTeam(game.away)}</span></div>
+      <div class="cmp head"><span>${ownHome ? shortTeam(game.home) : shortTeam(game.away)}</span><span></span><span>${ownHome ? shortTeam(game.away) : shortTeam(game.home)}</span></div>
       ${rows.map(c => cmpRow(c, ownHome))}
     </div></section>`
         : ''
@@ -629,7 +637,7 @@ export function renderLiveStats({match, data, ui, provisional = false}) {
     ${
       rows.length > 1
         ? html`<section class="sec" aria-labelledby="l-cmp">${sectionHead(provisional ? 'Teamwerte (vorläufig)' : 'Teamwerte live', '', '', 'l-cmp')}<div class="card list">
-      <div class="cmp head"><span>${shortTeam(match.home)}</span><span></span><span>${shortTeam(match.away)}</span></div>
+      <div class="cmp head"><span>${ownHome ? shortTeam(match.home) : shortTeam(match.away)}</span><span></span><span>${ownHome ? shortTeam(match.away) : shortTeam(match.home)}</span></div>
       ${rows.map(c => cmpRow(c, ownHome))}
     </div></section>`
         : ''
