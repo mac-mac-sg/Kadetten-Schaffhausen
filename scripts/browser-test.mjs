@@ -129,10 +129,14 @@ test('Navigation: Tab «Ich» und Wissen in Mein Bereich', async () => {
 });
 
 // «Zurück» führt immer in die übergeordnete Menüstruktur, nicht durch die zuletzt besuchten Ansichten.
+// Angekommen ist eine Ansicht erst, wenn die App ihren Verlaufseintrag übernommen hat: Die Adresse wechselt sofort,
+// das hashchange-Ereignis folgt später. Wer vorher «Zurück» drückt, überholt die App.
 const settled = (page, expected) =>
-  page.waitForFunction(h => location.hash === h || (h === '#/' && (location.hash === '' || location.hash === '#')), expected, {
-    timeout: 5000
-  });
+  page.waitForFunction(
+    h => (location.hash === h || (h === '#/' && (location.hash === '' || location.hash === '#'))) && Boolean(history.state?.kadettenEntry),
+    expected,
+    {timeout: 5000}
+  );
 const back = async (page, expected) => {
   await page.goBack();
   await settled(page, expected);
