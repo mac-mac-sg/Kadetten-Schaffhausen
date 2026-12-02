@@ -587,6 +587,8 @@ test('Abgeschlossenes QHL-Spiel (ebenso Cup und Test): eine Ansicht ohne Reiter,
         d.querySelector('[aria-labelledby="g-spieler"]'),
       hash + ': Spielverlauf, Teamvergleich, Spielerwerte'
     );
+    assert.ok(d.querySelector('[data-zl] input[data-zeit]'), hash + ': Zeitleiste mit Regler');
+    assert.ok(d.querySelector('[aria-labelledby="g-cmp"] .cmp.skala .tr .fi'), hash + ': Skalenbalken im Teamvergleich');
     assert.equal(d.querySelector('[aria-labelledby="g-text"]'), null, hash + ': kein Textbericht');
     assert.doesNotMatch(d.body.textContent, /Die Kadetten gewinnen 28:20|Rückblick/, hash);
   }

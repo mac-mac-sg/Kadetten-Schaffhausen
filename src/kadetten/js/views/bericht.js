@@ -26,11 +26,19 @@ export const ruleButton = id =>
   html`<button type="button" class="rule" data-rule="${id}" aria-label="${'Erklärung: ' + (RULE_LABELS[id] || 'Begriff')}">?</button>`;
 const minute = sec => `${Math.floor(sec / 60) + 1}.`;
 
-/** Vergleichszeile: Orange zeigt immer den Anteil der Kadetten, von ihrer Seite aus. */
+/** Grosse Zahl vor « · », der Zusatz (Quote, Wurfzahl) klein darunter. */
+function skalaZahl(text) {
+  const [big, ...rest] = String(text ?? '–').split(' · ');
+  return rest.length ? html`${big}<small>${rest.join(' · ')}</small>` : big;
+}
+
+/** Skalenzeile (Teamvergleich): grosse Zahlen aussen, in der Mitte Beschriftung und Skala; Orange gehört den Kadetten, der Strich markiert den Gegner. */
 function cmpRow(c, ownHome) {
   const own = ownHome ? c.share : 1 - c.share;
-  return html`<div class="cmp num">
-    <b${ownHome ? html` class="own"` : ''}>${c.homeText}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i aria-hidden="true"${ownHome ? '' : html` class="right"`}><b data-style="${'width:' + Math.round(own * 100) + '%'}"></b></i></span><b${ownHome ? '' : html` class="own"`}>${c.awayText}</b></div>`;
+  const [ownText, oppText] = ownHome ? [c.homeText, c.awayText] : [c.awayText, c.homeText];
+  const better = c.lower ? own <= 0.5 : own >= 0.5;
+  return html`<div class="cmp skala num">
+    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
 }
 
 /** Gleichmässige Kurve durch die Punkte (monotone kubische Interpolation: steigt nie zurück, kein Überschwingen). */
@@ -327,7 +335,7 @@ function shotAnalysis(shotStats, report) {
         ended.length
           ? html`<h3 class="h4 first">Wie die Würfe endeten</h3>
         <div class="cmp head">
-        <span>${homeName}</span><span></span><span>${awayName}</span></div>
+        <span>${ownHome ? homeName : awayName}</span><span></span><span>${ownHome ? awayName : homeName}</span></div>
         ${ended.map(c => cmpRow(c, ownHome))}`
           : ''
       }
@@ -436,6 +444,35 @@ export function voteSection({vote, mine, now, busy, message, selected, data, pic
   </section>`;
 }
 
+/** Zeitleiste: Tore der Kadetten oben, des Gegners unten, Zeitstrafen als Pillen, Regler wählt den Moment («Stand nach N Minuten»). */
+export function zeitleiste(goals, ownHome, inc, game) {
+  const total = Math.max(3600, ...goals.map(g => g.sec + 1));
+  const mins = Math.ceil(total / 60);
+  const X = sec => +(8 + (Math.min(sec, total) / total) * 280).toFixed(1);
+  const ownIdx = ownHome ? 0 : 1;
+  const stand = g => (g ? `${g.score[ownIdx]}:${g.score[1 - ownIdx]}` : '0:0');
+  const oppName = shortTeam(ownHome ? game.away : game.home);
+  const shown = new Set(goals.slice(-3));
+  const ticks = Array.from({length: mins + 1}, (_, m) => m);
+  return html`<div class="zl" data-zl>
+    <div class="zl-head"><span>Stand nach <b data-zl-min>${mins}</b> Minuten</span><b class="zl-stand num" data-zl-stand>${stand(goals.at(-1))}</b></div>
+    <div class="zl-key"><span class="own"><i aria-hidden="true"></i>Kadetten</span><span class="opp"><i aria-hidden="true"></i>${oppName}</span></div>
+    <svg class="zl-svg" viewBox="0 0 296 100" role="img" aria-label="Zeitleiste mit allen Toren: Kadetten oben, Gegner unten">
+      <g class="zl-ticks">${ticks.map(m => html`<path d="${'M' + X(m * 60) + ' 47v' + (m % 10 === 0 ? 6 : 3) + 'M' + X(m * 60) + ' 47'}"/>`)}</g>
+      <path class="zl-pause" d="${'M' + X(1800) + ' 8v84'}"/>
+      <path class="zl-axis" d="M8 50H288"/>
+      ${inc.suspensions.map(s => html`<rect class="${'zl-pill ' + (s.home === ownHome ? 'own' : 'opp')}" x="${X(s.sec)}" y="${s.home === ownHome ? 24 : 70}" width="${+(X(s.sec + 120) - X(s.sec)).toFixed(1)}" height="6" rx="3"/>`)}
+      ${inc.timeouts.map(t => html`<path class="zl-to" d="${'M' + X(t.sec) + ' ' + (t.home === ownHome ? 36 : 58) + 'v6'}"/>`)}
+      ${goals.map(g => html`<circle class="${'zl-g ' + (g.home === ownHome ? 'own' : 'opp')}" cx="${X(g.sec)}" cy="${g.home === ownHome ? 38 : 62}" r="2.6"/>`)}
+      <g class="zl-cur" data-zl-cur><path d="${'M' + X(total) + ' 8v84'}"/></g>
+    </svg>
+    <div class="chart-axis"><span>0</span><span>20</span><span>40</span><span>${mins}′</span></div>
+    <input class="zl-range" type="range" min="0" max="${mins}" step="1" value="${mins}" data-zeit data-total="${total}" aria-label="Moment im Spiel wählen, in Minuten">
+    <ol class="zl-list" aria-live="polite">${goals.map(g => html`<li data-sec="${g.sec}" data-stand="${stand(g)}"${shown.has(g) ? '' : raw(' hidden')} class="${g.home === ownHome ? 'own' : 'opp'}"><span class="num">${minute(g.sec)}</span><b class="num">${stand(g)}</b><span>${g.name ? displayName(g.name) : g.home === ownHome ? 'Kadetten' : oppName}${g.seven ? ' (7-m)' : ''}</span></li>`)}</ol>
+    <p class="fine">Der Regler wählt den Moment; Stand und Liste folgen. Zeitstrafen als Balken (2 Min.), Auszeiten als Strich.</p>
+  </div>`;
+}
+
 /** Kopf des Spielverlaufs: beide Teams mit Toren, dazwischen die Tordifferenz aus Sicht der Kadetten, darunter die beiden Kurven. */
 function verlauf(goals, ownHome, game) {
   const final = Array.isArray(game.score) && game.score.length === 2 ? game.score : goals.at(-1).score,
@@ -485,6 +522,7 @@ export function renderBericht({game, data, entry, ui, normalized, voting = '', p
       goals.length
         ? html`<section class="sec" aria-labelledby="g-verlauf">${sectionHead('Spielverlauf', '', '', 'g-verlauf')}
       <div class="card">${verlauf(goals, ownHome, game)}
+        ${zeitleiste(goals, ownHome, inc, game)}
         <h3 class="h4">Tordifferenz${ruleButton('tordifferenz')}</h3>
         <div class="chart-wrap">
           ${scoreChart(goals, ownHome, inc)}<div class="chart-axis">
@@ -518,7 +556,7 @@ export function renderBericht({game, data, entry, ui, normalized, voting = '', p
     ${
       rows.length
         ? html`<section class="sec" aria-labelledby="g-cmp">${sectionHead('Teamvergleich', '', '', 'g-cmp')}<div class="card list">
-      <div class="cmp head"><span>${shortTeam(game.home)}</span><span></span><span>${shortTeam(game.away)}</span></div>
+      <div class="cmp head"><span>${ownHome ? shortTeam(game.home) : shortTeam(game.away)}</span><span></span><span>${ownHome ? shortTeam(game.away) : shortTeam(game.home)}</span></div>
       ${rows.map(c => cmpRow(c, ownHome))}
     </div></section>`
         : ''
@@ -629,7 +667,7 @@ export function renderLiveStats({match, data, ui, provisional = false}) {
     ${
       rows.length > 1
         ? html`<section class="sec" aria-labelledby="l-cmp">${sectionHead(provisional ? 'Teamwerte (vorläufig)' : 'Teamwerte live', '', '', 'l-cmp')}<div class="card list">
-      <div class="cmp head"><span>${shortTeam(match.home)}</span><span></span><span>${shortTeam(match.away)}</span></div>
+      <div class="cmp head"><span>${ownHome ? shortTeam(match.home) : shortTeam(match.away)}</span><span></span><span>${ownHome ? shortTeam(match.away) : shortTeam(match.home)}</span></div>
       ${rows.map(c => cmpRow(c, ownHome))}
     </div></section>`
         : ''

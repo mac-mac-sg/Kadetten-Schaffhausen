@@ -64,7 +64,7 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
 
 /** Neue Seite mit festem Datum, nachgebildetem Datendienst und gesperrtem Netz; storage füllt den Gerätespeicher. */
-async function open(hash, {storage = {}, reduced = false, live = null, extraGames = []} = {}) {
+async function open(hash, {storage = {}, reduced = false, live = null, extraGames = [], matchReport = null} = {}) {
   const context = await browser.newContext({
     viewport: {width: 390, height: 844},
     serviceWorkers: 'block',
@@ -73,6 +73,8 @@ async function open(hash, {storage = {}, reduced = false, live = null, extraGame
   await context.clock.setFixedTime(NOW);
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
   await context.route('**/api/**', route => {
+    if (matchReport && route.request().url().includes('/api/match-reports/'))
+      return route.fulfill({json: {report: matchReport}, headers: {'access-control-allow-origin': '*'}});
     const json = route.request().url().includes('/api/data')
       ? extraGames.length
         ? {...data, games: [...data.games, ...extraGames]}
@@ -188,6 +190,33 @@ test('Zurück: Direktaufruf einer Unteransicht (Mitteilung) führt über die Men
   assert.deepEqual(page.errors, []);
   await page.close();
   await einstellungen.close();
+});
+
+test('Zeitleiste im Spielbericht: Regler ändert Stand und letzte Tore', async () => {
+  const page = await open('/spiel/508363/bericht', {
+    matchReport: {
+      goals: [
+        {t: '03:10', s: [1, 0], h: false, n: 'A. Muster'},
+        {t: '07:40', s: [1, 1], h: true, n: 'B. Gegner'},
+        {t: '15:20', s: [2, 1], h: false, n: 'A. Muster'},
+        {t: '31:00', s: [2, 2], h: true, n: 'B. Gegner'},
+        {t: '55:00', s: [3, 2], h: false, n: 'A. Muster'}
+      ]
+    }
+  });
+  await page.waitForSelector('[data-zeit]');
+  const end = await page.textContent('[data-zl-stand]');
+  assert.match(end, /^\d+:\d+$/);
+  await page.locator('[data-zeit]').fill('10');
+  assert.equal(await page.textContent('[data-zl-min]'), '10');
+  const early = await page.textContent('[data-zl-stand]');
+  assert.notEqual(early, end, 'der Stand nach 10 Minuten unterscheidet sich vom Endstand');
+  assert.ok((await page.locator('.zl-list li:not([hidden])').count()) <= 3);
+  await page.locator('[data-zeit]').fill('0');
+  assert.equal(await page.textContent('[data-zl-stand]'), '0:0');
+  assert.equal(await page.locator('.zl-list li:not([hidden])').count(), 0);
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
 
 test('Darstellung und Filter-Chips', async () => {
