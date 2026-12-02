@@ -1,0 +1,73 @@
+name: Testversion bereitstellen
+# Veröffentlicht den Branch «beta» als eigene Testversion der Kadetten-App bei Cloudflare (Worker «kadetten-beta»).
+# Eigene Adresse, eigener Gerätespeicher, eigener Service Worker: Die echte App unter GitHub Pages bleibt unberührt.
+# Die Testversion liest die öffentlichen Daten des Datendienstes, schreibt aber nichts (Fan-Wahl und Push erlauben nur die echte Adresse).
+# Auslöser: Push auf «beta» oder manuell (baut immer den Branch «beta»).
+# Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID (dieselben wie für den Datendienst).
+on:
+  push:
+    branches: [beta]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: beta-deploy
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_VERSION: 4.147.0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: beta
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Zugangsdaten vorhanden?
+        shell: bash
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::Die Secrets CLOUDFLARE_API_TOKEN und CLOUDFLARE_ACCOUNT_ID fehlen (Settings → Secrets and variables → Actions)."; exit 1; }
+      - run: npm ci
+      - name: Prüfen (Format, Syntax)
+        run: npm run check
+      - name: Tests (eine Testversion darf mit roten Tests laufen, die Meldung bleibt sichtbar)
+        id: tests
+        continue-on-error: true
+        run: npm test
+      - name: Testversion bauen
+        run: node scripts/build-beta.mjs
+      - name: Testversion bereitstellen
+        id: deploy
+        shell: bash
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy -c cloudflare/beta/wrangler.toml | tee deploy.log
+          url=$(grep -Eo 'https://kadetten-beta\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          [ -n "$url" ] || { echo "::error::Die workers.dev-Adresse wurde in der Ausgabe nicht gefunden."; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Antwort prüfen
+        shell: bash
+        run: |
+          url="${{ steps.deploy.outputs.url }}"
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o page.html -w '%{http_code}' "$url/" || true)
+            [ "$code" = "200" ] && break
+            sleep 5
+          done
+          [ "$code" = "200" ] || { echo "::error::Die Testversion antwortet nicht mit 200 ($code)."; exit 1; }
+          grep -q 'Kadetten' page.html || { echo "::error::Die Antwort sieht nicht nach der Kadetten-App aus."; exit 1; }
+          manifest=$(curl -s "$url/manifest.webmanifest" | jq -r '.name')
+          [ "$manifest" = "Kadetten Beta (Testversion)" ] || { echo "::error::Unerwarteter Name im Manifest: $manifest"; exit 1; }
+          echo "Testversion erreichbar: $url"
+          {
+            echo "### Testversion"
+            echo "$url"
+            [ "${{ steps.tests.outcome }}" = "failure" ] && echo "" && echo "Achtung: Die Tests dieses Stands sind rot."
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "${{ steps.tests.outcome }}" != "failure" ] || echo "::warning::Die Tests dieses Stands sind rot (die Testversion wurde trotzdem bereitgestellt)."

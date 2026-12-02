@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
-import {buildApp, API_ORIGIN_PAGES} from '../scripts/build-app.mjs';
+import {execFileSync} from 'node:child_process';
+import {buildApp, API_ORIGIN_PAGES, BETA_ORIGIN} from '../scripts/build-app.mjs';
+import {READ_ORIGINS, publicReadCors} from '../server/cors.mjs';
+import * as configModule from '../src/kadetten/js/config.js';
 
 const OUT = 'dist/app-test';
 
@@ -107,4 +110,56 @@ test('Cloudflare Web Analytics: nur mit Site-Token, dann Skript und CSP genau f�
 test('Cloudflare Web Analytics: Token im Pages-Build gesetzt', async () => {
   const {ANALYTICS_TOKEN} = await import('../scripts/build-app.mjs');
   assert.match(ANALYTICS_TOKEN, /^[0-9a-f]{32}$/);
+});
+
+test('Testversion (Branch beta): eigener Name, gleicher Datendienst, ohne Zählung und ohne Suchmaschinen', async () => {
+  const result = await buildApp({outDir: OUT + '-beta', target: 'beta'});
+  assert.equal(result.beta, true);
+  assert.equal(result.analytics, false);
+  assert.equal(result.apiOrigin, API_ORIGIN_PAGES);
+  const html = readFileSync(join(OUT + '-beta', 'index.html'), 'utf8');
+  assert.match(html, new RegExp(`connect-src 'self' ${API_ORIGIN_PAGES.replace(/[.]/g, '\\.')};`));
+  assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+  assert.doesNotMatch(html, /cloudflareinsights|beacon/);
+  const manifest = JSON.parse(readFileSync(join(OUT + '-beta', 'manifest.webmanifest'), 'utf8'));
+  assert.equal(manifest.name, 'Kadetten Beta (Testversion)');
+  assert.equal(manifest.id, './', 'gleiche relative ID: auf einer eigenen Adresse ist das eine eigene App');
+  // Die echte App bleibt unverändert.
+  const real = await buildApp({outDir: OUT + '-real', target: 'pages', analyticsToken: ''});
+  assert.equal(real.beta, false);
+  assert.doesNotMatch(readFileSync(join(OUT + '-real', 'index.html'), 'utf8'), /robots/);
+  assert.equal(JSON.parse(readFileSync(join(OUT + '-real', 'manifest.webmanifest'), 'utf8')).name, 'Kadetten Fan-App');
+});
+
+test('Testversion: Versionsangabe nennt «Testversion», build-beta.mjs erzeugt robots.txt und _headers, der Worker liefert dist/beta', () => {
+  const {versionLabel} = configModule;
+  assert.equal(versionLabel('1.2.3', 'abc1234', true), 'Version 1.2.3 (abc1234) · Testversion');
+  assert.equal(versionLabel('1.2.3', 'abc1234', false), 'Version 1.2.3 (abc1234)');
+  execFileSync('node', ['scripts/build-beta.mjs'], {stdio: 'ignore'});
+  assert.match(readFileSync('dist/beta/robots.txt', 'utf8'), /Disallow: \//);
+  assert.match(readFileSync('dist/beta/_headers', 'utf8'), /X-Robots-Tag: noindex, nofollow/);
+  assert.ok(existsSync('dist/beta/index.html') && existsSync('dist/beta/sw.js'));
+  const toml = readFileSync('cloudflare/beta/wrangler.toml', 'utf8');
+  assert.match(toml, /^name = "kadetten-beta"$/m);
+  assert.match(toml, /directory = "\.\.\/\.\.\/dist\/beta"/);
+  assert.doesNotMatch(toml, /kv_namespaces|\[vars\]|secret/i, 'keine Datenbindungen und keine Geheimnisse');
+});
+
+test('Datendienst: Die Testversion darf öffentliche Daten lesen (Adresse stimmt mit dem Build überein), andere Herkunft bekommt die echte Adresse', () => {
+  assert.deepEqual(READ_ORIGINS, ['https://mac-mac-sg.github.io', BETA_ORIGIN]);
+  const get = origin =>
+    publicReadCors(Response.json({ok: true}), new Request('https://service.test/api/data', origin ? {headers: {Origin: origin}} : {}));
+  assert.equal(get(BETA_ORIGIN).headers.get('Access-Control-Allow-Origin'), BETA_ORIGIN);
+  assert.equal(get('https://mac-mac-sg.github.io').headers.get('Access-Control-Allow-Origin'), 'https://mac-mac-sg.github.io');
+  assert.equal(get('https://boese.example').headers.get('Access-Control-Allow-Origin'), 'https://mac-mac-sg.github.io');
+  assert.equal(get(null).headers.get('Access-Control-Allow-Origin'), 'https://mac-mac-sg.github.io');
+  assert.match(get(BETA_ORIGIN).headers.get('Vary'), /Origin/);
+  // Schreibende Wege (Fan-Wahl, Push) erlauben weiter nur die echte Adresse.
+  assert.equal(
+    publicReadCors(
+      Response.json({}),
+      new Request('https://service.test/api/data', {method: 'POST', headers: {Origin: BETA_ORIGIN}})
+    ).headers.get('Access-Control-Allow-Origin'),
+    null
+  );
 });

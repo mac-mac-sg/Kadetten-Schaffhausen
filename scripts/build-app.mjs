@@ -1,6 +1,7 @@
 // Baut die Kadetten Companion App (src/kadetten) nach dist/app.
 // Eigene Codebasis: liest nichts aus dem Archiv von Matchday (archive/matchday).
 // KADETTEN_TARGET=pages setzt die Adresse des Datendienstes; ohne Angabe liest die App vom eigenen Host (npm run dev:app).
+// target «beta»: Testversion mit demselben Datendienst, aber ohne Zählung, mit eigenem Namen, Hinweis «Testversion» und ohne Suchmaschinen.
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
@@ -8,6 +9,8 @@ import {join, relative} from 'node:path';
 import {execFileSync} from 'node:child_process';
 
 export const API_ORIGIN_PAGES = 'https://kadetten-api.mac-mac-sg.workers.dev';
+// Testversion (Branch «beta», Worker kadetten-beta, cloudflare/beta): eigene Adresse und damit eigener Gerätespeicher. Dieselbe Adresse steht in server/cors.mjs.
+export const BETA_ORIGIN = 'https://kadetten-beta.mac-mac-sg.workers.dev';
 // Cloudflare Web Analytics (gratis, ohne Cookies): Site-Token aus dem Cloudflare-Dashboard (Web Analytics → Add a site →
 // Hostname der App). Das Token ist öffentlich und steht im HTML. Leer = keine Zählung. Nur im Pages-Build, nicht lokal.
 export const ANALYTICS_TOKEN = '285c65bdc7644d569496bc34a537e04b';
@@ -40,7 +43,8 @@ export async function buildApp({
   const info = buildInfo();
   const analytics = target === 'pages' && /^[0-9a-f]{32}$/.test(analyticsToken || '') ? analyticsToken : '';
   const src = 'src/kadetten';
-  const apiOrigin = target === 'pages' ? API_ORIGIN_PAGES : '';
+  const beta = target === 'beta';
+  const apiOrigin = target === 'pages' || beta ? API_ORIGIN_PAGES : '';
   rmSync(outDir, {recursive: true, force: true});
   mkdirSync(join(outDir, 'fonts'), {recursive: true});
 
@@ -59,7 +63,8 @@ export async function buildApp({
       __KADETTEN_API_ORIGIN__: JSON.stringify(apiOrigin),
       __KADETTEN_VERSION__: JSON.stringify(info.version),
       __KADETTEN_COMMIT__: JSON.stringify(info.commit),
-      __KADETTEN_ANALYTICS__: JSON.stringify(Boolean(analytics))
+      __KADETTEN_ANALYTICS__: JSON.stringify(Boolean(analytics)),
+      __KADETTEN_BETA__: JSON.stringify(beta)
     },
     logLevel: 'warning'
   });
@@ -77,6 +82,14 @@ export async function buildApp({
   mkdirSync(join(outDir, 'data'), {recursive: true});
   cpSync(join(src, 'data/game-reports.json'), join(outDir, 'data/game-reports.json'));
   for (const file of ['theme-init.js', 'manifest.webmanifest']) cpSync(join(src, file), join(outDir, file));
+  if (beta) {
+    // Eigener Name, damit die Testversion neben der echten App installiert werden kann und nicht mit ihr verwechselt wird.
+    const manifest = JSON.parse(readFileSync(join(outDir, 'manifest.webmanifest'), 'utf8'));
+    writeFileSync(
+      join(outDir, 'manifest.webmanifest'),
+      JSON.stringify({...manifest, name: 'Kadetten Beta (Testversion)', short_name: 'Kadetten Beta'}, null, 2) + '\n'
+    );
+  }
   for (const [family, weights, styles] of FONTS) {
     for (const weight of weights)
       for (const style of styles)
@@ -110,7 +123,7 @@ export async function buildApp({
     )
     .replace('href="app.css"', `href="app.css?v=${version}"`)
     .replace('src="app.js"', `src="app.js?v=${version}"`)
-    .replace('</head>', `${preload}</head>`)
+    .replace('</head>', `${beta ? '<meta name="robots" content="noindex, nofollow">' : ''}${preload}</head>`)
     .replace('src="theme-init.js"', `src="theme-init.js?v=${version}"`);
   writeFileSync(join(outDir, 'index.html'), html);
 
@@ -137,7 +150,7 @@ export async function buildApp({
     .replace("'__API_ORIGIN__'", JSON.stringify(apiOrigin));
   if (/__[A-Z_]+__/.test(sw)) throw Error('Platzhalter im Service Worker nicht ersetzt');
   writeFileSync(join(outDir, 'sw.js'), sw);
-  return {outDir, version, shell, apiOrigin, appVersion: info.version, commit: info.commit, analytics: Boolean(analytics)};
+  return {outDir, version, shell, apiOrigin, appVersion: info.version, commit: info.commit, analytics: Boolean(analytics), beta};
 }
 
 function listFiles(dir, base = dir) {

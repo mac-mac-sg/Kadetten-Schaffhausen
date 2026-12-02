@@ -17,4 +17,20 @@ Seit dem 13. November 2026 liefert GitHub Pages nur noch die Kadetten-App aus `s
 - Lieblingsspieler, Tipps und weitere Einstellungen liegen im Speicher der Domain und gelten an beiden Orten.
 - Alte Adressen von Matchday führen zur passenden Ansicht: `#match/<id>` zum Spiel, `#season/games` zum Spielplan, `#season/table` zur Tabelle, `#season/squad` und `#player/<Name>` zum Kader, `#player/<Nummer>` zum Spieler, alles andere zur Titelseite.
 
+## Testversion (Branch `beta`, seit 2. Dezember 2026)
+
+Zum Ausprobieren von Neuem (zum Beispiel Entwürfen aus dem Design-Canvas) gibt es eine Testversion, die die echte App nicht berührt:
+
+| | |
+|---|---|
+| Adresse | https://kadetten-beta.mac-mac-sg.workers.dev (Cloudflare-Worker `kadetten-beta`, `cloudflare/beta/wrangler.toml`; öffentlich erreichbar, aber nicht verlinkt, `robots.txt` und `X-Robots-Tag: noindex`) |
+| Stand | Immer der Branch `beta`. Jeder Push auf `beta` stellt ihn über `.github/workflows/beta.yml` bereit (manuell: Workflow «Testversion bereitstellen», baut ebenfalls `beta`) |
+| Build | `npm run build:beta` (`scripts/build-beta.mjs`, `target: 'beta'` in `scripts/build-app.mjs`) nach `dist/beta` |
+| Trennung | Eigene Adresse, damit eigener Gerätespeicher, eigener Service Worker und eigene installierte App («Kadetten Beta (Testversion)»). Version in den Einstellungen mit «· Testversion», Titel «· Kadetten Beta» |
+| Daten | Derselbe Datendienst, nur lesend: `server/cors.mjs` erlaubt der Testversion die öffentlichen Lesewege. Fan-Wahl und Push erlauben weiter nur die echte Adresse; in den Einstellungen steht dort, dass Mitteilungen ausgeschaltet sind |
+| Zählung | Keine (kein Web-Analytics-Skript) |
+| Tests | Der Workflow prüft Format und Syntax; rote Tests verhindern die Bereitstellung nicht, sie erscheinen als Warnung und in der Zusammenfassung |
+
+Vorgehen: Änderung auf einem Branch entwickeln, in `beta` mergen oder pushen, Testversion auf dem Handy öffnen, danach per PR nach `main`. `beta` kann jederzeit auf `main` zurückgesetzt werden (`git checkout -B beta origin/main`, dann Push mit Überschreiben; nur für diesen Branch vereinbart).
+
 Matchday selbst liegt mit Quellen, Build und Tests in `archive/matchday` (siehe dortiges README).

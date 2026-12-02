@@ -1,5 +1,5 @@
 // Einstellungen (unter «Mein Bereich»): Mitteilungen, Kalender, Darstellung. Alles bleibt auf dem Gerät, ausser dem Push-Abo.
-import {versionLabel} from '../config.js';
+import {versionLabel, BETA} from '../config.js';
 import {html} from '../text.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
@@ -14,7 +14,7 @@ export function renderIch({theme, state, ui, now}) {
   const device = readDevice(),
     active = Boolean(device?.active),
     types = device?.types || PUSH_TYPES.map(t => t[0]);
-  const supported = pushSupported();
+  const supported = pushSupported() && !BETA;
   const fav = playerByNumber(favourite());
   const favShv = fav ? state.data?.playerSeason?.players?.[fav.number]?.shvPlayerId : null;
   const freshness = dataFreshness(state.data, now);
@@ -43,13 +43,15 @@ export function renderIch({theme, state, ui, now}) {
       }</div>
       <p class="fine pad-top" role="status">${
         ui.pushMessage ||
-        (!supported
-          ? 'Dieses Gerät unterstützt hier keine Mitteilungen. Auf iPhone und iPad die App zuerst über «Zum Home-Bildschirm» installieren.'
-          : blocked
-            ? 'Mitteilungen sind blockiert. Bitte in den Einstellungen des Geräts erlauben.'
-            : active
-              ? 'Mitteilungen zu Kadetten-Spielen sind eingeschaltet.'
-              : 'Hinweise zu Kadetten-Spielen, auch wenn die App geschlossen ist.')
+        (BETA
+          ? 'In der Testversion sind Mitteilungen ausgeschaltet; sie gelten nur in der echten App.'
+          : !supported
+            ? 'Dieses Gerät unterstützt hier keine Mitteilungen. Auf iPhone und iPad die App zuerst über «Zum Home-Bildschirm» installieren.'
+            : blocked
+              ? 'Mitteilungen sind blockiert. Bitte in den Einstellungen des Geräts erlauben.'
+              : active
+                ? 'Mitteilungen zu Kadetten-Spielen sind eingeschaltet.'
+                : 'Hinweise zu Kadetten-Spielen, auch wenn die App geschlossen ist.')
       }</p>
     </section>
     <section class="sec" aria-labelledby="i-pers">${sectionHead('Persönlich', '', '', 'i-pers')}
