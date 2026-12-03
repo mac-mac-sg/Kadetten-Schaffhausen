@@ -10,7 +10,10 @@ export const AREAS = [
 
 const SAISON_TABS = ['spielplan', 'tabellen', 'statistik'];
 const VEREIN_TABS = ['geschichte', 'titel'];
-export const WISSEN_CHAPTERS = ['regeln', 'aufstellungen', 'spielzuege'];
+export const WISSEN_CHAPTERS = ['regeln', 'aufstellungen', 'positionen'];
+/** Arten der Aufstellungen: Übersicht je Art (#/wissen/aufstellungen = Abwehr, …/angriff), Einträge darunter. */
+export const WISSEN_GROUPS = ['abwehr', 'angriff'];
+const wissenGroup = id => WISSEN_GROUPS.find(g => id === g || String(id || '').startsWith(g + '-')) || 'abwehr';
 export const KASSE_STEPS = ['lieferung', 'adresse', 'uebersicht'];
 export const GAME_TABS = ['vorschau', 'live', 'bericht', 'rueckblick', 'wahl', 'kurz'];
 
@@ -72,12 +75,13 @@ export function parseRoute(hash = '') {
     case 'rueckblick':
       return {area: null, view: 'rueckblick'};
     case 'wissen':
+      // Die früheren Spielzüge gibt es nicht mehr: alte Links führen zu den Positionen.
+      if (second === 'spielzuege') return {area: null, view: 'wissen', chapter: 'positionen'};
       return {
         area: null,
         view: 'wissen',
         chapter: WISSEN_CHAPTERS.includes(second) ? second : 'regeln',
-        ...(WISSEN_CHAPTERS.includes(second) && safeId(parts[2]) ? {id: parts[2]} : {}),
-        ...(/^[1-9]$/.test(parts[3] || '') ? {step: Number(parts[3])} : {})
+        ...(WISSEN_CHAPTERS.includes(second) && safeId(parts[2]) ? {id: parts[2]} : {})
       };
     case 'spiel':
       return safeId(second)
@@ -103,12 +107,13 @@ export function parseRoute(hash = '') {
   }
 }
 
-/** Ersetzt ein Wechsel von «from» nach «to» den Verlaufseintrag? Ja innerhalb von Aufstellungen oder Spielzügen
- * (Wahlknöpfe, Vergleichskarten, Schritte), damit «Zurück» das Kapitel verlässt statt jede Auswahl einzeln zurückzunehmen. */
+/** Ersetzt ein Wechsel von «from» nach «to» den Verlaufseintrag? Ja beim Umschalten Abwehr/Angriff in der Übersicht der
+ * Aufstellungen, damit «Zurück» das Kapitel verlässt statt jede Wahl einzeln zurückzunehmen. Eine Detailseite ist ein neuer Schritt. */
 export function replacesHistory(from, to) {
   const a = parseRoute(from),
     b = parseRoute(to);
-  return a.view === 'wissen' && b.view === 'wissen' && a.chapter === b.chapter && a.chapter !== 'regeln';
+  const overview = r => r.view === 'wissen' && r.chapter === 'aufstellungen' && (!r.id || WISSEN_GROUPS.includes(r.id));
+  return overview(a) && overview(b);
 }
 
 export const href = {
@@ -131,10 +136,10 @@ export const href = {
   kasse: step => '#/kasse' + (step && step !== 'lieferung' ? '/' + step : ''),
   rueckblick: () => '#/rueckblick',
   start: step => '#/start' + (step && step > 1 ? '/' + step : ''),
-  wissen: (chapter, id, step) =>
+  wissen: (chapter, id) =>
     '#/wissen' +
     (chapter && (chapter !== 'regeln' || id) ? '/' + chapter : '') +
-    (id ? '/' + encodeURIComponent(id) + (step ? '/' + step : '') : ''),
+    (id && id !== 'abwehr' ? '/' + encodeURIComponent(id) : ''),
   spiel: (id, tab) => '#/spiel/' + encodeURIComponent(id) + (tab ? '/' + tab : ''),
   news: () => '#/news',
   artikel: id => '#/news/' + encodeURIComponent(id)
@@ -189,7 +194,9 @@ export function parentHash(hash, origin = null) {
     case 'kasse':
       return r.step === 'uebersicht' ? href.kasse('adresse') : r.step === 'adresse' ? href.kasse() : href.warenkorb();
     case 'wissen':
-      return r.id ? href.wissen(r.chapter) : href.ich();
+      if (!r.id || WISSEN_GROUPS.includes(r.id)) return href.ich();
+      // Eine Aufstellung führt zurück zur Übersicht ihrer Art (Abwehr oder Angriff).
+      return r.chapter === 'aufstellungen' ? href.wissen('aufstellungen', wissenGroup(r.id)) : href.wissen(r.chapter);
     default:
       return href.jetzt();
   }

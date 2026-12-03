@@ -195,8 +195,8 @@ export function renderMein({state, now, ui = {}}) {
       <div class="card list">
         ${[
           ['regeln', 'Regeln', 'Spiel, Strafen und Statistik-Begriffe'],
-          ['aufstellungen', 'Aufstellungen', 'Abwehr, Angriff und Positionen im Feldbild'],
-          ['spielzuege', 'Spielzüge', 'Schritt für Schritt erklärt']
+          ['aufstellungen', 'Aufstellungen', 'Abwehr und Angriff im Feldbild'],
+          ['positionen', 'Positionen', 'Wer wo steht und was er macht']
         ].map(([id, title, sub]) => listRow({title, sub, link: href.wissen(id), lead: html`<span class="lead">${icon('book')}</span>`}))}
       </div></section>`;
 }
