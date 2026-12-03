@@ -163,13 +163,7 @@ function tabellen({state, ui}) {
         })}</tbody></table></div>
     </section>
     ${current === 'QHL' ? seasonCurve(state.data) : ''}
-    <section class="sec">
-      <p class="note">${
-        current === 'QHL'
-          ? 'Sieg 2 Punkte, Unentschieden 1 Punkt. Während eines Kadetten-Spiels zeigt «News» die Live-Tabelle.'
-          : 'Gruppenphase der EHF European League.'
-      }</p>
-      </section>`;
+    ${current === 'QHL' ? '' : html`<section class="sec"><p class="note">Gruppenphase der EHF European League.</p></section>`}`;
 }
 
 function keeperTable({state, load, api, now}) {

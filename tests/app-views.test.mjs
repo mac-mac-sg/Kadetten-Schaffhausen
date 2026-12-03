@@ -262,6 +262,12 @@ test('Startseite priorisiert das letzte Resultat vor dem Quiz und Spielplan biet
   assert.doesNotMatch(render('#/saison', {now: Date.parse('2027-06-30T12:00:00Z')}), /data-jump-next/);
 });
 
+test('Tabelle: kein Hinweistext unter der Saisonkurve', () => {
+  const table = render('#/saison/tabellen', MOMENTS.alltag);
+  assert.match(table, /Saisonkurve/);
+  assert.doesNotMatch(table, /Unentschieden 1 Punkt|zeigt «News» die Live-Tabelle/);
+});
+
 test('Mein Bereich zeigt vorhandene Hallenbesuche sowie offene und gewertete Tipps', t => {
   const previous = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   t.after(() => (previous ? Object.defineProperty(globalThis, 'localStorage', previous) : delete globalThis.localStorage));
