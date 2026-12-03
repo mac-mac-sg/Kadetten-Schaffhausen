@@ -547,13 +547,26 @@ test('Torschützenliste QHL: Spalten Würfe und Quote; ohne Berichte «–», ni
     renderStat({
       ...ctxFor(() => ({status: 'loading'})),
       ui: {stat: 'ehl'},
-      state: {data: {...data, playerSeason: season, ehlPlayerSeason: {players: {9: {goals: 3}}}}, live: null}
+      state: {
+        data: {
+          ...data,
+          playerSeason: season,
+          ehlPlayerSeason: {players: {9: {goals: 3}}, others: [{name: 'Nick Schüle', shirtNumber: 77, goals: 1, twoMinutes: 0}]}
+        },
+        live: null
+      }
     })
   );
   assert.ok(
     ![...ehl.querySelectorAll('.tbl-real thead th')].some(th => th.textContent === 'Würfe'),
     'EHL liefert keine verlässlichen Würfe'
   );
+  const ehlRows = [...ehl.querySelectorAll('.tbl-real tbody tr')];
+  assert.equal(ehlRows.length, 2, 'Spieler ohne Kader-Profil zählen mit');
+  const guest = ehlRows[1];
+  assert.match(guest.textContent, /77\s+Nick Schüle/);
+  assert.equal(guest.querySelector('a'), null, 'ohne Profil kein Link');
+  assert.equal(guest.querySelectorAll('td')[1].textContent.trim(), '1');
 });
 
 // ---- Abgeschlossene QHL-Spiele: nur die Statistik, keine Textberichte ----

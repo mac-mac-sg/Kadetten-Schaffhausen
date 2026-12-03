@@ -264,6 +264,9 @@ function scorerTable(season, label, shots = null) {
   const players = Object.entries(season?.players || {})
     .map(([nr, v]) => ({nr: Number(nr), ...v, info: playerByNumber(nr)}))
     .filter(p => Number.isInteger(p.goals) && p.info);
+  // Spieler ohne Kader-Profil (z. B. Junioren) erscheinen mit Quellnamen, aber ohne Profil-Link.
+  for (const o of season?.others || [])
+    if (Number.isInteger(o.goals) && o.name) players.push({...o, nr: null, guestNr: o.shirtNumber ?? null, info: {name: o.name}});
   if (!players.length) return notice('Für diese Saison liegen noch keine Spielerwerte vor.', 'saison');
   players.sort((a, b) => b.goals - a.goals || (a.games ?? 0) - (b.games ?? 0));
   const fav = favourite();
@@ -291,11 +294,13 @@ function scorerTable(season, label, shots = null) {
       </thead>
     <tbody>
       ${players.map(
-        (p, i) => html`<tr${
-          p.nr === fav ? html` class="fav-row"` : i === 0 ? html` class="me"` : ''
-        }><td><a class="plink" href="${href.spieler(p.nr)}">${
-          p.nr === fav ? html`<span class="star" role="img" aria-label="Lieblingsspieler">${icon('star', 16)}</span>` : ''
-        }<span class="num muted">${p.nr}</span> ${p.info.name}</a></td>
+        (p, i) => html`<tr${p.nr !== null && p.nr === fav ? html` class="fav-row"` : i === 0 ? html` class="me"` : ''}><td>${
+          p.nr === null
+            ? html`<span class="plink">${p.guestNr ? html`<span class="num muted">${p.guestNr}</span> ` : ''}${p.info.name}</span>`
+            : html`<a class="plink" href="${href.spieler(p.nr)}">${
+                p.nr === fav ? html`<span class="star" role="img" aria-label="Lieblingsspieler">${icon('star', 16)}</span>` : ''
+              }<span class="num muted">${p.nr}</span> ${p.info.name}</a>`
+        }</td>
         ${hasGames ? html`<td class="n num">${p.games ?? '–'}</td>` : ''}<td class="n num strong">${p.goals}</td>
         ${showShots ? cells(p) : ''}${hasSeven ? html`<td class="n num">${p.sevenMeterGoals ?? '–'}</td>` : ''}<td class="n num">${p.twoMinutes ?? '–'}</td>
         </tr>`
