@@ -312,7 +312,7 @@ Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spieltagskarte (
 
 `#/spiel/<id>/kurz` (früher «Spiel in 30 Sekunden») ist eine Geschichte im selben Rahmen wie der Saisonrückblick (`storyShell` in `views/rueckblick.js`): Vollbild, Balken, Tippen, Wischen, Pfeiltasten; das × führt zum Spielbericht.
 
-- Mannschaftskarten aus dem bestätigten Spielbericht (`shortCards` in `js/kurz.js`): Resultat, Wendepunkt, bester Werfer, Zahl des Spiels, Tabelle danach.
+- Mannschaftskarten aus dem bestätigten Spielbericht (`shortCards` in `js/kurz.js`): Resultat, Wendepunkt (mit Spielverlauf beider Teams, der Lauf als Band markiert), bester Werfer (darunter die besten fünf Werfer als Liste), Zahl des Spiels, Tabelle danach.
 - Persönliche Karten (`personalCards`), nur mit Daten auf dem Gerät: Lieblingsspieler in diesem Spiel, dein Tipp (Punkte, Saisonstand, verdiente Sammelkarte), «Du warst dabei» bei Heimspielen mit «Ich war in der Halle».
 - Letzte Karte: «Ganze Statistik» und «Resultat teilen» (Story-Bild). Keine Vorschau auf das nächste Spiel mehr (seit 22.11.2026).
 - Einstieg über die Kachel «Spiel-Story» (schwarz mit Streifen wie der Saisonrückblick-Hinweis) auf der Titelseite nach dem Spiel und in der Spielseite (Reiter Bericht). Die Schlagzeile richtet sich nach Resultat und Ort («Der Sieg in der BBC Arena», «Die Niederlage in Thun», «Das Remis gegen Pfadi»), darunter die Tipp-Punkte. Konzept: Design-Canvas, Brett «Spieltagsrückblick · Konzept».

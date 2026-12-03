@@ -82,7 +82,7 @@ function monotonePath(points) {
 
 /** Spielverlauf wie in Matchday: je Team eine Kurve der erzielten Tore über die Spielzeit, Halbzeitmarke, Endpunkte.
  * Kadetten: orange und kräftig; Gegner: neutral und gestrichelt (nie nur über Farbe unterscheidbar). */
-export function curveChart(goals, ownHome, {ownName = 'Kadetten', oppName = 'Gegner', final = null} = {}) {
+export function curveChart(goals, ownHome, {ownName = 'Kadetten', oppName = 'Gegner', final = null, highlight = null} = {}) {
   if (!goals.length) return '';
   const left = 34,
     right = 384,
@@ -113,10 +113,20 @@ export function curveChart(goals, ownHome, {ownName = 'Kadetten', oppName = 'Geg
   const [own, opp] = [curve(ownIdx), curve(1 - ownIdx)];
   const ticks = [0, 600, 1200, 1800, 2400, 3000, 3600].filter(sec => sec <= end);
   const diff = total[ownIdx] - total[1 - ownIdx];
-  const label = `Spielverlauf: ${ownName} ${total[ownIdx]} Tore, ${oppName} ${total[1 - ownIdx]} Tore, Tordifferenz ${diff > 0 ? '+' : ''}${diff}. Torfolge über die Spielzeit, Halbzeit nach 30 Minuten.`;
+  // highlight: [Sekunde von, Sekunde bis] einer Phase (Lauf in der Spiel-Story), als Band hinter den Kurven.
+  const band =
+    Array.isArray(highlight) && highlight.every(Number.isFinite)
+      ? (() => {
+          const a = x(Math.min(...highlight)),
+            b = x(Math.max(...highlight));
+          const w = Math.max(8, b - a);
+          return `<rect class="cv-run" x="${+Math.min(a, right - w).toFixed(2)}" y="${top}" width="${+w.toFixed(2)}" height="${bottom - top}"/>`;
+        })()
+      : '';
+  const label = `Spielverlauf: ${ownName} ${total[ownIdx]} Tore, ${oppName} ${total[1 - ownIdx]} Tore, Tordifferenz ${diff > 0 ? '+' : ''}${diff}. Torfolge über die Spielzeit, Halbzeit nach 30 Minuten.${band ? ' Markiert: der Lauf.' : ''}`;
   return raw(`<svg class="curve" viewBox="0 0 400 206" role="img" aria-label="${escapeHtml(label)}">
     ${[0, maximum / 2, maximum].map(v => `<path class="cv-grid" d="M${left} ${y(v)}H${right}"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
-    <path class="cv-half" d="M${x(1800)} ${top}V${bottom}"/>
+    ${band}<path class="cv-half" d="M${x(1800)} ${top}V${bottom}"/>
     <path class="cv-area" d="${opp} V${bottom} H${left}Z"/><path class="cv-area own" d="${own} V${bottom} H${left}Z"/>
     <path class="cv-line opp" d="${opp}"/><path class="cv-line own" d="${own}"/>
     <circle class="cv-dot opp" cx="${endX}" cy="${y(last[1 - ownIdx])}" r="4"/><circle class="cv-dot own" cx="${endX}" cy="${y(last[ownIdx])}" r="5"/>

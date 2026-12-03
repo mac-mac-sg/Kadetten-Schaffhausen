@@ -159,6 +159,22 @@ test('Spiel in 30 Sekunden: Karten nur mit vorhandenen Werten', () => {
   assert.equal(cards[1].figure, '3:0');
   assert.match(cards[2].text, /Tore aus 11 Würfen, davon 2 vom 7-m-Punkt/);
   assert.match(cards[3].text, /Fangquote 35 %/);
+  assert.deepEqual(cards[1].run, [60, 180], 'Wendepunkt kennt die Spielzeit des Laufs für die Grafik');
+  assert.equal(cards[2].list, null, 'Liste erst ab zwei Torschützen');
+  const many = {
+    ...report,
+    teams: [
+      {
+        ...report.teams[0],
+        players: ['A', 'B', 'C', 'D', 'E', 'F'].map((n, i) => ({name: `Spieler ${n}`, goals: 9 - i, shots: i === 2 ? null : 12 - i}))
+      },
+      report.teams[1]
+    ]
+  };
+  const top = shortCards({game: g, report: many, goals}).find(c => c.kicker === 'Bester Werfer').list;
+  assert.equal(top.length, 5, 'die besten fünf Werfer');
+  assert.deepEqual(top[0], {name: 'Spieler A', goals: 9, shots: 12});
+  assert.equal(top[2].shots, null, 'fehlende Würfe bleiben leer');
   assert.equal(parseRoute('#/spiel/9/kurz').tab, 'kurz');
 });
 

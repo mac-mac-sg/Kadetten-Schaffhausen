@@ -10,7 +10,7 @@ import {waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
 import {shortCards, personalCards} from '../kurz.js';
 import {storyShell, storyTeaser, storyState, storyHeadlineMixed, storyWinDecor, competitionKicker} from './story.js';
-import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard} from './bericht.js';
+import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard, curveChart} from './bericht.js';
 import {myVotes} from '../fan-vote.js';
 import {myGames, pickFor, favourite, tips} from '../personal.js';
 import {
@@ -267,8 +267,23 @@ function bericht({game, phase, data, load, api, ui, state, now, part = 'alles'})
   return renderBericht({game, data, entry, ui, normalized, voting, part, supported});
 }
 
-/** Spiel-Story (#/spiel/<id>/kurz): Geschichte aus Mannschafts- und persönlichen Karten, im Rahmen von views/story.js. */
-/** Spiel-Story (#/spiel/<id>/kurz): Geschichte wie der Saisonrückblick, mit Mannschafts- und persönlichen Karten. */
+/** Spiel-Story: die besten Werfer als Liste (Rang, Name, Tore, Würfe). */
+const scorerList = list =>
+  html`<ol class="rb-list">${list.map(
+    (p, i) =>
+      html`<li><span class="num">${i + 1}</span><span>${p.name}</span><b class="num">${p.goals}</b><small class="num">${p.shots !== null ? 'aus ' + p.shots : ''}</small></li>`
+  )}</ol>`;
+
+/** Spiel-Story: Spielverlauf beider Teams mit dem markierten Lauf, darüber eine kleine Legende. */
+function runChart(goals, game, run) {
+  const ownHome = isOwn(game.home),
+    oppName = shortTeam(ownHome ? game.away : game.home);
+  const chart = curveChart(goals, ownHome, {ownName: 'Kadetten', oppName, final: game.score, highlight: run});
+  if (!String(chart)) return '';
+  return html`<div class="rb-chart"><p class="rb-legend"><span class="own"><i aria-hidden="true"></i>Kadetten</span><span class="opp"><i aria-hidden="true"></i>${oppName}</span><span class="run"><i aria-hidden="true"></i>Lauf</span></p>${chart}</div>`;
+}
+
+/** Spiel-Story (#/spiel/<id>/kurz): Geschichte wie der Saisonrückblick, mit Mannschafts- und persönlichen Karten (views/story.js). */
 function kurz({game, data, load, api, ui, now}) {
   const supported = ['QHL', 'EHL'].includes(game.league) || /cup/i.test(game.league || '');
   const entry = supported ? loadReportFor(load, api, game) : null;
@@ -292,6 +307,7 @@ function kurz({game, data, load, api, ui, now}) {
       ${c.label ? html`<p class="rb-label">${c.label}</p>` : ''}<p class="rb-big xl${i > 0 ? ' acc' : ''}">${c.figure}</p>
       <p class="${i === 0 ? 'rb-sub' : 'rb-big md'}">${c.title}</p>
       ${c.text ? html`<p>${c.text}</p>` : ''}
+      ${c.list ? scorerList(c.list) : ''}${c.run && goals.length ? runChart(goals, game, c.run) : ''}
       ${c.badge ? html`<span class="rb-tag rb-badge">${c.badge}</span>` : ''}</div>
       ${i === 0 && entry?.status === 'loading' ? html`<p class="rb-hint">Spielbericht wird geladen …</p>` : i === 0 ? html`<p class="rb-hint">Tippen für weiter</p>` : ''}`;
   const KIND = {Wendepunkt: 'wendepunkt', 'Bester Werfer': 'werfer', 'Zahl des Spiels': 'zahl', 'Tabelle danach': 'tabelle'};

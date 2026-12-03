@@ -28,11 +28,14 @@ export function shortCards({game, report = null, goals = [], tables = null, game
       kicker: 'Wendepunkt',
       figure: `${f.run.len}:0`,
       title: `Lauf ${own ? 'der Kadetten' : 'von ' + opp}`,
-      text: `Von ${f.run.from[0]}:${f.run.from[1]} auf ${f.run.to[0]}:${f.run.to[1]}. ${f.changes} Führungswechsel im ganzen Spiel.`
+      text: `Von ${f.run.from[0]}:${f.run.from[1]} auf ${f.run.to[0]}:${f.run.to[1]}. ${f.changes} Führungswechsel im ganzen Spiel.`,
+      // Spielzeit des Laufs: die Story zeigt darunter den Spielverlauf beider Teams mit dieser Phase markiert.
+      run: Number.isInteger(f.run.start) && Number.isInteger(f.run.end) ? [f.run.start, f.run.end] : null
     });
   }
   const team = report?.teams?.[ownHome ? 0 : 1];
-  const best = scorers(team)[0];
+  const ranked = scorers(team),
+    best = ranked[0];
   if (best)
     cards.push({
       kicker: 'Bester Werfer',
@@ -43,7 +46,16 @@ export function shortCards({game, report = null, goals = [], tables = null, game
         (Number.isInteger(best.shots) && best.shots >= best.goals ? ` aus ${best.shots} Würfen` : '') +
         (Number.isInteger(best.seven) && best.seven > 0 ? `, davon ${best.seven} vom 7-m-Punkt` : '') +
         '.',
-      number: best.number
+      number: best.number,
+      // Die besten fünf Werfer als Liste unter der Karte (erst ab zwei Torschützen sinnvoll).
+      list:
+        ranked.length > 1
+          ? ranked.slice(0, 5).map(p => ({
+              name: displayName(p.name),
+              goals: p.goals,
+              shots: Number.isInteger(p.shots) && p.shots >= p.goals ? p.shots : null
+            }))
+          : null
     });
   const keeper = (team?.players || []).filter(p => Number.isInteger(p.saves) && p.saves > 0).sort((a, b) => b.saves - a.saves)[0];
   const quote = team && Number.isInteger(team.shots) && team.shots > 0 ? pct(game.score[ownHome ? 0 : 1], team.shots) : null;
