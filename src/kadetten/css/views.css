@@ -410,10 +410,9 @@
 
 /* Wissen: Kapitelseiten, Artikel und Feldbilder */
 .wk-lead { margin: 0 0 var(--s-3); font: 500 var(--fs-lead)/1.45 var(--f-text); }
+.fb + .wk-lead { margin-top: var(--s-3); }
 .wk-three { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
 .wk-three .card p { margin: 0; }
-.wk-step { margin: var(--s-3) 6px 0; font: 400 var(--fs-body)/1.5 var(--f-text); }
-.wk-list { margin: 0; padding-left: 1.3em; display: grid; gap: var(--s-2); font: 400 var(--fs-body)/1.5 var(--f-text); }
 .fb { margin: 0; }
 .fb svg { display: block; width: 100%; height: auto; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--r-card); color: var(--c-text); }
 .fb-line { fill: none; stroke: currentColor; stroke-opacity: .5; stroke-width: 1.4; }
@@ -435,12 +434,6 @@
 .fb-ghost .fb-nose, .fb-ghost .fb-shadow { display: none; }
 .fb-ghost text { fill: currentColor; fill-opacity: .6; }
 .fb-hl .fb-sh { stroke: var(--c-text); stroke-opacity: 1; stroke-width: 2; }
-.fb-echo { fill: var(--c-accent); }
-.fb-off { display: none; }
-.fb-ballshadow { fill: var(--c-black); fill-opacity: .3; }
-.fb-ring { fill: none; stroke: var(--c-accent-text); stroke-width: 1.6; }
-.fb-pill { fill: var(--c-text); }
-.fb-pilltext { fill: var(--c-bg); font: 600 8px/1 var(--f-text); }
 .fb-m { fill: none; stroke: var(--c-accent-text); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fb-pass { stroke-dasharray: 4 3; stroke: var(--c-text); }
 .fb-shot { stroke-width: 2.6; }
@@ -449,41 +442,15 @@
 .fb-mark text { font: 600 8px/1 var(--f-text); fill: currentColor; }
 @media (min-width: 420px) { .wk-three { grid-template-columns: repeat(3, 1fr); } }
 
-/* Wissen · Aufstellungen: Wahlknöpfe, Feldbild am selben Ort, Vergleich als Raster */
-nav.chips { scroll-margin-top: var(--s-3); }
-.wk-title { margin: var(--s-4) 0 var(--s-2); }
+/* Wissen · Aufstellungen und Positionen: Übersicht als Raster von Mini-Feldbildern, ein Tipp öffnet die Detailseite */
 .wk-cmp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
 .wk-mini { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-2); min-width: 0; color: var(--c-text); }
-.wk-mini[aria-current] { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
 .wk-mini .fb.mini svg { border: 0; background: none; border-radius: 0; }
 .wk-mini .fb.mini .fb-p text, .wk-mini .fb.mini .fb-ball { display: none; }
 .wk-mt { font: italic 600 var(--fs-h2)/1.1 var(--f-display); }
 .wk-ms { font: 400 var(--fs-meta)/1.35 var(--f-text); color: var(--c-text-muted); overflow-wrap: anywhere; }
 .wk-ms i { font-style: normal; font-weight: 700; color: var(--c-accent-text); margin-right: 2px; }
 @media (min-width: 640px) { .wk-cmp { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.wk-main .acts { margin-left: 0; margin-right: 0; }
-.wk-main .wk-step { margin: var(--s-4) 0 0; font-weight: 400; }
-
-/* Wissen · Spielzüge: Zeitleiste, Marken, Steuerung */
-.wk-timeline { margin-top: var(--s-3); display: grid; gap: var(--s-2); }
-.wk-marks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 6px; }
-.wk-marks .chip { justify-content: center; min-height: 44px; }
-.wk-marks .chip b { margin: 0; font-size: 24px; }
-/* Regler im Schnitt: schräge Spur mit Fortschritt (--p), schräger Griff. */
-.wk-scrub { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; padding: 0 6px; background: none; box-sizing: border-box; }
-.wk-scrub:focus { outline: none; }
-.wk-scrub::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--c-accent) var(--p, 0%), var(--c-chip) var(--p, 0%)); transform: skewX(var(--skew)); }
-.wk-scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 28px; margin-top: -11px; border: 2px solid var(--c-bg); border-radius: 0; background: var(--c-accent); box-shadow: 0 0 0 1px var(--c-text); transform: skewX(var(--skew)); }
-.wk-scrub::-moz-range-track { height: 6px; background: var(--c-chip); transform: skewX(var(--skew)); }
-.wk-scrub::-moz-range-progress { height: 6px; background: var(--c-accent); transform: skewX(var(--skew)); }
-.wk-scrub::-moz-range-thumb { width: 10px; height: 24px; border: 2px solid var(--c-bg); border-radius: 0; background: var(--c-accent); box-shadow: 0 0 0 1px var(--c-text); transform: skewX(var(--skew)); }
-.wk-scrub:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--c-text); outline-offset: 3px; }
-.wk-scrub:focus-visible::-moz-range-thumb { outline: 2px solid var(--c-text); outline-offset: 3px; }
-.wk-ctl { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: var(--s-2); }
-.wk-ctl.two { grid-template-columns: 1fr 1fr; }
-.wk-ctl .btn { width: 100%; margin: 0; padding: 0 var(--s-2); }
-.wk-time { margin-left: auto; color: var(--c-text-muted); font: 500 var(--fs-small)/1 var(--f-text); }
-.wk-tools { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 
 /* Spielervergleich */
 .cmp-picks, .cmp-heads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
