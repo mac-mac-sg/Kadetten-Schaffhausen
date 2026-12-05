@@ -263,7 +263,7 @@ export function renderKasse({route, state, now, ui = {}}) {
     const fields = ADDRESS_FIELDS.filter(([k]) => !pickup || ['first', 'last', 'email'].includes(k));
     const errors = ui.shopTried ? addressErrors(c.address, c.delivery) : {};
     return html`${band}${steps(step)}
-      <section class="sec"><form class="card pad form" id="kasse-form" data-shop-form novalidate>
+      <section class="sec"><form class="card pad kasse-form" id="kasse-form" data-shop-form novalidate>
       ${fields.map(
         ([
           k,

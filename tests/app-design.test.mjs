@@ -1,7 +1,7 @@
 // Designsprache «Schnitt»: Tokens, Kontraste, Kopfbänder, Tabs und Trennung von der bisherigen Matchday-Oberfläche.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {parseRoute} from '../src/kadetten/js/router.js';
 import {competitionOf} from '../src/kadetten/js/logic.js';
@@ -913,4 +913,12 @@ test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens',
   // Startseite: Zeilen haben dieselbe Klasse und damit dieselbe Mindesthöhe
   const start = render('#/');
   for (const el of start.querySelectorAll('a.rowcard.tile, a.quizcard.tile, .card.list.tile')) assert.ok(el.classList.contains('tile'));
+});
+
+test('Formzeile (S/U/N) wird von keiner anderen Ansicht überschrieben und bleibt einzeilig', () => {
+  const css = readdirSync('src/kadetten/css')
+    .filter(f => f.endsWith('.css'))
+    .map(f => [f, read('src/kadetten/css/' + f)]);
+  const owners = css.filter(([, text]) => /(^|[\s,}])\.form\s*[{,]/m.test(text)).map(([f]) => f);
+  assert.deepEqual(owners, ['components.css'], 'die Kasse nutzt .kasse-form, nicht .form');
 });
