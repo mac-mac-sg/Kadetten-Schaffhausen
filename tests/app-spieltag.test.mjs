@@ -139,3 +139,73 @@ test('Spiel-Story: Tippkarte nennt das Tippspiel, den Tipp und den Endstand', ()
   assert.equal(tipp.label, 'Dein Tipp');
   assert.match(tipp.text, /^Endstand 34:29\. 1 Punkt im Tippspiel\./);
 });
+
+test('Spiel-Story ohne offiziellen Bericht: Hinweis, dass Werfer und Torverlauf folgen; unvollständiger Bericht wird bald neu geladen', async () => {
+  const {reportComplete} = await import('../src/kadetten/js/views/bericht.js');
+  const {createStore} = await import('../src/kadetten/js/store.js');
+  const story = load =>
+    parseHTML(
+      '<html><body>' +
+        String(
+          renderSpiel({
+            route: parseRoute('#/spiel/2/kurz'),
+            state: {data: {games, tables: {}}, live: null},
+            now,
+            load,
+            api: {},
+            ui: {rbStep: 0}
+          })
+        ) +
+        '</body></html>'
+    ).document.querySelector('.rb-hint').textContent;
+  assert.match(
+    story(() => ({status: 'error'})),
+    /Werfer und Torverlauf folgen/
+  );
+  assert.match(
+    story(() => ({status: 'ready', value: {shv: null, archive: {goals: []}}})),
+    /folgen/
+  );
+  assert.match(
+    story(() => ({status: 'loading'})),
+    /Spielbericht wird geladen/
+  );
+
+  const qhl = games[1];
+  assert.equal(reportComplete({shv: null, archive: {goals: [{t: '1:00'}]}}, qhl), false);
+  assert.equal(reportComplete({shv: {teams: [{}, {}]}, archive: {goals: [{t: '1:00'}]}}, qhl), true);
+  assert.equal(reportComplete({archive: {teams: [{}, {}], goals: [{t: '1:00'}]}}, {...qhl, league: 'EHL'}), true);
+
+  let t = 0,
+    calls = 0;
+  const store = createStore({api: {}, storage: null, now: () => t});
+  const age = v => (v.full ? 900000 : 60000);
+  const fn = async () => ({full: ++calls > 1});
+  store.load('k', fn, age);
+  await new Promise(r => setTimeout(r, 0));
+  t = 30000;
+  store.load('k', fn, age);
+  assert.equal(calls, 1, 'innerhalb einer Minute kein neuer Abruf');
+  t = 61000;
+  store.load('k', fn, age);
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(calls, 2, 'unvollständiger Bericht nach einer Minute neu abgefragt');
+  t = 200000;
+  store.load('k', fn, age);
+  assert.equal(calls, 2, 'vollständiger Bericht bleibt 15 Minuten');
+});
+
+test('Spiel-Story: kein «folgt»-Hinweis mehr bei alten Spielen ohne Bericht', () => {
+  const html = String(
+    renderSpiel({
+      route: parseRoute('#/spiel/1/kurz'),
+      state: {data: {games, tables: {}}, live: null},
+      now: Date.parse('2027-03-20T09:00:00+01:00'),
+      load: () => ({status: 'error'}),
+      api: {},
+      ui: {rbStep: 0}
+    })
+  );
+  assert.doesNotMatch(html, /folgen, sobald/);
+  assert.match(html, /Tippen für weiter/);
+});

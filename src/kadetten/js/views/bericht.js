@@ -195,7 +195,19 @@ async function loadAll(api, game) {
 }
 
 export const reportKey = game => 'bericht:' + game.id + ':' + game.score.join('-');
-export const loadReportFor = (load, api, game) => load(reportKey(game), () => loadAll(api, game), 900000);
+/** Vollständig: Spielerwerte und Torfolge liegen vor. Der Verbandsbericht kommt oft erst nach dem Schlusspfiff. */
+export function reportComplete(value, game) {
+  if (!value) return false;
+  if (game.league === 'EHL') return Boolean(value.archive?.teams?.length && value.archive?.goals?.length);
+  return Boolean(value.shv?.teams?.length && (value.archive?.goals?.length || value.shv?.events?.length));
+}
+// Vollständige Berichte 15 Minuten behalten, unvollständige nach einer Minute neu abfragen.
+export const loadReportFor = (load, api, game) =>
+  load(
+    reportKey(game),
+    () => loadAll(api, game),
+    value => (reportComplete(value, game) ? 900000 : 60000)
+  );
 
 function playerTable(team, data, favNumber) {
   const favIds = favNumber
