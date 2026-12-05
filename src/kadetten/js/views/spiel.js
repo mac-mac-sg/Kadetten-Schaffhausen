@@ -295,6 +295,9 @@ function kurz({game, data, load, api, ui, now}) {
     goals = goalTimeline(entry.value.archive, entry.value.shv);
   }
   const team = shortCards({game, report, goals, tables: data.tables, games: data.games});
+  // Bericht fehlt noch (häufig in der ersten Stunde nach dem Schlusspfiff): ehrlich sagen, dass Karten folgen.
+  // Nur bis einen Tag nach Anpfiff; danach kommt für dieses Spiel wohl kein Bericht mehr.
+  const pending = supported && !(report && goals.length) && now - (kickoff(game) ?? 0) < 86400000;
   const table = team.filter(c => c.kicker === 'Tabelle danach');
   const mine = personalCards({game, report, favourite: favourite(), tips: tips(), visited: myGames(), games: data.games, now});
   const cards = [...team.filter(c => c.kicker !== 'Tabelle danach'), ...mine, ...table];
@@ -309,7 +312,15 @@ function kurz({game, data, load, api, ui, now}) {
       ${c.text ? html`<p>${c.text}</p>` : ''}
       ${c.list ? scorerList(c.list) : ''}${c.run && goals.length ? runChart(goals, game, c.run) : ''}
       ${c.badge ? html`<span class="rb-tag rb-badge">${c.badge}</span>` : ''}</div>
-      ${i === 0 && entry?.status === 'loading' ? html`<p class="rb-hint">Spielbericht wird geladen …</p>` : i === 0 ? html`<p class="rb-hint">Tippen für weiter</p>` : ''}`;
+      ${
+        i !== 0
+          ? ''
+          : entry?.status === 'loading'
+            ? html`<p class="rb-hint">Spielbericht wird geladen …</p>`
+            : pending
+              ? html`<p class="rb-hint">Werfer und Torverlauf folgen, sobald der offizielle Spielbericht vorliegt.</p>`
+              : html`<p class="rb-hint">Tippen für weiter</p>`
+      }`;
   const KIND = {Wendepunkt: 'wendepunkt', 'Bester Werfer': 'werfer', 'Zahl des Spiels': 'zahl', 'Tabelle danach': 'tabelle'};
   // Erste Karte: Bild des besten Werfers als verwischter Hintergrund, sobald der Spielbericht ihn nennt.
   const scorer = SQUAD.find(p => p.number === team.find(c => c.kicker === 'Bester Werfer')?.number);
