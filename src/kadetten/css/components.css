@@ -108,6 +108,9 @@
 .form { display: inline-flex; gap: 6px; }
 .f { width: 28px; height: 24px; display: grid; place-items: center; margin: 0 2px; font: 600 var(--fs-meta)/1 var(--f-text); }
 .form.sm .f { width: 24px; height: 20px; font-size: var(--fs-micro); }
+/* In Kennzahlen eng gesetzt, damit drei Resultate auch auf schmalen Geräten in einer Zeile stehen. */
+.stat .form { gap: var(--s-1); }
+.stat .form .f { width: 22px; margin: 0; }
 .f-s { --fill: var(--c-win); color: var(--c-on-win); }
 .f-u { --fill: transparent; --edge: inset 0 0 0 1.5px var(--c-text-muted); color: var(--c-text); }
 .f-n { --fill: var(--c-loss); color: var(--c-on-loss); }
