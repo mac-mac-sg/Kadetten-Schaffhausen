@@ -134,7 +134,13 @@ test('Jetzt zeigt je Zustand das Passende', () => {
     render('#/', MOMENTS.alltag),
     /band-home[\s\S]*Nächstes Spiel[\s\S]*Neues aus dem Verein[\s\S]*Unsere Saison[\s\S]*Letztes Resultat[\s\S]*Quiz der Woche/
   );
-  assert.match(render('#/', MOMENTS.spieltag), /noch 3:45 h[\s\S]*Push zum Anpfiff[\s\S]*Ausgangslage/);
+  const spieltag = render('#/', MOMENTS.spieltag);
+  assert.match(spieltag, /noch 3:45 h[\s\S]*Ausgangslage/);
+  assert.doesNotMatch(
+    spieltag,
+    /Push zum Anpfiff|class="hero[^"]*"[^>]*>(?:(?!<\/section>)[\s\S])*class="acts/,
+    'Benachrichtigungen nur in den Einstellungen, Spielkarte ohne Knopfzeile'
+  );
   const live = render('#/', MOMENTS.live);
   assert.match(live, /24:21[\s\S]*Halbzeit 13:11[\s\S]*Stand von 20:09 Uhr[\s\S]*Live-Tabelle[\s\S]*Bei diesem Stand Leader/);
   assert.doesNotMatch(live, /Torschütze[^n]/, 'live keine Torschützen');
