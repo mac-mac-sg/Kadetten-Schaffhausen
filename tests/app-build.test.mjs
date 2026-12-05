@@ -163,3 +163,13 @@ test('Datendienst: Die Testversion darf öffentliche Daten lesen (Adresse stimmt
     null
   );
 });
+
+test('Push-Mitteilungen: eigenes Statusleisten-Symbol mit Transparenz, App-Symbol in der Meldung', () => {
+  const sw = readFileSync('src/kadetten/sw.js', 'utf8');
+  assert.match(sw, /icon: new URL\('assets\/icon-192\.png', scope\)/);
+  assert.match(sw, /badge: new URL\('assets\/badge-96\.png', scope\)/);
+  const png = readFileSync('src/kadetten/assets/badge-96.png');
+  assert.equal(png.readUInt32BE(16), 96, 'Breite 96 px');
+  assert.equal(png.readUInt32BE(20), 96, 'Höhe 96 px');
+  assert.equal(png[25], 6, 'RGBA: Android nutzt nur den Alphakanal, ein deckendes Bild wäre ein weisses Quadrat');
+});
