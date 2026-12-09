@@ -1,7 +1,7 @@
-// Live-Kachel: schmale Kachel über der Navigation mit dem Stand, solange ein Kadetten-Spiel läuft.
+// Live-Kachel: schmale Kachel über der Navigation mit Wappen und Stand (ohne Teamnamen, die stehen im aria-label), solange ein Kadetten-Spiel läuft.
 // Nicht auf der Titelseite und nicht in der Ansicht dieses Spiels, dort steht der Stand ohnehin gross.
 import {html} from '../text.js';
-import {OWN_TEAM, involves, shortTeam} from '../logic.js';
+import {OWN_TEAM, involves} from '../logic.js';
 import {liveNotice, liveScoreTime} from '../live.js';
 import {findGame} from '../match.js';
 import {href} from '../router.js';
@@ -41,8 +41,6 @@ export function renderLiveTile(tile) {
   const {match, id, score, goal, detail} = tile;
   const label = `Live: ${match.home} gegen ${match.away}, ${score ? score[0] + ' zu ' + score[1] : 'Stand offen'}. ${detail}. Zum Spiel`;
   return html`<a class="live-tile${goal ? ' goal' : ''}" href="${href.spiel(id, 'live')}" aria-label="${label}">
-    ${crest(match.home, 'xs')}<span class="lt-team">${shortTeam(match.home)}</span>
-    <span class="lt-score num">${score ? score[0] + ' : ' + score[1] : '– : –'}</span>
-    <span class="lt-team r">${shortTeam(match.away)}</span>${crest(match.away, 'xs')}
+    ${crest(match.home, 'xs')}<span class="lt-score num">${score ? score[0] + ' : ' + score[1] : '– : –'}</span>${crest(match.away, 'xs')}
     <span class="lt-detail"><i class="dot" aria-hidden="true"></i>${detail}</span></a>`;
 }
