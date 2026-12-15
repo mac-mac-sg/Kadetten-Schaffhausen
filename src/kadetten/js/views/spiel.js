@@ -4,7 +4,7 @@ import {renderTicker} from '../ticker.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {API_ORIGIN} from '../config.js';
-import {OWN_TEAM, form, standings, shortTeam, outcome, hasScore, ownGames, kickoff, dayLabel, shortDate} from '../logic.js';
+import {OWN_TEAM, form, standings, shortTeam, outcome, hasScore, kickoff, dayLabel, shortDate} from '../logic.js';
 import {findGame, gamePhase, withFinished, sameTeam, isOwn} from '../match.js';
 import {waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
@@ -24,7 +24,6 @@ import {
   notice,
   loading,
   listRow,
-  gameRow,
   segment,
   crest,
   venueInfo,
@@ -135,10 +134,6 @@ function vorschau({game, data, load, api, now}) {
       ? API_ORIGIN + programme.value.pdfPath
       : null;
   const reise = routeFor(game) && venueInfo(game.venue) ? routeFor(game) : null;
-  const ownLast = ownGames(data.games)
-    .filter(g => hasScore(g) && kickoff(g) < kickoff(game))
-    .reverse()
-    .slice(0, 3);
   const ownForm = form(data.games, OWN_TEAM, 5, formLeague);
   const pre = oppForm === undefined ? null : preScore({game, data, oppForm});
   const lead = leadStory({
@@ -186,14 +181,6 @@ function vorschau({game, data, load, api, now}) {
           end: html`<span class="res num">${d.score[0]}:${d.score[1]}${formBadge(outcomeByName(d, OWN_TEAM))}</span>`
         })
       )}</div>
-      </section>`
-        : ''
-    }
-    ${
-      ownLast.length
-        ? html`<section class="sec" aria-labelledby="g-last">
-      ${sectionHead('Letzte Spiele der Kadetten', '', '', 'g-last')}<div class="card list">
-      ${ownLast.map(g => gameRow(g, now))}</div>
       </section>`
         : ''
     }
