@@ -8,7 +8,7 @@ Jeder Schreiblauf von «Cloudflare-Datenaktualisierung» (nach Zeitplan Schweize
 ## Inhalt
 1. Spielangaben: «Heim empfängt Gast (Wettbewerb), Wochentag, Datum, Uhrzeit in Spielort.» Ist die Anspielzeit nicht bestätigt (FCSG), steht das so da.
 2. Tabelle: Rang, Punkte, Spiele und Torverhältnis beider Teams, nur wenn beide in der Tabelle des Wettbewerbs stehen (Kadetten: QHL und EHL, sobald die Tabelle vorliegt; FCSG: nur Super League).
-3. Letzte Direktduelle (bis zu drei: Datum, Paarung, Ergebnis) und die letzten Resultate beider Teams (bis zu drei, Datum, Paarung, Ergebnis), beides in einem Absatz. Resultate des eigenen Teams stammen aus dem gespeicherten Datenstand (Kadetten: alle Wettbewerbe, FCSG: alle Wettbewerbe), Direktduelle und Resultate des Gegners aus der SHV-Quelle und nur für QHL-Spiele der Kadetten; fehlt eine Quelle, fehlt die Angabe. Gesammelt in `scripts/lib/preview-facts.mjs`.
+3. Letzte Direktduelle (bis zu drei: Datum, Paarung, Ergebnis) und die letzten Resultate beider Teams (bis zu drei, Datum, Paarung, Ergebnis), beides in einem Absatz. Resultate des eigenen Teams stammen aus dem gespeicherten Datenstand (Kadetten: alle Wettbewerbe, FCSG: alle Wettbewerbe), Direktduelle (wettbewerbsübergreifend: QHL inkl. Playoffs, Mobiliar-Cup, Supercup; seit Dezember 2026) und Resultate des Gegners aus der SHV-Quelle und nur für QHL-Spiele der Kadetten; fehlt eine Quelle, fehlt die Angabe. Gesammelt in `scripts/lib/preview-facts.mjs`.
 
 Ohne mindestens zwei dieser Abschnitte gibt es keine Vorschau; die Seite zeigt dann wie bisher die bestätigten Spielinformationen. Anzahl Siege, Unentschieden und Niederlagen werden bewusst nicht genannt.
 

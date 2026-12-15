@@ -400,8 +400,15 @@ export async function getRecentGames(team) {
 const duelQuery =
   'query($clubId:Int,$seasonId:Int){games(clubId:$clubId,seasonId:$seasonId){objectId isLive seasonId gameDateTime homeTeamId homeTeamName homeTeamScore awayTeamId awayTeamName awayTeamScore leagueShortName}}';
 const duelServerCache = new Map();
+// Wettbewerbe der ersten Mannschaft, die als direkte Duelle zählen (SHV-leagueShortName → Anzeige).
+// Cup und Supercup führen die Teams mit Ligazusatz («Kadetten Schaffhausen (QHL)»).
+const DUEL_COMPETITIONS = {QHL: 'QHL', 'Mobiliar-Cup M': 'Cup', 'CH-SuperCup M': 'Supercup'};
 export function parseDirectDuels(batches, home, away, now = Date.now()) {
-  const norm = n => String(n || '').replace(/^TSV /, '');
+  const norm = n =>
+    String(n || '')
+      .replace(/\s*\([^()]{1,10}\)\s*$/, '')
+      .replace(/^TSV /, '')
+      .trim();
   const pair = [home, away].map(norm).sort().join('|');
   const found = new Map();
   for (const {season, data} of batches) {
@@ -409,7 +416,7 @@ export function parseDirectDuels(batches, home, away, now = Date.now()) {
     for (const g of data.games) {
       if (
         g.seasonId !== season ||
-        g.leagueShortName !== 'QHL' ||
+        !Object.hasOwn(DUEL_COMPETITIONS, g.leagueShortName) ||
         g.isLive === true ||
         Date.parse(g.gameDateTime) >= now ||
         !Number.isFinite(Date.parse(g.gameDateTime)) ||
@@ -422,8 +429,9 @@ export function parseDirectDuels(batches, home, away, now = Date.now()) {
       found.set(g.objectId, {
         id: String(g.objectId),
         date: g.gameDateTime.slice(0, 10),
-        home: g.homeTeamName,
-        away: g.awayTeamName,
+        home: norm(g.homeTeamName) === norm(home) ? home : norm(g.homeTeamName) === norm(away) ? away : g.homeTeamName,
+        away: norm(g.awayTeamName) === norm(away) ? away : norm(g.awayTeamName) === norm(home) ? home : g.awayTeamName,
+        competition: DUEL_COMPETITIONS[g.leagueShortName],
         score: [g.homeTeamScore, g.awayTeamScore],
         externalUrl: 'https://www.handball.ch/de/matchcenter/spiele/' + g.objectId
       });

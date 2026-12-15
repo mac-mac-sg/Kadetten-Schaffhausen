@@ -434,3 +434,7 @@ K.-o.-Runden der European League (ab den Playoffs 2027 gegen Elverum) bestehen a
 - Bei ausgeglichenem Gesamtstand steht nur «Gesamtstand ausgeglichen». Die App nennt keine Entscheidungsregel und rechnet kein Siebenmeterwerfen.
 - `src/kadetten/js/duell.js`: K.-o.-Spiele erkennt die App an der Kennung aus dem Matchcenter (Rundenkürzel vor dem Datum, z. B. `extra-ehl-po-20270216-…`); Gruppenspiele tragen direkt das Datum und bilden keine Paarung. Eine Paarung braucht genau zwei solche Spiele gegen denselben Gegner.
 - Der Live-Stand wird nach den Teamnamen in die Reihenfolge des Spielplans gebracht (`scoreFor` in `views/spiel.js`), weil der EHF-Feed Heim und Gast vertauschen kann.
+
+## Direkte Duelle über alle Wettbewerbe (Dezember 2026)
+
+Die direkten Duelle in der Spielvorschau (`/api/head-to-head`, `parseDirectDuels` in `server/live.mjs`) zählen alle Wettbewerbe der ersten Mannschaft: QHL (mit Playoffs), Mobiliar-Cup und Supercup. Jede Zeile nennt den Wettbewerb («21.11.2026 · Cup»). Der SHV führt die Teams im Cup mit Ligazusatz («HC Kriens-Luzern (QHL)»); der Zusatz wird für den Vergleich entfernt und die Namen auf die des Spielplans gebracht. Nachwuchs- und Espoirs-Teams zählen nicht. Abgefragt werden wie bisher die laufende und die zwei Vorsaisons; angezeigt werden die drei jüngsten Duelle. Die Vorschau zeigt den Block weiterhin nur bei QHL-Spielen.

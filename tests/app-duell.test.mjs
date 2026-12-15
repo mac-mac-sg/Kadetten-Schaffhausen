@@ -108,3 +108,29 @@ test('Karte: das angezeigte Spiel ohne Pfeil, das andere mit Link und Pfeil', ()
   assert.equal(other.tagName, 'A');
   assert.ok(other.querySelector('svg'), 'Pfeil beim verlinkten Spiel');
 });
+
+test('Vorschau: direkte Duelle nennen den Wettbewerb', () => {
+  const qhl = (id, date, home, away, score) => ({...leg(id, date, home, away, score), league: 'QHL'});
+  const game = qhl('q1', '2026-12-16', OWN, 'HC Kriens-Luzern');
+  const duels = {
+    games: [
+      {id: '9', date: '2026-11-21', home: 'HC Kriens-Luzern', away: OWN, score: [26, 33], competition: 'Cup'},
+      {id: '8', date: '2026-09-20', home: 'HC Kriens-Luzern', away: OWN, score: [38, 32], competition: 'QHL'}
+    ]
+  };
+  const out = doc(
+    renderSpiel({
+      route: parseRoute('#/spiel/q1'),
+      state: {data: {games: [game], tables: {}}, live: null},
+      now: Date.parse('2026-12-15T10:00:00+01:00'),
+      load: key => (key.startsWith('duel:') ? {status: 'ok', value: duels} : {status: 'loading'}),
+      api: {},
+      ui: {}
+    })
+  );
+  const rows = [...out.querySelector('#g-duel').closest('section').querySelectorAll('.rl')].map(r =>
+    r.textContent.replace(/\s+/g, ' ').trim()
+  );
+  assert.match(rows[0], /Kriens-Luzern – Kadetten ?21\.11\.2026 · Cup ?26:33/);
+  assert.match(rows[1], /20\.09\.2026 · QHL ?38:32/);
+});

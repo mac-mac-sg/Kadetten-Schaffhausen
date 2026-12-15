@@ -182,7 +182,7 @@ function vorschau({game, data, load, api, now}) {
       ${duels.value.games.slice(0, 3).map(d =>
         listRow({
           title: `${shortTeam(d.home)} – ${shortTeam(d.away)}`,
-          sub: shortDate(d.date),
+          sub: [shortDate(d.date), d.competition].filter(Boolean).join(' · '),
           end: html`<span class="res num">${d.score[0]}:${d.score[1]}${formBadge(outcomeByName(d, OWN_TEAM))}</span>`
         })
       )}</div>
