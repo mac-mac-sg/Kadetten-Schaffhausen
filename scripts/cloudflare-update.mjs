@@ -15,6 +15,7 @@ import {syncEhfArchive, syncQhlReports} from './lib/ehf-archive.mjs';
 import {getHeadToHead, getRecentGames} from '../server/live.mjs';
 import {refreshEhlResults} from './lib/ehl-results.mjs';
 import {refreshEhlPlayerSeason} from './lib/ehl-player-season.mjs';
+import {refreshTopScorers} from './lib/top-scorers.mjs';
 
 const write = text => {
   console.log(text);
@@ -75,6 +76,15 @@ export async function main({
 
   result.next.ehlRecentGames = await refreshEhlResults(result.next, {fetchFn: ehfFetch});
   result.next.ehlPlayerSeason = await refreshEhlPlayerSeason(result.next, {fetchFn: ehfFetch});
+  // «Im Fokus»: bester Werfer der nächsten Gegner und der Kadetten (SHV bzw. EHF); Fehler behalten den letzten Eintrag je Team.
+  result.next.topScorers = await refreshTopScorers(result.next, {fetchFn: ehfFetch});
+  write(
+    `\nIm Fokus (Topskorer): ${
+      Object.values(result.next.topScorers)
+        .map(o => `${o.team} ${o.name} ${o.goals}${o.ok === false ? ' (alt)' : ''}`)
+        .join(', ') || 'keine'
+    }.`
+  );
   write(table('EHL-Spielerwerte', {players: {...result.next.ehlPlayerSeason, updatedAt: result.next.ehlPlayerSeason.checkedAt}}));
   write(
     table(

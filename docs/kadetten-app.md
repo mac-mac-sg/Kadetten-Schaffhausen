@@ -438,3 +438,11 @@ K.-o.-Runden der European League (ab den Playoffs 2027 gegen Elverum) bestehen a
 ## Direkte Duelle über alle Wettbewerbe (Dezember 2026)
 
 Die direkten Duelle in der Spielvorschau (`/api/head-to-head`, `parseDirectDuels` in `server/live.mjs`) zählen alle Wettbewerbe der ersten Mannschaft: QHL (mit Playoffs), Mobiliar-Cup und Supercup. Jede Zeile nennt den Wettbewerb («21.11.2026 · Cup»). Der SHV führt die Teams im Cup mit Ligazusatz («HC Kriens-Luzern (QHL)»); der Zusatz wird für den Vergleich entfernt und die Namen auf die des Spielplans gebracht. Nachwuchs- und Espoirs-Teams zählen nicht. Abgefragt werden wie bisher die laufende und die zwei Vorsaisons; angezeigt werden die drei jüngsten Duelle. Die Vorschau zeigt den Block weiterhin nur bei QHL-Spielen.
+
+## «Im Fokus» in der Spielvorschau (Dezember 2026)
+
+Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider Teams nebeneinander: Kadetten mit Foto und Link aufs Spielerprofil, Gegner mit Wappen. QHL: Tore, Tore pro Spiel und 7-m-Tore bzw. «alle aus dem Feld»; EHL: Tore in der European League (die EHF liefert keine verlässlichen Einsätze).
+
+- Daten: `topScorers` im Datenstand, geschrieben vom Actions-Aktualisierungslauf (`scripts/lib/top-scorers.mjs`) für die nächsten vier QHL- und EHL-Spiele. QHL: SHV-Spielerliste je Team (`playerStaff`), für Gegner und Kadetten gleich; sie zählt QHL und Cup zusammen. Die Kadetten werden über die SHV-Spielernummer (`shvPlayerId` in `playerSeason`) dem Kader zugeordnet. EHL: Spielerliste der EHF je Club (`clubdetailsapi/Players`), für die Kadetten `ehlPlayerSeason`.
+- Ein Fehler je Team behält dessen letzten Eintrag; Teams, die nicht mehr anstehen, fallen weg. Fehlt eine Seite, fehlt die Kachel.
+- Ansicht: `views/fokus.js`, Stil `.fokus*` in `css/views.css`.

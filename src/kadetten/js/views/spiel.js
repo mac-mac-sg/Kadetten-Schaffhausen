@@ -38,6 +38,7 @@ import {leadStory, travelInfo} from '../vorschau.js';
 import {routeFor} from '../reise.js';
 import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
 import {tieFor, aggregate, aggregateText} from '../duell.js';
+import {fokusBlock} from './fokus.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -191,7 +192,8 @@ function vorschau({game, data, load, api, now}) {
       ${listRow({title: 'Matchprogramm', sub: 'PDF', end: icon('ext'), lead: html`<span class="lead">${icon('doc')}</span>`, link: pdf})}</div>
       </section>`
         : ''
-    }`;
+    }
+    ${fokusBlock(game, data)}`;
 }
 
 /** «Hin- und Rückspiel» (K.-o.-Runde Europacup): beide Spiele und, sobald das Hinspiel gespielt ist, der Gesamtstand.
