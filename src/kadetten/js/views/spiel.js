@@ -28,7 +28,8 @@ import {
   segment,
   crest,
   venueInfo,
-  playerPhoto
+  playerPhoto,
+  venueShort
 } from './parts.js';
 import {SQUAD} from '../../data/squad.js';
 import {liveHero, resultHero, previewHero, tipFor} from './jetzt.js';
@@ -37,6 +38,7 @@ import {isScored, isSwissCup, isHalftime} from '../gewinnscore.js';
 import {leadStory, travelInfo} from '../vorschau.js';
 import {routeFor} from '../reise.js';
 import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
+import {tieFor, aggregate, aggregateText} from '../duell.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -150,6 +152,7 @@ function vorschau({game, data, load, api, now}) {
   });
   return html`
     ${leadBlock(lead)}
+    ${duellBlock(game, data.games)}
     ${isSwissCup(game) ? cupStakes() : ''}
     ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game)}${anreiseBlock(travelInfo(game))}`}
     <section class="sec" aria-labelledby="g-lage">${sectionHead('Ausgangslage', '', '', 'g-lage')}
@@ -204,6 +207,48 @@ function vorschau({game, data, load, api, now}) {
     }`;
 }
 
+/** «Hin- und Rückspiel» (K.-o.-Runde Europacup): beide Spiele und, sobald das Hinspiel gespielt ist, der Gesamtstand.
+ * liveScore: laufender Stand [Heim, Gast], zählt nur im Rückspiel. */
+export function duellBlock(game, games, liveScore = null) {
+  const tie = tieFor(games, game);
+  if (!tie) return '';
+  const live = tie.leg === 2 ? liveScore : null,
+    agg = aggregate(tie, live),
+    name = shortTeam(tie.opponent);
+  const result = (g, score) => html`<span class="res num">${crest(g.home, 'xxs')}${score[0]}:${score[1]}${crest(g.away, 'xxs')}</span>`;
+  const leg = (g, label, score) =>
+    listRow({
+      title: label + (String(g.id) === String(game.id) ? ' · dieses Spiel' : ''),
+      sub: [shortDate(g.date), venueShort(g.venue), score ? '' : g.time].filter(Boolean).join(' · '),
+      end: score ? result(g, score) : String(g.id) === String(game.id) ? '' : icon('go'),
+      link: String(g.id) === String(game.id) ? '' : href.spiel(g.id)
+    });
+  return html`<section class="sec" aria-labelledby="g-duell">${sectionHead('Hin- und Rückspiel', '', '', 'g-duell')}
+    <div class="card list">
+      ${leg(tie.first, 'Hinspiel', hasScore(tie.first) ? tie.first.score : null)}
+      ${leg(tie.second, live ? 'Rückspiel · live' : 'Rückspiel', live || (hasScore(tie.second) ? tie.second.score : null))}
+      ${
+        agg
+          ? listRow({
+              title: 'Gesamt',
+              sub: aggregateText(agg, name),
+              end: html`<span class="res num">${crest(OWN_TEAM, 'xxs')}${agg.own}:${agg.opp}${crest(tie.opponent, 'xxs')}</span>`,
+              cls: 'duell-total'
+            })
+          : ''
+      }
+    </div></section>`;
+}
+
+/** Live-Stand in der Reihenfolge des Spielplans [Heim, Gast]: Der EHF-Feed kann die Seiten anders führen. */
+export function scoreFor(game, match) {
+  const score = match?.score;
+  if (!Array.isArray(score) || score.length !== 2 || !score.every(Number.isInteger)) return null;
+  if (sameTeam(match.home, game.home) && sameTeam(match.away, game.away)) return [score[0], score[1]];
+  if (sameTeam(match.home, game.away) && sameTeam(match.away, game.home)) return [score[1], score[0]];
+  return null;
+}
+
 /** Hinweis auf die Fan-Wahl während des Spiels (nur mit Datendienst). */
 const voteCard = (game, ui, load) =>
   ui.votes ? liveVoteCard({game, vote: load('votes:' + game.id, () => ui.votes.status(game.id), 30000), mine: myVotes()[game.id]}) : '';
@@ -231,7 +276,7 @@ function liveTab({game, data, state, ui, load, api}) {
     /European League|EHL/.test(live?.league || '') && /^\d{15}$/.test(String(live?.id || '')) && api?.ehfLive
       ? load('ehflive:' + live.id, () => api.ehfLive(live.id), 25000)
       : null;
-  return html`${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${liveShare(live)}${renderTicker(withEhfEvents(live, ehf), {all: ui.tickerAll === '1'})}<section class="sec">
+  return html`${duellBlock(game, data.games, scoreFor(game, live))}${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${liveShare(live)}${renderTicker(withEhfEvents(live, ehf), {all: ui.tickerAll === '1'})}<section class="sec">
     <a class="btn wide" href="${href.spiel(game.id, 'bericht')}">Alle Spielwerte</a></section>`;
 }
 
@@ -415,6 +460,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
     ${preOnly || twoTabs ? '' : segment(tabs, tab, 'Spielseite')}
     ${twoTabs && tab === 'bericht' ? storyTeaser(game) : ''}
     ${twoTabs && tab === 'bericht' ? tipFor(game, now) : ''}
+    ${twoTabs && tab === 'bericht' ? duellBlock(game, data.games) : ''}
     ${content}
     ${
       started && isOwn(game.home) && (!twoTabs || tab === 'bericht')

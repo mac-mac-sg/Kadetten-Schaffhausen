@@ -25,6 +25,7 @@
 .res { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; font: italic 600 var(--fs-h3)/1 var(--f-display); font-variant-numeric: tabular-nums; }
 .res.big { font-size: var(--fs-h1); }
 .res small { font: 400 var(--fs-small)/1 var(--f-text); color: var(--c-text-muted); }
+.duell-total .t { color: var(--c-accent-text); }
 .rowcard, .quizcard { display: flex; align-items: center; gap: var(--s-4); }
 /* Zeile: eine Zahl links (gleiche Breite und Grösse), Text, Pfeil; Höhe aus --tile-h */
 .rowcard .res.big, .rowcard .qno, .quizcard .qno { flex: none; min-width: 62px; font-size: var(--fs-xl); line-height: .9; }

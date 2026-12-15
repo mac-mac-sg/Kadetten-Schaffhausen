@@ -424,3 +424,13 @@ Der Kader gliedert sich in zwei Abschnitte mit Zwischentitel im Stil der übrige
 ## 7-Meter-Duell (28. November bis 1. Dezember 2026, entfernt)
 
 Ein Mini-Spiel «7-Meter-Duell» (`#/duell`, fünf Würfe gegen einen KI-generierten Torhüter) war kurz in der App, zuletzt nur über einen Knopf in den Einstellungen, und wurde am 1. Dezember 2026 wieder entfernt (Code, Bilder, Route, Tests). Entwürfe und Posen liegen im Design-Canvas «7-Meter-Duell». Ein noch vorhandener Gerätespeicher-Eintrag `v2:app-duell` wird nicht mehr gelesen.
+
+## Hin- und Rückspiel (Dezember 2026)
+
+K.-o.-Runden der European League (ab den Playoffs 2027 gegen Elverum) bestehen aus Hin- und Rückspiel. Die Spielseite zeigt dann die Karte «Hin- und Rückspiel»:
+
+- Vor dem Hinspiel: beide Termine mit Datum, Halle und Anpfiff; das jeweils andere Spiel ist verlinkt.
+- Nach dem Hinspiel (Vorschau, Live und Resultat des Rückspiels, Resultat des Hinspiels): zusätzlich die Zeile «Gesamt» mit dem Gesamtstand aus Sicht der Kadetten und einem Satz dazu («… müssen im Rückspiel 2 Tore aufholen», live «Stand jetzt wären die Kadetten weiter», danach «Die Kadetten sind weiter» bzw. «Elverum ist weiter»).
+- Bei ausgeglichenem Gesamtstand steht nur «Gesamtstand ausgeglichen». Die App nennt keine Entscheidungsregel und rechnet kein Siebenmeterwerfen.
+- `src/kadetten/js/duell.js`: K.-o.-Spiele erkennt die App an der Kennung aus dem Matchcenter (Rundenkürzel vor dem Datum, z. B. `extra-ehl-po-20270216-…`); Gruppenspiele tragen direkt das Datum und bilden keine Paarung. Eine Paarung braucht genau zwei solche Spiele gegen denselben Gegner.
+- Der Live-Stand wird nach den Teamnamen in die Reihenfolge des Spielplans gebracht (`scoreFor` in `views/spiel.js`), weil der EHF-Feed Heim und Gast vertauschen kann.
