@@ -1010,3 +1010,14 @@ a.sk:active { transform: scale(.97); }
 .rb-chart .cv-dot.opp { fill: currentColor; stroke: none; opacity: .7; }
 .cv-run { fill: var(--c-accent); opacity: .14; }
 .rb-chart .cv-run { fill: currentColor; opacity: .16; }
+/* «Im Fokus» (Spielvorschau): bester Werfer beider Teams nebeneinander. */
+.fokus { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.fokus-p { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: inherit; text-decoration: none; }
+.fokus-img { height: 140px; display: flex; align-items: center; justify-content: center; background: var(--c-surface-2); overflow: hidden; }
+.fokus-img.own { align-items: flex-end; background: var(--c-accent); }
+.fokus-img.own img { height: 140px; width: auto; object-fit: contain; }
+.fokus-img .crest { width: 80px; height: 80px; font-size: var(--fs-h3); }
+.fokus-b { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-4) var(--s-4); }
+.fokus-k, .fokus-s { font: 400 var(--fs-meta)/1.35 var(--f-text); color: var(--c-text-muted); }
+.fokus-n { font: 700 var(--fs-body)/1.25 var(--f-text); }
+.fokus-v { margin-top: var(--s-2); font: italic 800 var(--fs-xl)/1 var(--f-display); }
