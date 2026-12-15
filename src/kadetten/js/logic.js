@@ -174,7 +174,10 @@ export function shortTeam(name) {
     'Chambery Savoie Mont Blanc Handball': 'Chambéry',
     'Chambéry Savoie Mont Blanc Handball': 'Chambéry',
     'HBW Balingen-Weilstetten': 'Balingen',
-    'SG BBM Bietigheim': 'Bietigheim'
+    'SG BBM Bietigheim': 'Bietigheim',
+    // Matchcenter schreibt «Handball», die EHF «Håndball»
+    'Elverum Handball': 'Elverum',
+    'Elverum Håndball': 'Elverum'
   };
   return map[name] || name || '';
 }

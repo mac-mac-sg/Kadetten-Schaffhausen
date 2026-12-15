@@ -922,3 +922,16 @@ test('Formzeile (S/U/N) wird von keiner anderen Ansicht überschrieben und bleib
   const owners = css.filter(([, text]) => /(^|[\s,}])\.form\s*[{,]/m.test(text)).map(([f]) => f);
   assert.deepEqual(owners, ['components.css'], 'die Kasse nutzt .kasse-form, nicht .form');
 });
+
+test('Elverum: Kurzname und mitgeliefertes Wappen, auch ohne Eintrag im Datenstand', async () => {
+  const {shortTeam} = await import('../src/kadetten/js/logic.js');
+  const {crestSrc} = await import('../src/kadetten/js/views/parts.js');
+  assert.equal(shortTeam('Elverum Handball'), 'Elverum');
+  assert.equal(shortTeam('Elverum Håndball'), 'Elverum');
+  setLogos({});
+  assert.equal(crestSrc('Elverum Handball'), 'assets/clubs/club-500404.webp');
+  assert.equal(crestSrc('Elverum Håndball'), 'assets/clubs/club-500404.webp');
+  assert.equal(crestSrc('Unbekannt HC'), null);
+  assert.ok(existsSync(new URL('../src/kadetten/assets/clubs/club-500404.webp', import.meta.url)));
+  setLogos(data.clubLogos);
+});
