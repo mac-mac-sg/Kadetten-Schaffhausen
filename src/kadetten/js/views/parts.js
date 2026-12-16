@@ -69,7 +69,7 @@ export const clubLink = html`<a class="icb club" href="${href.verein()}" aria-la
 export const topBar = (title, kicker = `Saison ${SEASON}`, action = '') =>
   html`<header class="band">
     ${action ? html`<div class="band-acts">${action}</div>` : ''}
-    <p class="band-k">${kicker}</p>
+    ${kicker ? html`<p class="band-k">${kicker}</p>` : ''}
     <h1 class="band-t">${title}</h1>
     </header>`;
 /** Kopfband der Titelseite: grosser Schriftzug und Wappen links. Der Verein ist über das Kopfband des Kaders erreichbar. */

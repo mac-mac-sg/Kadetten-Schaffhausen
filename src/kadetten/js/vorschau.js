@@ -1,6 +1,6 @@
 // Spielvorschau: Aufmacher («Worum es geht») und Anreise. Alle Sätze sind feste Vorlagen mit Zahlen aus Tabelle, Form und
 // Direktduellen; nichts wird geschätzt oder erfunden. Konzept: Design-Canvas «Spielvorschau».
-import {isSwissCup, percents} from './gewinnscore.js';
+import {isSwissCup} from './gewinnscore.js';
 import {venueInfo} from './views/parts.js';
 import {isOwn} from './match.js';
 import {shortTeam, hasScore} from './logic.js';
@@ -36,9 +36,9 @@ export function duelRecord(games, own = isOwn) {
 /**
  * Aufmacher der Vorschau oder null. Der erste passende Satz gewinnt: Einsatz, Serie, Direktduell, sonst nüchtern.
  * table: Tabellenzeilen der QHL (standings), own/opp: ihre Zeilen, ownForm: letzte Resultate der Kadetten (neueste zuerst),
- * score: Ergebnis von preScore (Gewinnscore), duels: Direktduelle (Liste), opponent: Gegnername.
+ * duels: Direktduelle (Liste), opponent: Gegnername.
  */
-export function leadStory({game, table = [], own, opp, ownForm = [], score = null, duels = []}) {
+export function leadStory({game, table = [], own, opp, ownForm = [], duels = []}) {
   if (!game || hasScore(game)) return null;
   const cup = isSwissCup(game);
   if (!cup && game.league !== 'QHL') return null;
@@ -66,7 +66,6 @@ export function leadStory({game, table = [], own, opp, ownForm = [], score = nul
   const facts = [];
   if (run.kind === 'S' && run.n >= 2) facts.push({text: `${run.n} Siege in Folge`, hot: true});
   else if (run.kind === 'N' && run.n >= 2) facts.push({text: `${run.n} Niederlagen in Folge`});
-  if (score) facts.push({text: `${cup ? 'Weiterkommen' : 'Gewinnscore'} ${percents(score)[0]} %`});
   if (cup) facts.push({text: isOwn(game.home) ? 'Heimspiel' : `Heim: ${shortTeam(game.home)}`});
   else if (rec.n >= 2) facts.push({text: `Duelle ${rec.w}:${rec.l}`});
   return {kicker: cup ? 'Vorschau · Cup' : 'Vorschau', headline, facts: facts.slice(0, 3)};

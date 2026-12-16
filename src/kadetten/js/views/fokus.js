@@ -75,6 +75,6 @@ export function fokusBlock(game, data) {
         ${body(opp.shirtNumber ? `${shortTeam(opp.team)} · #${opp.shirtNumber}` : shortTeam(opp.team), opp.name, opp)}
       </div>
     </div>
-    <p class="fine">${game.league === 'QHL' ? `Saison ${SEASON}, Werte des SHV (QHL und Cup).` : `European League ${SEASON}, Werte der EHF.`}</p>
+    <p class="fine pad-top">${game.league === 'QHL' ? `Saison ${SEASON}, Werte des SHV (QHL und Cup).` : `European League ${SEASON}, Werte der EHF.`}</p>
   </section>`;
 }

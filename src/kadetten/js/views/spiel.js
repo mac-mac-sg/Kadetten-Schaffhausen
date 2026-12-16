@@ -117,8 +117,7 @@ export function spielort(game) {
         v.image
           ? html`<img class="ort-img" src="${v.image}" alt="" width="96" height="72" loading="lazy" decoding="async">`
           : html`<span class="lead">${icon('pin')}</span>`
-      }<span class="grow"><span class="t">${v.name}${v.home ? html`<span class="tag-ink sm">Heim</span>` : ''}</span>${v.place ? html`<span class="s">${v.place}</span>` : ''}</span></div>
-      <a class="btn wide" href="${v.url}" target="_blank" rel="noopener noreferrer">${icon('ext')}In Karten öffnen</a>
+      }<span class="grow"><span class="t">${v.name}${v.home ? html`<span class="tag-ink sm">Heim</span>` : ''}</span>${v.place ? html`<span class="s">${v.place}</span>` : ''}<a class="ort-map" href="${v.url}" target="_blank" rel="noopener noreferrer">In Karten öffnen${icon('ext', 14)}</a></span></div>
     </div></section>`;
 }
 
@@ -143,7 +142,6 @@ function vorschau({game, data, load, api, now}) {
     own,
     opp,
     ownForm,
-    score: pre,
     duels: duels?.value?.games || []
   });
   return html`
@@ -435,9 +433,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
           ? report()
           : liveTab({game, data, state, ui, load, api})
         : html`${vorschau({game, data, load, api, now, ui})}${
-            started
-              ? ''
-              : html`<section class="sec">${notice('Der Liveticker und die Spielwerte erscheinen ab Anpfiff.', 'jetzt')}</section>`
+            started ? '' : html`<section class="sec"><p class="fine">Der Liveticker und die Spielwerte erscheinen ab Anpfiff.</p></section>`
           }`;
   return html`${matchBand(
     backLink('Zurück', ui.backTarget || href.jetzt(), true),
