@@ -487,7 +487,7 @@ test('Liveticker im Cup: Teams mit Liga-Zusatz «(QHL)» werden erkannt, Live-Ka
   }
 });
 
-test('Spielvorschau im Cup auswärts: Aufmacher, Weiter oder Aus, Anreise, Gewinnscore «Weiterkommen» im Leitblock', async () => {
+test('Spielvorschau im Cup auswärts: Aufmacher, Weiter oder Aus, Anreise, Gewinnscore «Weiterkommen»', async () => {
   const game = {
     id: 'cup-away',
     date: '2026-11-21',
@@ -508,8 +508,8 @@ test('Spielvorschau im Cup auswärts: Aufmacher, Weiter oder Aus, Anreise, Gewin
   assert.equal(await links.count(), 2);
   assert.match(await links.nth(0).getAttribute('href'), /travelmode=driving$/);
   assert.match(await links.nth(1).getAttribute('href'), /travelmode=transit$/);
-  await page.waitForSelector('.card.blick .gs-bar');
-  assert.match(await page.locator('.card.blick').textContent(), /Weiterkommen/);
+  await page.waitForSelector('.gscore');
+  assert.match(await page.locator('.gscore').textContent(), /Weiterkommen/);
   assert.deepEqual(page.errors, []);
   await page.close();
   // Heimspiel in der QHL: Aufmacher aus den Daten, keine Anreise, kein Cup-Einsatz

@@ -1048,27 +1048,3 @@ a.sk:active { transform: scale(.97); }
 .fokus-k, .fokus-s { font: 400 var(--fs-meta)/1.35 var(--f-text); color: var(--c-text-muted); }
 .fokus-n { font: 700 var(--fs-body)/1.25 var(--f-text); }
 .fokus-v { margin-top: var(--s-2); font: italic 800 var(--fs-xl)/1 var(--f-display); }
-/* Testversion, Variante B: dunkler Leitblock mit den wichtigsten Zahlen, danach flache Abschnitte ohne Karte. */
-.blick { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--tile-pad); background: var(--c-tile); color: var(--c-on-tile); border: 0; }
-.blick-k { margin: 0; font: 700 var(--fs-meta)/1.2 var(--f-text); letter-spacing: .06em; text-transform: uppercase; color: var(--c-tile-hot); }
-.blick-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
-.blick-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.blick-f b { font: italic 600 var(--fs-h1)/1 var(--f-display); white-space: nowrap; }
-.blick-f b.hot, .blick-f .hot { color: var(--c-tile-hot); }
-.blick-f small { font: 400 var(--fs-caption)/1.3 var(--f-text); opacity: .75; }
-.blick .gs-bar { margin-top: 0; }
-.blick-form { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font: 500 var(--fs-small)/1.3 var(--f-text); }
-.sec.flat .sh { padding-bottom: var(--s-2); border-bottom: 2px solid var(--c-text); }
-.sec.flat .sh .h2::before { display: none; }
-.sec.flat > .card { background: none; box-shadow: none; border: 0; padding-left: 0; padding-right: 0; }
-.flat-list > .flat-fold { margin: 0; padding: 0; background: none; box-shadow: none; border: 0; border-top: 1px solid var(--c-line); border-radius: 0; }
-.flat-list > .flat-fold:first-child { border-top: 0; }
-.flat-fold > .card { background: none; box-shadow: none; border: 0; padding: 0; }
-.flat-body { padding-bottom: var(--s-3); }
-.blick-t { margin: 0; font: 500 var(--fs-body)/1.35 var(--f-text); }
-.blick .btn { margin-top: var(--s-1); }
-.sec.flat > .card.list > .rl:first-child { border-top: 0; }
-.blick .gs-leg { color: var(--c-tile-muted); }
-.blick .f-u { --edge: inset 0 0 0 1.5px var(--c-tile-muted); color: var(--c-on-tile); }
-.blick .f-n { --fill: var(--c-on-tile); color: var(--c-tile); }
-.sec.flat .card.ort { padding-top: var(--s-2); }

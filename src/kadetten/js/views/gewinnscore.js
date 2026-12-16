@@ -25,7 +25,7 @@ export function preScore({game, data, oppForm}) {
   return score && {...score, opponent, ownForm, oppForm: oppForm || []};
 }
 
-export const gsBar = (p, cup) =>
+const bar = (p, cup) =>
   html`<span class="gs-bar" role="img" aria-label="${cup ? `Weiterkommen ${p[0]} %, Ausscheiden ${p[2]} %` : `Sieg ${p[0]} %, Unentschieden ${p[1]} %, Niederlage ${p[2]} %`}"><i class="w" data-style="${'flex:' + p[0]}"></i>${
     cup ? '' : html`<i class="d" data-style="${'flex:' + p[1]}"></i>`
   }<i class="l" data-style="${'flex:' + p[2]}"></i></span>
@@ -35,10 +35,17 @@ export const gsBar = (p, cup) =>
       : html`<span>Sieg ${p[0]} %</span><span>Remis ${p[1]} %</span><span>Niederlage ${p[2]} %</span>`
   }</span>`;
 
-/** Begründung des Gewinnscores (Faktoren und Hinweis zur Rechnung). Für «So gerechnet» in Karte und Leitblock. */
-export function gewinnWhy(score) {
+/** Vorschau: Siegchance, Balken und die Gründe dahinter. */
+export function gewinnCard(score) {
+  if (!score) return '';
+  const p = percents(score);
   const opp = shortTeam(score.opponent);
-  return html`<dl class="gs-why">
+  return html`<section class="sec" aria-labelledby="g-score">${sectionHead('Kadetten-Gewinnscore', '', '', 'g-score')}
+    <div class="card gscore">
+      <p class="gs-big"><b class="num">${p[0]} %</b><span>${score.cup ? 'Weiterkommen' : 'Siegchance'}</span></p>
+      ${bar(p, score.cup)}
+      <details class="more-card gs-more" id="g-score-more"><summary>So gerechnet</summary>
+      <dl class="gs-why">
         <div><dt>Heimvorteil</dt><dd>${score.home > 0 ? 'Kadetten' : opp} +${String(Math.abs(score.home)).replace('.', ',')} Tore</dd></div>
         <div><dt>Stärke (Tordifferenz je Spiel)</dt><dd class="num">${signed(score.strength[0])} zu ${signed(score.strength[1])}</dd></div>
         ${
@@ -52,19 +59,7 @@ export function gewinnWhy(score) {
         score.cup
           ? html`<p class="fine">Gerechnet aus der QHL-Tabelle, Vorsaison, Form und Heimvorteil (im Cup ${String(MODEL.cupHome).replace('.', ',')} Tore). Im Cup gibt es kein Remis: Gleichstand nach 60 Minuten geht in die Verlängerung, diese Chance ist je zur Hälfte auf Weiterkommen und Ausscheiden verteilt. Nur bei Spielen zwischen zwei QHL-Teams. Aus 31 solchen Cup-Spielen 2022 bis 2025 hatte der Favorit in 3 von 4 Fällen recht (24 von 31). Verletzungen und Aufstellung kennt die Rechnung nicht.</p>`
           : html`<p class="fine">Gerechnet aus Tabelle, Vorsaison, Form und Heimvorteil. In der Saison 2025/26 lag der Favorit so in 3 von 4 Spielen richtig. Verletzungen und Aufstellung kennt die Rechnung nicht.</p>`
-      }`;
-}
-
-/** Vorschau: Siegchance, Balken und die Gründe dahinter. */
-export function gewinnCard(score) {
-  if (!score) return '';
-  const p = percents(score);
-  return html`<section class="sec" aria-labelledby="g-score">${sectionHead('Kadetten-Gewinnscore', '', '', 'g-score')}
-    <div class="card gscore">
-      <p class="gs-big"><b class="num">${p[0]} %</b><span>${score.cup ? 'Weiterkommen' : 'Siegchance'}</span></p>
-      ${gsBar(p, score.cup)}
-      <details class="more-card gs-more" id="g-score-more"><summary>So gerechnet</summary>
-      ${gewinnWhy(score)}
+      }
       </details>
     </div></section>`;
 }
@@ -81,7 +76,7 @@ export function gewinnLive(pre, match, game) {
       <p class="gs-big"><b class="num">${p[0]} %</b><span>${now.cup ? 'Weiterkommen' : 'Siegchance'}</span>${
         delta ? html`<em class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} seit Anpfiff</em>` : ''
       }</p>
-      ${gsBar(p, now.cup)}
+      ${bar(p, now.cup)}
       <p class="fine">Vor dem Spiel ${start} %. Der Vorsprung zählt voll, die Erwartung nur noch für die Restzeit.</p>
     </div></section>`;
 }

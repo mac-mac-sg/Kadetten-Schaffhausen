@@ -168,28 +168,34 @@ export function renderMein({state, now, ui = {}}) {
     latest = recent(3, input.games);
   const gained = open.reduce((n, r) => n + (r.fixed?.length || 0) + (r.pick || 0), 0);
   return html`${topBar('Mein Bereich', '', html`<a class="icb shop-cart" href="${cartCount() ? href.warenkorb() : href.shop()}" aria-label="${cartCount() ? `Warenkorb, ${cartCount()} Artikel` : 'Fanshop'}">${icon('bag', 22)}${cartCount() ? html`<i class="num" aria-hidden="true">${cartCount()}</i>` : ''}</a><a class="icb" href="${href.einstellungen()}" aria-label="Einstellungen">${icon('settings', 22)}</a>`)}
-    <section class="sec" aria-labelledby="m-stand"><div class="card blick">
-      <h2 class="blick-k" id="m-stand">${open.length ? 'Neue Karten' : 'Dein Stand'}</h2>
-      <div class="blick-figs">
-        ${open.length ? html`<span class="blick-f"><b class="num hot">${gained}</b><small>${gained === 1 ? 'neue Karte' : 'neue Karten'}</small></span>` : ''}
-        <span class="blick-f"><b class="num">${prog.have}/${prog.total}</b><small>gesammelt</small></span>
-        <span class="blick-f"><b class="num">${quiz.weeks ? quiz.streak : '–'}</b><small>${quiz.weeks ? (quiz.streak === 1 ? 'Quiz-Woche in Folge' : 'Quiz-Wochen in Folge') : 'Quiz offen'}</small></span>
-      </div>
-      ${open.length ? html`<p class="blick-t">${open.length === 1 ? open[0].label : `${open.length} Belohnungen, zuletzt: ${open.at(-1).label}`}</p><button class="btn pri wide pulse" type="button" data-claim>Karten abholen</button>` : ''}
-    </div>
-      ${latest.length ? html`<div class="sk-row${ui.enter ? ' enter' : ''}">${latest.map(c => cardFront(c, {size: 'sm'}))}</div>` : ''}
-    </section>
+    ${
+      open.length
+        ? html`<section class="sec"><div class="card claim">
+      <span class="claim-k">Neue Karten</span>
+      <b class="claim-n num">${gained}</b>
+      <span class="claim-t">${open.length === 1 ? open[0].label : `${open.length} Belohnungen, zuletzt: ${open.at(-1).label}`}</span>
+      <button class="btn pri wide pulse" type="button" data-claim>Karten abholen</button></div></section>`
+        : ''
+    }
     ${recapTeaser(state.data?.games, now)}
-    <section class="sec flat" aria-labelledby="m-next">${sectionHead('Als Nächstes', '', '', 'm-next')}
-      <div class="card list">
-        ${listRow({title: 'Quiz der Woche', sub: quiz.weeks ? `Bisher ${quiz.quote} % richtig, ${quiz.perfect} ${quiz.perfect === 1 ? 'Woche' : 'Wochen'} ohne Fehler` : 'Noch nicht gespielt, für jede Runde gibt es Karten', link: href.quiz()})}
-        ${listRow({title: 'Sammelkarten', sub: rarityText(prog), link: href.sammlung()})}
-      </div>
+    <section class="sec" aria-labelledby="m-quiz">${sectionHead('Quiz der Woche', 'Zum Quiz', href.quiz(), 'm-quiz')}
+      ${
+        quiz.weeks
+          ? html`<div class="kn-row">
+        <span class="card kn"><span class="v num">${quiz.streak}</span><span class="k">${quiz.streak === 1 ? 'Woche' : 'Wochen'} in Folge</span></span>
+        <span class="card kn"><span class="v num">${quiz.quote === null ? '–' : quiz.quote + ' %'}</span><span class="k">richtig beantwortet</span></span>
+        <span class="card kn"><span class="v num">${quiz.perfect}</span><span class="k">${quiz.perfect === 1 ? 'Woche' : 'Wochen'} ohne Fehler</span></span>
+      </div>`
+          : html`<a class="card rowcard tile" href="${href.quiz()}"><span class="grow"><span class="t">Noch kein Quiz gespielt</span><span class="s">Jede Woche neue Fragen, für jede Runde gibt es Karten.</span></span>${icon('go')}</a>`
+      }</section>
+    <section class="sec" aria-labelledby="m-karten">${sectionHead('Sammelkarten', 'Alle Karten', href.sammlung(), 'm-karten')}
+      <a class="card rowcard tile" href="${href.sammlung()}"><b class="fig qno num">${prog.have}</b><span class="grow"><span class="t">von ${prog.total} Karten</span><span class="s">${rarityText(prog)}</span><span class="sub-bar" aria-hidden="true"><i data-style="${'width:' + Math.max(1, Math.round((prog.have / prog.total) * 100)) + '%'}"></i></span></span>${icon('go')}</a>
+      ${latest.length ? html`<div class="sk-row${ui.enter ? ' enter' : ''}">${latest.map(c => cardFront(c, {size: 'sm'}))}</div>` : ''}
       <p class="fine pad-top">Karten gibt es für das Quiz der Woche, für Tipps, für Heimspiele in der Halle und wenn du ein Spiel live in der App verfolgst.</p>
     </section>
     ${shopTile(state.data)}
     ${myMatchday({input, state, now})}
-    <section class="sec flat" aria-labelledby="m-wissen">${sectionHead('Wissen', 'Alles', href.wissen(), 'm-wissen')}
+    <section class="sec" aria-labelledby="m-wissen">${sectionHead('Wissen', 'Alles', href.wissen(), 'm-wissen')}
       <div class="card list">
         ${[
           ['regeln', 'Regeln', 'Spiel, Strafen und Statistik-Begriffe'],
