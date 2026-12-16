@@ -69,6 +69,7 @@ test('Aufmacher: Einsatz vor Serie vor Duell vor Standard', () => {
   const plain = leadStory({game: game(OWN, 'D'), table: far, own: f(OWN), opp: f('D'), ownForm: ['S', 'N']});
   assert.equal(plain.headline, 'Platz 4 gegen Platz 5.');
   assert.equal(plain.kicker, 'Vorschau');
+  assert.ok(!plain.facts.some(x => /Gewinnscore|%/.test(x.text)), 'Gewinnscore steht nur in seiner eigenen Karte');
 });
 
 test('Aufmacher: Cup, kein Aufmacher bei EHL, Testspiel oder gespieltem Spiel', () => {
@@ -78,7 +79,7 @@ test('Aufmacher: Cup, kein Aufmacher bei EHL, Testspiel oder gespieltem Spiel', 
   assert.equal(c.kicker, 'Vorschau · Cup');
   assert.deepEqual(
     c.facts.map(x => x.text),
-    ['Weiterkommen 28 %', 'Heim: Kriens-Luzern']
+    ['Heim: Kriens-Luzern']
   );
   const noOpp = leadStory({game: game('SG Yellow', OWN, 'Mobiliar-Cup M'), table, own: row(OWN)});
   assert.equal(noOpp.headline, 'Wer gewinnt, steht in der nächsten Runde.', 'auch gegen Teams aus tieferen Ligen');

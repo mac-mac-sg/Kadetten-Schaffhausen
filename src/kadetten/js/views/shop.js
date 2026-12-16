@@ -59,7 +59,7 @@ export function shopTile(data) {
   return html`<section class="sec" aria-labelledby="m-shop"><a class="card shop-tile" href="${href.shop()}">
     ${pick ? html`<span class="ft-img">${img(pick.images[0])}</span>` : html`<span class="ft-img ft-ph">${icon('bag', 36)}</span>`}
     <span class="ft-txt"><span class="ft-kick" id="m-shop">Kadetten Fanshop</span><b>${names}</b>
-    <span class="ft-sub">${n ? `${n} ${n === 1 ? 'Artikel' : 'Artikel'} im Warenkorb` : products.length ? 'Direkt aus dem Online-Shop' : 'Online-Shop der Kadetten'}</span>
+    ${n ? html`<span class="ft-sub">${n} Artikel im Warenkorb</span>` : ''}
     <span class="ft-btn">${n ? 'Zum Warenkorb' : 'Zum Shop'}${icon('go', 16)}</span></span>
     ${n ? html`<i class="ft-num num" aria-hidden="true">${n}</i>` : ''}</a></section>`;
 }

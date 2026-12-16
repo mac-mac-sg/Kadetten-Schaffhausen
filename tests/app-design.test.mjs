@@ -900,12 +900,14 @@ test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens',
   for (const t of ['--tile-h: 76px', '--kn-h: 96px', '--tile-pad: var(--s-4)']) assert.ok(tokens.includes(t), t);
   assert.doesNotMatch(views, /min-height: 76px/, 'Zeilenhöhe nur über --tile-h');
   assert.doesNotMatch(views, /\.prog-row|\.prog-leg|\.stats\.q3/, 'alte Sonderkacheln sind entfernt');
-  // Mein Bereich: Quiz als drei Kennzahl-Kacheln, Sammelkarten als Zeile mit Balken
+  // Mein Bereich: ohne gespieltes Quiz eine Zeile statt drei leerer Kennzahlen, Sammelkarten als Zeile mit Balken
   const mein = render('#/ich');
-  assert.equal(mein.querySelectorAll('.kn-row > .card.kn').length, 3);
+  assert.equal(mein.querySelectorAll('.kn-row > .card.kn').length, 0, 'keine Kacheln mit Nullen');
+  assert.match(mein.querySelector('a.card.rowcard.tile[href="#/quiz"]').textContent, /Noch kein Quiz gespielt/);
   const karten = mein.querySelector('a.card.rowcard.tile[href="#/sammlung"]');
   assert.ok(karten, 'Sammelkarten als Zeile');
-  assert.match(karten.textContent, /Sammelkarten/);
+  assert.match(karten.textContent, /von \d+ Karten/);
+  assert.doesNotMatch(karten.querySelector('.t').textContent, /Sammelkarten/, 'Zahl und Titel wiederholen nicht dasselbe Wort');
   assert.ok(karten.querySelector('.sub-bar i'), 'dünner Fortschrittsbalken');
   assert.equal(mein.querySelector('.prog'), null);
   assert.equal(mein.querySelector('#m-dich'), null, '«Für dich» entfällt: Lieblingsspieler und Einstellungen stehen unter Einstellungen');

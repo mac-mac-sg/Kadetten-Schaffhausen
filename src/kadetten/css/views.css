@@ -61,6 +61,7 @@
 .tbl-real td { padding: 0 2px; height: 44px; border-top: 1px solid var(--c-line); font-variant-numeric: tabular-nums; }
 .tbl-real .p { width: 30px; text-align: right; font: italic 600 24px/1 var(--f-display); padding-right: var(--s-2); }
 .tbl-real .n { text-align: right; width: 38px; white-space: nowrap; }
+.tbl-real .n.d { width: 52px; }
 .tbl-real .strong { font: italic 600 24px/1 var(--f-display); }
 .tbl-real tr.me td { background: var(--c-highlight); font-weight: 600; }
 .tbl-real tr.me td:first-child { box-shadow: -16px 0 0 var(--c-highlight); position: relative; }
@@ -322,7 +323,7 @@
 .roots p { font: 400 var(--fs-small)/1.45 var(--f-text); color: var(--c-text-muted); }
 .club-photo { height: 100px; overflow: hidden; border-radius: var(--r-card) var(--r-card) 0 0; clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%); background: var(--c-surface-2); }
 .club-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
-.plain-list > .rl { min-height: 64px; padding: 0 var(--s-1); }
+.plain-list > .rl { min-height: 64px; padding: var(--s-3) var(--s-1); }
 .plain-list > .rl:last-child { border-bottom: 0; }
 .plain-list > .rl:first-child { border-top: 0; border-bottom: 1px solid var(--c-line); }
 .mk { flex: none; width: 7px; height: 22px; background: var(--c-accent); transform: skewX(var(--skew)); }
@@ -654,6 +655,7 @@ a.sk:active { transform: scale(.97); }
 .ort-row .t { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--fs-body)/1.3 var(--f-text); }
 .ort-row .s { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.35 var(--f-text); color: var(--c-text-muted); }
 .ort .btn { margin-top: var(--s-3); }
+.ort-map { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--s-2); font: 600 var(--fs-small)/1.3 var(--f-text); color: var(--c-accent-text); text-decoration: none; }
 .tag-ink.sm { padding: 2px 7px; font-size: var(--fs-micro); }
 .ort .lead { color: var(--c-accent-text); }
 .gscore { padding: var(--s-4); }
@@ -1014,8 +1016,8 @@ a.sk:active { transform: scale(.97); }
 .fokus { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
 .fokus-p { display: flex; flex-direction: column; padding: 0; overflow: hidden; color: inherit; text-decoration: none; }
 .fokus-img { height: 140px; display: flex; align-items: center; justify-content: center; background: var(--c-surface-2); overflow: hidden; }
-.fokus-img.own { align-items: flex-end; background: var(--c-accent); }
-.fokus-img.own img { height: 140px; width: auto; object-fit: contain; }
+.fokus-img.own { background: var(--c-ink); }
+.fokus-img.own img { width: 100%; height: 140px; object-fit: cover; object-position: 50% 15%; }
 .fokus-img .crest { width: 80px; height: 80px; font-size: var(--fs-h3); }
 .fokus-b { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-4) var(--s-4); }
 .fokus-k, .fokus-s { font: 400 var(--fs-meta)/1.35 var(--f-text); color: var(--c-text-muted); }
