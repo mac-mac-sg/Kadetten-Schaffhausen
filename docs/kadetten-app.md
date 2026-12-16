@@ -446,3 +446,11 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - Daten: `topScorers` im Datenstand, geschrieben vom Actions-Aktualisierungslauf (`scripts/lib/top-scorers.mjs`) für die nächsten vier QHL- und EHL-Spiele. QHL: SHV-Spielerliste je Team (`playerStaff`), für Gegner und Kadetten gleich; sie zählt QHL und Cup zusammen. Die Kadetten werden über die SHV-Spielernummer (`shvPlayerId` in `playerSeason`) dem Kader zugeordnet. EHL: Spielerliste der EHF je Club (`clubdetailsapi/Players`), für die Kadetten `ehlPlayerSeason`.
 - Ein Fehler je Team behält dessen letzten Eintrag; Teams, die nicht mehr anstehen, fallen weg. Fehlt eine Seite, fehlt die Kachel.
 - Ansicht: `views/fokus.js`, Stil `.fokus*` in `css/views.css`.
+
+## Testversion: Variante B «Ein Leitblock oben, Rest als Liste» (Dezember 2026)
+
+Nur auf dem Branch `beta` (https://kadetten-beta.mac-mac-sg.workers.dev), Entwurf im Design-Canvas «Weniger Karten, klarere Rangordnung».
+
+- Spielvorschau: dunkler Block «Auf einen Blick» (Tabellenplätze, Sieg- oder Weiterkommenschance mit Balken, Tore pro Spiel, Form der Kadetten), danach «Mein Tipp», Spielort flach und ein flacher Abschnitt «Details» mit aufklappbarer Ausgangslage, Gegner-Check und «So gerechnet». Die Karten «Ausgangslage», «Gegner-Check» und «Kadetten-Gewinnscore» entfallen dort.
+- Mein Bereich: dunkler Block mit neuen Karten, Sammelstand und Quiz-Serie (mit «Karten abholen»), danach flache Listen «Als Nächstes» und «Wissen».
+- Bausteine in `views/blick.js`, Stile am Ende von `views.css` (`.blick`, `.sec.flat`, `.flat-fold`). Das 1791-Wasserzeichen bleibt unverändert.

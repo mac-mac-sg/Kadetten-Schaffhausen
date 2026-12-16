@@ -32,13 +32,14 @@ import {
 } from './parts.js';
 import {SQUAD} from '../../data/squad.js';
 import {liveHero, resultHero, previewHero, tipFor} from './jetzt.js';
-import {preScore, gewinnCard, gewinnLive} from './gewinnscore.js';
+import {preScore, gewinnLive} from './gewinnscore.js';
 import {isScored, isSwissCup, isHalftime} from '../gewinnscore.js';
 import {leadStory, travelInfo} from '../vorschau.js';
 import {routeFor} from '../reise.js';
 import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
 import {tieFor, aggregate, aggregateText} from '../duell.js';
 import {fokusBlock} from './fokus.js';
+import {blickBlock, detailsBlock} from './blick.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -81,6 +82,14 @@ const comma = v => (v === null ? '–' : String(v).replace('.', ','));
 
 /** Gegner-Check (QHL, EHL): Tore und Gegentore pro Spiel beider Teams aus der Tabelle. */
 export function gegnerCheck({game, own, opp}) {
+  const inner = gegnerRows({game, own, opp});
+  return inner
+    ? html`<section class="sec" aria-labelledby="g-check">${sectionHead('Gegner-Check', '', '', 'g-check')}${inner}</section>`
+    : '';
+}
+
+/** Inhalt des Gegner-Checks (Liste und Hinweis zur EHL) oder ''. Für die Karte und die aufklappbaren Details der Vorschau. */
+export function gegnerRows({game, own, opp}) {
   const name = shortTeam(opponentOf(game));
   const rows =
     own && opp
@@ -91,8 +100,7 @@ export function gegnerCheck({game, own, opp}) {
       : [];
   if (!rows.length) return '';
   const ownHome = isOwn(game.home);
-  return html`<section class="sec" aria-labelledby="g-check">${sectionHead('Gegner-Check', '', '', 'g-check')}
-    <div class="card list">
+  return html`<div class="card list">
       <div class="cmp head"><span>${ownHome ? 'Kadetten' : name}</span><span></span><span>${ownHome ? name : 'Kadetten'}</span></div>
       ${rows.map(([label, k, o, dir]) => {
         const left = ownHome ? k : o,
@@ -104,14 +112,14 @@ export function gegnerCheck({game, own, opp}) {
       game.league === 'EHL' && own?.played && opp?.played
         ? html`<p class="fine pad-top">Gruppenphase der European League nach ${own.played === opp.played ? own.played : own.played + ' bzw. ' + opp.played} ${own.played === 1 && opp.played === 1 ? 'Spiel' : 'Spielen'}.</p>`
         : ''
-    }</section>`;
+    }`;
 }
 
 /** Zeile «Spielort» in der Vorschau: Halle, Ort oder Adresse und ein Link in die Karten-App (Google Maps, ohne Schlüssel). */
-export function spielort(game) {
+export function spielort(game, {flat = false} = {}) {
   const v = venueInfo(game?.venue);
   if (!v) return '';
-  return html`<section class="sec" aria-labelledby="g-ort">${sectionHead('Spielort', '', '', 'g-ort')}
+  return html`<section class="sec${flat ? ' flat' : ''}" aria-labelledby="g-ort">${sectionHead('Spielort', '', '', 'g-ort')}
     <div class="card ort">
       <div class="ort-row">${
         v.image
@@ -148,9 +156,11 @@ function vorschau({game, data, load, api, now}) {
     ${leadBlock(lead)}
     ${duellBlock(game, data.games)}
     ${isSwissCup(game) ? cupStakes() : ''}
-    ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game)}${anreiseBlock(travelInfo(game))}`}
-    <section class="sec" aria-labelledby="g-lage">${sectionHead('Ausgangslage', '', '', 'g-lage')}
-      <div class="card list">
+    ${blickBlock({own, opp, ownForm, pre})}
+    ${tipFor(game, now)}
+    ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game, {flat: true})}${anreiseBlock(travelInfo(game))}`}
+    ${detailsBlock({
+      lage: html`<div class="card list">
         ${listRow({
           title: 'Kadetten',
           sub: own ? `${own.rank}. · ${own.points} Punkte` : game.league,
@@ -163,15 +173,13 @@ function vorschau({game, data, load, api, now}) {
           end: oppForm === undefined ? html`<span class="muted">…</span>` : formRow(oppForm || []),
           lead: crest(opponentOf(game), 'xs')
         })}
-      </div>
-
-    </section>
-    ${['QHL', 'EHL'].includes(game.league) ? gegnerCheck({game, own, opp}) : ''}
-    ${gewinnCard(pre)}
-    ${tipFor(game, now)}
+      </div>`,
+      check: ['QHL', 'EHL'].includes(game.league) ? gegnerRows({game, own, opp}) : '',
+      pre
+    })}
     ${
       duels?.value?.games?.length
-        ? html`<section class="sec" aria-labelledby="g-duel">
+        ? html`<section class="sec flat" aria-labelledby="g-duel">
       ${sectionHead('Direkte Duelle', '', '', 'g-duel')}<div class="card list">
       ${duels.value.games.slice(0, 3).map(d =>
         listRow({

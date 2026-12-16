@@ -77,13 +77,16 @@ test('Vorschau zeigt QHL-Form und steht vor «Mein Tipp» auf der Spielseite; di
   };
   const out = dom(renderSpiel({...previewCtx, route: {id: 'next'}, ui: {backTarget: '#/saison'}}));
   const headings = [...out.querySelectorAll('h2')].map(h => h.textContent);
-  assert.ok(headings.indexOf('Ausgangslage') >= 0 && headings.indexOf('Ausgangslage') < headings.indexOf('Mein Tipp'));
+  // Variante B (Testversion): Leitblock «Auf einen Blick» vor dem Tipp, Ausgangslage aufklappbar unter «Details»
+  assert.ok(headings.indexOf('Auf einen Blick') >= 0 && headings.indexOf('Auf einen Blick') < headings.indexOf('Mein Tipp'));
+  assert.ok(headings.indexOf('Details') > headings.indexOf('Mein Tipp'));
   assert.equal(headings.indexOf('Vorschau'), -1, 'kein Vorschautext mehr');
   const start = dom(renderJetzt(previewCtx));
   const startHeadings = [...start.querySelectorAll('h2')].map(h => h.textContent);
   assert.equal(startHeadings.indexOf('Vorschau'), -1, 'kein abgeschnittener Vorschautext auf der Startseite');
   assert.equal(start.querySelector('#j-lage').closest('section').querySelector('a').getAttribute('href'), '#/spiel/next');
-  const form = out.querySelector('[aria-labelledby="g-lage"]');
+  const form = out.querySelector('details#g-lage');
+  assert.match(form.querySelector('summary').textContent, /Ausgangslage und Form/);
   assert.equal(form.querySelector('[role="img"]').getAttribute('aria-label'), 'Form: Sieg');
   assert.doesNotMatch(form.textContent, /neuestes zuerst/, 'keine erklärenden Sätze');
   assert.equal(out.querySelector('[data-route-back]').getAttribute('href'), '#/saison');
