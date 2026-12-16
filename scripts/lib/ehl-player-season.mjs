@@ -48,6 +48,7 @@ export function parseEhlPlayerSeason(data, {roundId, checkedAt, hadResults = fal
   if (!Array.isArray(data?.players) || !Array.isArray(data?.goalKeepers) || data.players.length < 10 || !data.goalKeepers.length)
     throw Error('Incomplete EHF roster');
   const players = {},
+    others = [],
     seen = new Set();
   let total = 0;
   for (const p of [...data.players, ...data.goalKeepers, ...(data.playersLeft || [])]) {
@@ -57,19 +58,28 @@ export function parseEhlPlayerSeason(data, {roundId, checkedAt, hadResults = fal
     for (const key of ['goals', 'warningsCount', 'twoMinPenaltiesCount', 'redCardsCount'])
       if (!Number.isInteger(score?.[key]) || score[key] < 0) throw Error('Missing EHF player metric');
     total += score.goals;
-    const id = profileIds[p.id];
-    if (!id) continue;
-    players[id] = {
+    const values = {
       ehfPlayerId: p.id,
       goals: score.goals,
       yellowCards: score.warningsCount,
       twoMinutes: score.twoMinPenaltiesCount,
       disqualifications: score.redCardsCount
     };
+    const id = profileIds[p.id];
+    if (id) players[id] = values;
+    // Players without an app profile (juniors, guests) keep their EHF name so team totals add up.
+    else if (score.goals || score.twoMinPenaltiesCount || score.redCardsCount) {
+      const nr = Number(p.shirtNumber);
+      others.push({
+        ...values,
+        name: `${String(p.person.firstName).trim()} ${String(p.person.lastName).trim()}`,
+        ...(Number.isInteger(nr) && nr > 0 && nr < 100 ? {shirtNumber: nr} : {})
+      });
+    }
   }
   if (Object.keys(players).length < 10 || (hadResults && total === 0)) throw Error('Incomplete EHF scoring totals');
   // Shots, percentages, appearances and goalkeeper saves are not populated reliably by this roster API.
-  return {ok: true, season: '2026/27', competition: 'EHL', roundId, checkedAt, source: ehlPlayerSource, players};
+  return {ok: true, season: '2026/27', competition: 'EHL', roundId, checkedAt, source: ehlPlayerSource, players, others};
 }
 
 export async function refreshEhlPlayerSeason(snapshot, {fetchFn = fetch, now = new Date()} = {}) {

@@ -20,7 +20,8 @@ const PLACES = {
   bonnigheim: ['Bönnigheim', 9.1, 49.04],
   chambery: ['Chambéry', 5.92, 45.57],
   ljubuski: ['Ljubuški', 17.54, 43.19],
-  bucuresti: ['Bukarest', 26.1, 44.43]
+  bucuresti: ['Bukarest', 26.1, 44.43],
+  elverum: ['Elverum', 11.56, 60.88]
 };
 const plain = text =>
   String(text || '')
@@ -29,11 +30,14 @@ const plain = text =>
     .toLowerCase()
     .trim();
 
-/** Zwei Kartenausschnitte: Schweiz (140 px je Grad Breite) und Europa (17 px). */
+/** Kartenausschnitte: Schweiz (140 px je Grad Breite), Europa (17 px) und Nordeuropa (gleicher Massstab, nach Norden verschoben). */
 const VIEWS = {
   ch: {lon0: 5.9, lat1: 47.95, k: 140, w: 449, h: 315},
-  eu: {lon0: -3, lat1: 52.5, k: 17, w: 371, h: 272}
+  eu: {lon0: -3, lat1: 52.5, k: 17, w: 371, h: 272},
+  nord: {lon0: -3, lat1: 63, k: 17, w: 371, h: 272}
 };
+/** Ziele nördlich davon liegen ausserhalb des Europa-Ausschnitts. */
+const NORTH_FROM = 52;
 const inSwitzerland = (lon, lat) => lon >= 5.9 && lon <= 10.6 && lat >= 45.7 && lat <= 47.95;
 const point = (view, lon, lat) => ({
   x: Math.round((lon - view.lon0) * view.k * Math.cos((47 * Math.PI) / 180) * 10) / 10,
@@ -56,7 +60,7 @@ export function routeFor(game) {
   if (!entry) return null;
   const [name, lon, lat] = entry,
     kind = inSwitzerland(lon, lat) ? 'ch' : 'eu',
-    view = VIEWS[kind],
+    view = VIEWS[kind === 'eu' && lat > NORTH_FROM ? 'nord' : kind],
     from = point(view, HOME.lon, HOME.lat),
     to = point(view, lon, lat);
   // Bogen nach Nordosten: Steuerpunkt senkrecht über der Mitte der Strecke.
@@ -70,7 +74,8 @@ export function routeFor(game) {
   const r = v => Math.round(v * 10) / 10;
   return {
     kind,
-    view: {w: view.w, h: view.h},
+    // oy: Verschiebung des Europa-Umrisses für den nördlichen Ausschnitt (0 sonst).
+    view: {w: view.w, h: view.h, oy: Math.round((view.lat1 - VIEWS.eu.lat1) * view.k * 10) / 10},
     name,
     km: distanceKm(HOME, {lon, lat}),
     from,

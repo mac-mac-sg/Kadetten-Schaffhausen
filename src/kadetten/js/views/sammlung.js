@@ -167,7 +167,7 @@ export function renderMein({state, now, ui = {}}) {
     quiz = quizBilanz(input.answers, now),
     latest = recent(3, input.games);
   const gained = open.reduce((n, r) => n + (r.fixed?.length || 0) + (r.pick || 0), 0);
-  return html`${topBar('Mein Bereich', 'Spieltag, Quiz und Sammlung', html`<a class="icb shop-cart" href="${cartCount() ? href.warenkorb() : href.shop()}" aria-label="${cartCount() ? `Warenkorb, ${cartCount()} Artikel` : 'Fanshop'}">${icon('bag', 22)}${cartCount() ? html`<i class="num" aria-hidden="true">${cartCount()}</i>` : ''}</a><a class="icb" href="${href.einstellungen()}" aria-label="Einstellungen">${icon('settings', 22)}</a>`)}
+  return html`${topBar('Mein Bereich', '', html`<a class="icb shop-cart" href="${cartCount() ? href.warenkorb() : href.shop()}" aria-label="${cartCount() ? `Warenkorb, ${cartCount()} Artikel` : 'Fanshop'}">${icon('bag', 22)}${cartCount() ? html`<i class="num" aria-hidden="true">${cartCount()}</i>` : ''}</a><a class="icb" href="${href.einstellungen()}" aria-label="Einstellungen">${icon('settings', 22)}</a>`)}
     ${
       open.length
         ? html`<section class="sec"><div class="card claim">
@@ -179,13 +179,17 @@ export function renderMein({state, now, ui = {}}) {
     }
     ${recapTeaser(state.data?.games, now)}
     <section class="sec" aria-labelledby="m-quiz">${sectionHead('Quiz der Woche', 'Zum Quiz', href.quiz(), 'm-quiz')}
-      <div class="kn-row">
+      ${
+        quiz.weeks
+          ? html`<div class="kn-row">
         <span class="card kn"><span class="v num">${quiz.streak}</span><span class="k">${quiz.streak === 1 ? 'Woche' : 'Wochen'} in Folge</span></span>
         <span class="card kn"><span class="v num">${quiz.quote === null ? '–' : quiz.quote + ' %'}</span><span class="k">richtig beantwortet</span></span>
         <span class="card kn"><span class="v num">${quiz.perfect}</span><span class="k">${quiz.perfect === 1 ? 'Woche' : 'Wochen'} ohne Fehler</span></span>
-      </div></section>
+      </div>`
+          : html`<a class="card rowcard tile" href="${href.quiz()}"><span class="grow"><span class="t">Noch kein Quiz gespielt</span><span class="s">Jede Woche neue Fragen, für jede Runde gibt es Karten.</span></span>${icon('go')}</a>`
+      }</section>
     <section class="sec" aria-labelledby="m-karten">${sectionHead('Sammelkarten', 'Alle Karten', href.sammlung(), 'm-karten')}
-      <a class="card rowcard tile" href="${href.sammlung()}"><b class="fig qno num">${prog.have}</b><span class="grow"><span class="t">Sammelkarten</span><span class="s">von ${prog.total} · ${rarityText(prog)}</span><span class="sub-bar" aria-hidden="true"><i data-style="${'width:' + Math.max(1, Math.round((prog.have / prog.total) * 100)) + '%'}"></i></span></span>${icon('go')}</a>
+      <a class="card rowcard tile" href="${href.sammlung()}"><b class="fig qno num">${prog.have}</b><span class="grow"><span class="t">von ${prog.total} Karten</span><span class="s">${rarityText(prog)}</span><span class="sub-bar" aria-hidden="true"><i data-style="${'width:' + Math.max(1, Math.round((prog.have / prog.total) * 100)) + '%'}"></i></span></span>${icon('go')}</a>
       ${latest.length ? html`<div class="sk-row${ui.enter ? ' enter' : ''}">${latest.map(c => cardFront(c, {size: 'sm'}))}</div>` : ''}
       <p class="fine pad-top">Karten gibt es für das Quiz der Woche, für Tipps, für Heimspiele in der Halle und wenn du ein Spiel live in der App verfolgst.</p>
     </section>
@@ -195,8 +199,8 @@ export function renderMein({state, now, ui = {}}) {
       <div class="card list">
         ${[
           ['regeln', 'Regeln', 'Spiel, Strafen und Statistik-Begriffe'],
-          ['aufstellungen', 'Aufstellungen', 'Abwehr, Angriff und Positionen im Feldbild'],
-          ['spielzuege', 'Spielzüge', 'Schritt für Schritt erklärt']
+          ['aufstellungen', 'Aufstellungen', 'Abwehr und Angriff im Feldbild'],
+          ['positionen', 'Positionen', 'Wer wo steht und was er macht']
         ].map(([id, title, sub]) => listRow({title, sub, link: href.wissen(id), lead: html`<span class="lead">${icon('book')}</span>`}))}
       </div></section>`;
 }

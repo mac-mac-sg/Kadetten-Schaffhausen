@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {parseRoute, href} from '../src/kadetten/js/router.js';
 import {compareRows} from '../src/kadetten/js/views/team.js';
 import {pointsCurve, competitionOf} from '../src/kadetten/js/logic.js';
-import {seasonCurve, playoffBlock} from '../src/kadetten/js/views/saison.js';
+import {seasonCurve, playoffBlock, rankTrail} from '../src/kadetten/js/views/saison.js';
 import {shortCards} from '../src/kadetten/js/kurz.js';
 import {
   weeklyQuiz,
@@ -87,7 +87,7 @@ test('Saisonkurve: Punkte je Runde und Rang aus dem Verlauf des Datendiensts', (
     })
   );
   assert.match(out, /3 von 6 möglichen Punkten nach 3 Runden/);
-  assert.match(out, /2\. Runde: 1\. · 3\. Runde: 2\./);
+  assert.match(out, /Rang: 1\. ab Runde 2, 2\. ab Runde 3\./);
   assert.equal(String(seasonCurve({games: games.slice(0, 1), tables: {}})), '');
 });
 
@@ -159,6 +159,22 @@ test('Spiel in 30 Sekunden: Karten nur mit vorhandenen Werten', () => {
   assert.equal(cards[1].figure, '3:0');
   assert.match(cards[2].text, /Tore aus 11 Würfen, davon 2 vom 7-m-Punkt/);
   assert.match(cards[3].text, /Fangquote 35 %/);
+  assert.deepEqual(cards[1].run, [60, 180], 'Wendepunkt kennt die Spielzeit des Laufs für die Grafik');
+  assert.equal(cards[2].list, null, 'Liste erst ab zwei Torschützen');
+  const many = {
+    ...report,
+    teams: [
+      {
+        ...report.teams[0],
+        players: ['A', 'B', 'C', 'D', 'E', 'F'].map((n, i) => ({name: `Spieler ${n}`, goals: 9 - i, shots: i === 2 ? null : 12 - i}))
+      },
+      report.teams[1]
+    ]
+  };
+  const top = shortCards({game: g, report: many, goals}).find(c => c.kicker === 'Bester Werfer').list;
+  assert.equal(top.length, 5, 'die besten fünf Werfer');
+  assert.deepEqual(top[0], {name: 'Spieler A', goals: 9, shots: 12});
+  assert.equal(top[2].shots, null, 'fehlende Würfe bleiben leer');
   assert.equal(parseRoute('#/spiel/9/kurz').tab, 'kurz');
 });
 
@@ -301,7 +317,8 @@ test('Spielort: Halle ohne Ort davor, BBC Arena mit Adresse, Kartenlink auf die 
       assert.ok(h.author && h.license && h.url.startsWith('https://commons.wikimedia.org/'), h.image);
   }
   const out = String(spielort({venue: 'Thun Lachen, Thun'}));
-  assert.match(out, /In Karten öffnen/);
+  assert.match(out, /<a class="ort-map"[^>]*>In Karten öffnen/, 'Kartenlink als Textlink, kein grosser Knopf');
+  assert.doesNotMatch(out, /class="btn/);
   assert.match(out, /target="_blank" rel="noopener noreferrer"/);
   assert.equal(String(spielort({})), '');
 });
@@ -332,4 +349,25 @@ test('Quiz der Woche auf der Titelseite: offen, laufend und abgeschlossen mit si
   assert.ok(part.querySelector('.quizcard.part'), 'bei Fehlern ruhig grau statt orange');
   assert.equal(part.querySelectorAll('.qdots i.on').length, QUIZ_SIZE - 1);
   assert.equal(part.querySelector('.qdots').getAttribute('aria-hidden'), 'true');
+});
+
+test('Saisonkurve: Rangverlauf nennt nur die Runden mit Wechsel', () => {
+  assert.equal(
+    rankTrail([
+      [13, 2],
+      [14, 2],
+      [15, 2],
+      [16, 2]
+    ]),
+    'Seit Runde 13 durchgehend auf Rang 2.'
+  );
+  assert.equal(
+    rankTrail([
+      [13, 3],
+      [14, 3],
+      [15, 2],
+      [16, 1]
+    ]),
+    'Rang: 3. ab Runde 13, 2. ab Runde 15, 1. ab Runde 16.'
+  );
 });

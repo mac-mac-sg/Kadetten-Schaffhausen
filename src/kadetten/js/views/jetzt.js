@@ -270,11 +270,10 @@ export function renderJetzt({state, now, load, api, ui}) {
   }
 
   if (phase === 'spieltag') {
-    const actions = html`<div class="acts single"><a class="btn" href="${href.einstellungen()}">${icon('bell')}Push zum Anpfiff</a></div>`;
     return html`${homeBand()}
       <section class="sec match-score" aria-labelledby="j-heute">
         <h2 class="sr" id="j-heute">Heute</h2>
-        ${previewHero(game, now, {actions, status: waitingForLive(game, state, now)})}</section>
+        ${previewHero(game, now, {status: waitingForLive(game, state, now)})}</section>
       ${matchdayStats(game, data)}
       ${tipFor(game, now)}
       ${newsAccess(data)}

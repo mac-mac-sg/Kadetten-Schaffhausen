@@ -1,7 +1,7 @@
 // Designsprache «Schnitt»: Tokens, Kontraste, Kopfbänder, Tabs und Trennung von der bisherigen Matchday-Oberfläche.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {parseHTML} from 'linkedom';
 import {parseRoute} from '../src/kadetten/js/router.js';
 import {competitionOf} from '../src/kadetten/js/logic.js';
@@ -547,13 +547,26 @@ test('Torschützenliste QHL: Spalten Würfe und Quote; ohne Berichte «–», ni
     renderStat({
       ...ctxFor(() => ({status: 'loading'})),
       ui: {stat: 'ehl'},
-      state: {data: {...data, playerSeason: season, ehlPlayerSeason: {players: {9: {goals: 3}}}}, live: null}
+      state: {
+        data: {
+          ...data,
+          playerSeason: season,
+          ehlPlayerSeason: {players: {9: {goals: 3}}, others: [{name: 'Nick Schüle', shirtNumber: 77, goals: 1, twoMinutes: 0}]}
+        },
+        live: null
+      }
     })
   );
   assert.ok(
     ![...ehl.querySelectorAll('.tbl-real thead th')].some(th => th.textContent === 'Würfe'),
     'EHL liefert keine verlässlichen Würfe'
   );
+  const ehlRows = [...ehl.querySelectorAll('.tbl-real tbody tr')];
+  assert.equal(ehlRows.length, 2, 'Spieler ohne Kader-Profil zählen mit');
+  const guest = ehlRows[1];
+  assert.match(guest.textContent, /77\s+Nick Schüle/);
+  assert.equal(guest.querySelector('a'), null, 'ohne Profil kein Link');
+  assert.equal(guest.querySelectorAll('td')[1].textContent.trim(), '1');
 });
 
 // ---- Abgeschlossene QHL-Spiele: nur die Statistik, keine Textberichte ----
@@ -888,12 +901,14 @@ test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens',
   for (const t of ['--tile-h: 76px', '--kn-h: 96px', '--tile-pad: var(--s-4)']) assert.ok(tokens.includes(t), t);
   assert.doesNotMatch(views, /min-height: 76px/, 'Zeilenhöhe nur über --tile-h');
   assert.doesNotMatch(views, /\.prog-row|\.prog-leg|\.stats\.q3/, 'alte Sonderkacheln sind entfernt');
-  // Mein Bereich: Quiz als drei Kennzahl-Kacheln, Sammelkarten als Zeile mit Balken
+  // Mein Bereich: ohne gespieltes Quiz eine Zeile statt drei leerer Kennzahlen, Sammelkarten als Zeile mit Balken
   const mein = render('#/ich');
-  assert.equal(mein.querySelectorAll('.kn-row > .card.kn').length, 3);
+  assert.equal(mein.querySelectorAll('.kn-row > .card.kn').length, 0, 'keine Kacheln mit Nullen');
+  assert.match(mein.querySelector('a.card.rowcard.tile[href="#/quiz"]').textContent, /Noch kein Quiz gespielt/);
   const karten = mein.querySelector('a.card.rowcard.tile[href="#/sammlung"]');
   assert.ok(karten, 'Sammelkarten als Zeile');
-  assert.match(karten.textContent, /Sammelkarten/);
+  assert.match(karten.textContent, /von \d+ Karten/);
+  assert.doesNotMatch(karten.querySelector('.t').textContent, /Sammelkarten/, 'Zahl und Titel wiederholen nicht dasselbe Wort');
   assert.ok(karten.querySelector('.sub-bar i'), 'dünner Fortschrittsbalken');
   assert.equal(mein.querySelector('.prog'), null);
   assert.equal(mein.querySelector('#m-dich'), null, '«Für dich» entfällt: Lieblingsspieler und Einstellungen stehen unter Einstellungen');
@@ -901,4 +916,25 @@ test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens',
   // Startseite: Zeilen haben dieselbe Klasse und damit dieselbe Mindesthöhe
   const start = render('#/');
   for (const el of start.querySelectorAll('a.rowcard.tile, a.quizcard.tile, .card.list.tile')) assert.ok(el.classList.contains('tile'));
+});
+
+test('Formzeile (S/U/N) wird von keiner anderen Ansicht überschrieben und bleibt einzeilig', () => {
+  const css = readdirSync('src/kadetten/css')
+    .filter(f => f.endsWith('.css'))
+    .map(f => [f, read('src/kadetten/css/' + f)]);
+  const owners = css.filter(([, text]) => /(^|[\s,}])\.form\s*[{,]/m.test(text)).map(([f]) => f);
+  assert.deepEqual(owners, ['components.css'], 'die Kasse nutzt .kasse-form, nicht .form');
+});
+
+test('Elverum: Kurzname und mitgeliefertes Wappen, auch ohne Eintrag im Datenstand', async () => {
+  const {shortTeam} = await import('../src/kadetten/js/logic.js');
+  const {crestSrc} = await import('../src/kadetten/js/views/parts.js');
+  assert.equal(shortTeam('Elverum Handball'), 'Elverum');
+  assert.equal(shortTeam('Elverum Håndball'), 'Elverum');
+  setLogos({});
+  assert.equal(crestSrc('Elverum Handball'), 'assets/clubs/club-500404.webp');
+  assert.equal(crestSrc('Elverum Håndball'), 'assets/clubs/club-500404.webp');
+  assert.equal(crestSrc('Unbekannt HC'), null);
+  assert.ok(existsSync(new URL('../src/kadetten/assets/clubs/club-500404.webp', import.meta.url)));
+  setLogos(data.clubLogos);
 });

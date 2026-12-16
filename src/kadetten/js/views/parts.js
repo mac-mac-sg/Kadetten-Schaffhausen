@@ -55,8 +55,10 @@ export function setLogos(map) {
 export function crestSrc(team) {
   return team === OWN_TEAM ? LOGO : logoFor(team);
 }
+/** Wappen, die die App selbst mitbringt, weil der Datenstand sie (noch) nicht führt: neue Europacup-Gegner. */
+const BUNDLED_LOGOS = {'Elverum Handball': '500404', 'Elverum Håndball': '500404'};
 function logoFor(team) {
-  const file = /club-(\d+)\.(png|webp)$/.exec(logos[team] || '')?.[1];
+  const file = /club-(\d+)\.(png|webp)$/.exec(logos[team] || '')?.[1] || BUNDLED_LOGOS[team];
   return file ? `assets/clubs/club-${file}.webp` : null;
 }
 
@@ -67,7 +69,7 @@ export const clubLink = html`<a class="icb club" href="${href.verein()}" aria-la
 export const topBar = (title, kicker = `Saison ${SEASON}`, action = '') =>
   html`<header class="band">
     ${action ? html`<div class="band-acts">${action}</div>` : ''}
-    <p class="band-k">${kicker}</p>
+    ${kicker ? html`<p class="band-k">${kicker}</p>` : ''}
     <h1 class="band-t">${title}</h1>
     </header>`;
 /** Kopfband der Titelseite: grosser Schriftzug und Wappen links. Der Verein ist über das Kopfband des Kaders erreichbar. */

@@ -34,11 +34,28 @@ test('EHF-Spielerwerte: stabile Personen-ID statt Rückennummer; verfügbare Zä
   assert.equal(next.players[6].twoMinutes, 2);
   assert.equal(next.players[6].yellowCards, 1);
   assert.equal(next.players[99], undefined);
+  assert.deepEqual(next.others, [], 'nur Spieler ohne Profil mit Werten');
   assert.equal(next.players[6].shots, undefined);
   assert.equal(next.players[1].saves, undefined);
   const url = ehlPlayersUrl(page);
   assert.equal(url.searchParams.get('roundId'), 'group-phase');
   assert.equal(url.searchParams.get('competitionId'), 'current-season');
+});
+
+test('EHF-Spielerwerte: Spieler ohne Kader-Profil (Junioren) bleiben mit Name und Werten erhalten', () => {
+  const input = data();
+  input.players.push({...player('junior-id', 1), shirtNumber: '77', person: {firstName: 'Nick', lastName: 'Schüle'}});
+  const bench = player('bench-id', 0);
+  bench.score = {...bench.score, warningsCount: 0, twoMinPenaltiesCount: 0};
+  input.players.push(bench);
+  const next = parseEhlPlayerSeason(input, {hadResults: true});
+  assert.deepEqual(next.others, [
+    {ehfPlayerId: 'junior-id', goals: 1, yellowCards: 1, twoMinutes: 2, disqualifications: 0, name: 'Nick Schüle', shirtNumber: 77}
+  ]);
+  assert.equal(
+    Object.values(next.players).some(p => p.ehfPlayerId === 'junior-id'),
+    false
+  );
 });
 
 test('EHF-Spielerwerte: leere, doppelte, unvollständige und vollständig genullte Antworten werden abgelehnt', () => {

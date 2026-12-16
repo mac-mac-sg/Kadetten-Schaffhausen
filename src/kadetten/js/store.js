@@ -25,11 +25,15 @@ export function createStore({api, storage = safeStorage(), now = () => Date.now(
     /**
      * Zusätzliche Daten (Berichte, Vorschauen, Duelle …) einmal laden und zwischenspeichern.
      * Liefert sofort den bekannten Stand {status:'loading'|'ready'|'error', value}; nach dem Laden wird neu gezeichnet.
-     * Ein Fehler behält einen früheren gültigen Wert.
+     * Ein Fehler behält einen früheren gültigen Wert. maxAge darf eine Funktion des geladenen Werts sein
+     * (z. B. kurz für einen noch unvollständigen Spielbericht).
      */
     load(key, fn, maxAge = 300000) {
       const known = extras.get(key);
-      if (known && (known.pending || now() - known.at < (known.status === 'error' ? 60000 : maxAge))) return known;
+      if (known) {
+        const age = known.status === 'error' ? 60000 : typeof maxAge === 'function' ? maxAge(known.value) : maxAge;
+        if (known.pending || now() - known.at < age) return known;
+      }
       const entry = {status: known?.value !== undefined ? 'ready' : 'loading', value: known?.value, at: now(), pending: true};
       extras.set(key, entry);
       Promise.resolve()

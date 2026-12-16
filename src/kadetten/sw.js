@@ -84,7 +84,7 @@ self.addEventListener('push', event => {
     try { target = new URL(data?.url); if (target.origin !== scope.origin || !target.pathname.startsWith(scope.pathname)) target = null; } catch {}
     await self.registration.showNotification(typeof data?.title === 'string' ? data.title.slice(0, 100) : 'Kadetten', {
       body: typeof data?.body === 'string' ? data.body.slice(0, 300) : 'Ein neuer Spielhinweis ist verfügbar.',
-      icon: new URL('assets/icon-192.png', scope).href, badge: new URL('assets/icon-192.png', scope).href,
+      icon: new URL('assets/icon-192.png', scope).href, badge: new URL('assets/badge-96.png', scope).href,
       tag: typeof data?.tag === 'string' ? data.tag.slice(0, 120) : 'kadetten-match', data: {url: (target || scope).href}
     });
   })());

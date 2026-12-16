@@ -67,7 +67,7 @@
 .opt-t b { font: 600 var(--fs-body)/1.3 var(--f-text); }
 .opt-t b .tag-ink { margin-left: var(--s-2); padding: 2px 8px; font-size: var(--fs-micro); }
 .opt-t small { font: 400 var(--fs-small)/1.45 var(--f-text); color: var(--c-text-muted); }
-.form { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+.kasse-form { display: flex; flex-wrap: wrap; gap: var(--s-3); }
 .fld { flex: 1 1 100%; min-width: 0; display: grid; gap: var(--s-1); font: 600 var(--fs-caption)/1.2 var(--f-text); }
 .fld.half { flex: 0 0 96px; }
 .fld.grow { flex: 1 1 0; }

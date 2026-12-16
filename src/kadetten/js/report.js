@@ -52,15 +52,16 @@ export function goalTimeline(archive, shv) {
   return [];
 }
 
-/** Spielverlauf: grösste Führung, längster Lauf, Führungswechsel. side: 'home' | 'away'. */
+/** Spielverlauf: grösste Führung, längster Lauf (mit Spielzeit des ersten und letzten Tors), Führungswechsel. side: 'home' | 'away'. */
 export function flow(goals) {
   if (!goals.length) return null;
   let biggest = {home: 0, away: 0},
     changes = 0,
     leader = null,
     run = {side: null, len: 0},
-    bestRun = {side: null, len: 0, from: null, to: null};
-  let runStart = [0, 0];
+    bestRun = {side: null, len: 0, from: null, to: null, start: null, end: null};
+  let runStart = [0, 0],
+    runSec = 0;
   for (const g of goals) {
     const diff = g.score[0] - g.score[1];
     if (diff > biggest.home) biggest.home = diff;
@@ -73,8 +74,9 @@ export function flow(goals) {
     else {
       run = {side, len: 1};
       runStart = [g.score[0] - (g.home ? 1 : 0), g.score[1] - (g.home ? 0 : 1)];
+      runSec = g.sec;
     }
-    if (run.len > bestRun.len) bestRun = {side, len: run.len, from: runStart, to: g.score};
+    if (run.len > bestRun.len) bestRun = {side, len: run.len, from: runStart, to: g.score, start: runSec, end: g.sec};
   }
   return {biggest, changes, run: bestRun};
 }

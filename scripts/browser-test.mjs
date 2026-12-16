@@ -131,10 +131,14 @@ test('Navigation: Tab «Ich» und Wissen in Mein Bereich', async () => {
 });
 
 // «Zurück» führt immer in die übergeordnete Menüstruktur, nicht durch die zuletzt besuchten Ansichten.
+// Angekommen ist eine Ansicht erst, wenn die App ihren Verlaufseintrag übernommen hat: Die Adresse wechselt sofort,
+// das hashchange-Ereignis folgt später. Wer vorher «Zurück» drückt, überholt die App.
 const settled = (page, expected) =>
-  page.waitForFunction(h => location.hash === h || (h === '#/' && (location.hash === '' || location.hash === '#')), expected, {
-    timeout: 5000
-  });
+  page.waitForFunction(
+    h => (location.hash === h || (h === '#/' && (location.hash === '' || location.hash === '#'))) && Boolean(history.state?.kadettenEntry),
+    expected,
+    {timeout: 5000}
+  );
 const back = async (page, expected) => {
   await page.goBack();
   await settled(page, expected);
@@ -270,6 +274,10 @@ test('Sammelkarten: abholen, Fächer aufdecken und wischen, Kartenansicht', asyn
   const count = await page.locator('.fan-c').count();
   assert.ok(count >= 2);
   // Der Fächer steht mittig: Die Kartenzahl muss bei den Karten ankommen (früher verschob eine registrierte --n alles nach rechts).
+  // Erst messen, wenn die Karten fertig ausgeteilt sind (Animation und Übergang je Karte, zeitversetzt).
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.fan-c')].every(c => c.getAnimations().every(a => a.playState === 'finished'))
+  );
   const lage = await page.evaluate(() => {
     const fan = document.querySelector('.fan').getBoundingClientRect();
     const cards = [...document.querySelectorAll('.fan-c')].map(c => c.getBoundingClientRect());
@@ -315,13 +323,17 @@ test('Karte umdrehen: Querkarte, Antippen, Enter-Taste', async () => {
   await page.close();
 });
 
-test('Wissen: wird beim Öffnen nachgeladen, Spielzug abspielen, Regel-Blatt', async () => {
-  const page = await open('/wissen/spielzuege/kreuzen');
-  await page.waitForSelector('[data-wk="play"]', {timeout: 8000});
-  await page.click('[data-wk="play"]');
-  assert.equal(await page.getAttribute('[data-wk="play"]', 'aria-pressed'), 'true', 'Wiedergabe läuft');
-  await page.click('[data-wk="speed"]');
-  assert.equal(await page.getAttribute('[data-wk="speed"]', 'aria-pressed'), 'true', 'halbes Tempo');
+test('Wissen: wird beim Öffnen nachgeladen, Aufstellungen als Übersicht mit Detail und Zurück, Regel-Blatt', async () => {
+  const page = await open('/wissen/aufstellungen');
+  await page.waitForSelector('.wk-cmp .wk-mini', {timeout: 8000});
+  // Umschalten Abwehr/Angriff ersetzt den Eintrag; ein Tipp auf ein Mini-Bild öffnet das Detail, Zurück führt zur Übersicht.
+  await page.click('nav.chips a[href="#/wissen/aufstellungen/angriff"]');
+  await settled(page, '#/wissen/aufstellungen/angriff');
+  await page.click('.wk-mini[href="#/wissen/aufstellungen/angriff-7-6"]');
+  await settled(page, '#/wissen/aufstellungen/angriff-7-6');
+  await page.waitForSelector('h1:has-text("Sieben gegen Sechs")');
+  await back(page, '#/wissen/aufstellungen/angriff');
+  await page.waitForSelector('.wk-mini[href="#/wissen/aufstellungen/angriff-7-6"]');
   await page.goto(origin + '/#/wissen/regeln/7m');
   await page.waitForSelector('h1:has-text("Siebenmeter")');
   // Regel-Blatt: «?» bei den Spielerwerten im Kader-Profil (laden das Wissen bei Bedarf nach)

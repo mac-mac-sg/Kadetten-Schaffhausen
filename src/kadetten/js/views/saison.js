@@ -88,6 +88,13 @@ function recordBar(rec) {
 }
 
 /** Saisonkurve: Punkte nach Runden gegen das Maximum, darunter der Rang je Runde (sobald der Datendienst ihn festhält). */
+/** Rangverlauf als kurzer Satz: nur die Runden, in denen sich der Rang geändert hat. entries: [[runde, rang], ...] aufsteigend. */
+export function rankTrail(entries) {
+  const steps = entries.filter(([, r], i) => i === 0 || r !== entries[i - 1][1]);
+  if (steps.length === 1) return `Seit Runde ${steps[0][0]} durchgehend auf Rang ${steps[0][1]}.`;
+  return 'Rang: ' + steps.map(([round, r]) => `${r}. ab Runde ${round}`).join(', ') + '.';
+}
+
 export function seasonCurve(data) {
   const curve = pointsCurve(data.games);
   if (curve.length < 2) return '';
@@ -118,7 +125,7 @@ export function seasonCurve(data) {
       </div>
       ${
         known.length > 1
-          ? html`<p class="fine">Rang nach Runde: ${known.map(c => `${c.round}. Runde: ${ranks.get(c.round)}.`).join(' · ')}</p>`
+          ? html`<p class="fine">${rankTrail(known.map(c => [c.round, ranks.get(c.round)]))}</p>`
           : html`<p class="fine">Der Rang je Runde wird ab jetzt festgehalten und erscheint hier nach den nächsten Spielen.</p>`
       }
     </div></section>`;
@@ -147,7 +154,7 @@ function tabellen({state, ui}) {
           <th scope="col" class="p">#</th>
             <th scope="col">Team</th>
             <th scope="col" class="n">Sp</th>
-            <th scope="col" class="n">Diff</th>
+            <th scope="col" class="n d">Diff</th>
             <th scope="col" class="n">Pkt</th>
             </tr>
           </thead>
@@ -157,19 +164,13 @@ function tabellen({state, ui}) {
           return html`<tr${r.team === OWN_TEAM ? html` class="me" aria-current="true"` : ''}><td class="p num">${r.rank}</td>
             <td><span class="tteam">${crest(r.team, 'xs')}${shortTeam(r.team)}</span>${recordBar(rec)}</td>
             <td class="n num">${r.played ?? '–'}</td>
-            <td class="n num">${diff === null ? '–' : (diff > 0 ? '+' : '') + diff}</td>
+            <td class="n d num">${diff === null ? '–' : (diff > 0 ? '+' : '') + diff}</td>
             <td class="n num strong">${r.points ?? '–'}</td>
             </tr>`;
         })}</tbody></table></div>
     </section>
     ${current === 'QHL' ? seasonCurve(state.data) : ''}
-    <section class="sec">
-      <p class="note">${
-        current === 'QHL'
-          ? 'Sieg 2 Punkte, Unentschieden 1 Punkt. Während eines Kadetten-Spiels zeigt «News» die Live-Tabelle.'
-          : 'Gruppenphase der EHF European League.'
-      }</p>
-      </section>`;
+    ${current === 'QHL' ? '' : html`<section class="sec"><p class="note">Gruppenphase der EHF European League.</p></section>`}`;
 }
 
 function keeperTable({state, load, api, now}) {
@@ -270,6 +271,9 @@ function scorerTable(season, label, shots = null) {
   const players = Object.entries(season?.players || {})
     .map(([nr, v]) => ({nr: Number(nr), ...v, info: playerByNumber(nr)}))
     .filter(p => Number.isInteger(p.goals) && p.info);
+  // Spieler ohne Kader-Profil (z. B. Junioren) erscheinen mit Quellnamen, aber ohne Profil-Link.
+  for (const o of season?.others || [])
+    if (Number.isInteger(o.goals) && o.name) players.push({...o, nr: null, guestNr: o.shirtNumber ?? null, info: {name: o.name}});
   if (!players.length) return notice('Für diese Saison liegen noch keine Spielerwerte vor.', 'saison');
   players.sort((a, b) => b.goals - a.goals || (a.games ?? 0) - (b.games ?? 0));
   const fav = favourite();
@@ -297,11 +301,13 @@ function scorerTable(season, label, shots = null) {
       </thead>
     <tbody>
       ${players.map(
-        (p, i) => html`<tr${
-          p.nr === fav ? html` class="fav-row"` : i === 0 ? html` class="me"` : ''
-        }><td><a class="plink" href="${href.spieler(p.nr)}">${
-          p.nr === fav ? html`<span class="star" role="img" aria-label="Lieblingsspieler">${icon('star', 16)}</span>` : ''
-        }<span class="num muted">${p.nr}</span> ${p.info.name}</a></td>
+        (p, i) => html`<tr${p.nr !== null && p.nr === fav ? html` class="fav-row"` : i === 0 ? html` class="me"` : ''}><td>${
+          p.nr === null
+            ? html`<span class="plink">${p.guestNr ? html`<span class="num muted">${p.guestNr}</span> ` : ''}${p.info.name}</span>`
+            : html`<a class="plink" href="${href.spieler(p.nr)}">${
+                p.nr === fav ? html`<span class="star" role="img" aria-label="Lieblingsspieler">${icon('star', 16)}</span>` : ''
+              }<span class="num muted">${p.nr}</span> ${p.info.name}</a>`
+        }</td>
         ${hasGames ? html`<td class="n num">${p.games ?? '–'}</td>` : ''}<td class="n num strong">${p.goals}</td>
         ${showShots ? cells(p) : ''}${hasSeven ? html`<td class="n num">${p.sevenMeterGoals ?? '–'}</td>` : ''}<td class="n num">${p.twoMinutes ?? '–'}</td>
         </tr>`

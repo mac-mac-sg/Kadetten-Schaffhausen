@@ -38,7 +38,7 @@ function cmpRow(c, ownHome) {
   const [ownText, oppText] = ownHome ? [c.homeText, c.awayText] : [c.awayText, c.homeText];
   const better = c.lower ? own <= 0.5 : own >= 0.5;
   return html`<div class="cmp skala num">
-    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
+    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="sk-mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
 }
 
 /** Gleichmässige Kurve durch die Punkte (monotone kubische Interpolation: steigt nie zurück, kein Überschwingen). */
@@ -82,7 +82,7 @@ function monotonePath(points) {
 
 /** Spielverlauf wie in Matchday: je Team eine Kurve der erzielten Tore über die Spielzeit, Halbzeitmarke, Endpunkte.
  * Kadetten: orange und kräftig; Gegner: neutral und gestrichelt (nie nur über Farbe unterscheidbar). */
-export function curveChart(goals, ownHome, {ownName = 'Kadetten', oppName = 'Gegner', final = null} = {}) {
+export function curveChart(goals, ownHome, {ownName = 'Kadetten', oppName = 'Gegner', final = null, highlight = null} = {}) {
   if (!goals.length) return '';
   const left = 34,
     right = 384,
@@ -113,10 +113,20 @@ export function curveChart(goals, ownHome, {ownName = 'Kadetten', oppName = 'Geg
   const [own, opp] = [curve(ownIdx), curve(1 - ownIdx)];
   const ticks = [0, 600, 1200, 1800, 2400, 3000, 3600].filter(sec => sec <= end);
   const diff = total[ownIdx] - total[1 - ownIdx];
-  const label = `Spielverlauf: ${ownName} ${total[ownIdx]} Tore, ${oppName} ${total[1 - ownIdx]} Tore, Tordifferenz ${diff > 0 ? '+' : ''}${diff}. Torfolge über die Spielzeit, Halbzeit nach 30 Minuten.`;
+  // highlight: [Sekunde von, Sekunde bis] einer Phase (Lauf in der Spiel-Story), als Band hinter den Kurven.
+  const band =
+    Array.isArray(highlight) && highlight.every(Number.isFinite)
+      ? (() => {
+          const a = x(Math.min(...highlight)),
+            b = x(Math.max(...highlight));
+          const w = Math.max(8, b - a);
+          return `<rect class="cv-run" x="${+Math.min(a, right - w).toFixed(2)}" y="${top}" width="${+w.toFixed(2)}" height="${bottom - top}"/>`;
+        })()
+      : '';
+  const label = `Spielverlauf: ${ownName} ${total[ownIdx]} Tore, ${oppName} ${total[1 - ownIdx]} Tore, Tordifferenz ${diff > 0 ? '+' : ''}${diff}. Torfolge über die Spielzeit, Halbzeit nach 30 Minuten.${band ? ' Markiert: der Lauf.' : ''}`;
   return raw(`<svg class="curve" viewBox="0 0 400 206" role="img" aria-label="${escapeHtml(label)}">
     ${[0, maximum / 2, maximum].map(v => `<path class="cv-grid" d="M${left} ${y(v)}H${right}"/><text x="${left - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('')}
-    <path class="cv-half" d="M${x(1800)} ${top}V${bottom}"/>
+    ${band}<path class="cv-half" d="M${x(1800)} ${top}V${bottom}"/>
     <path class="cv-area" d="${opp} V${bottom} H${left}Z"/><path class="cv-area own" d="${own} V${bottom} H${left}Z"/>
     <path class="cv-line opp" d="${opp}"/><path class="cv-line own" d="${own}"/>
     <circle class="cv-dot opp" cx="${endX}" cy="${y(last[1 - ownIdx])}" r="4"/><circle class="cv-dot own" cx="${endX}" cy="${y(last[ownIdx])}" r="5"/>
@@ -185,7 +195,19 @@ async function loadAll(api, game) {
 }
 
 export const reportKey = game => 'bericht:' + game.id + ':' + game.score.join('-');
-export const loadReportFor = (load, api, game) => load(reportKey(game), () => loadAll(api, game), 900000);
+/** Vollständig: Spielerwerte und Torfolge liegen vor. Der Verbandsbericht kommt oft erst nach dem Schlusspfiff. */
+export function reportComplete(value, game) {
+  if (!value) return false;
+  if (game.league === 'EHL') return Boolean(value.archive?.teams?.length && value.archive?.goals?.length);
+  return Boolean(value.shv?.teams?.length && (value.archive?.goals?.length || value.shv?.events?.length));
+}
+// Vollständige Berichte 15 Minuten behalten, unvollständige nach einer Minute neu abfragen.
+export const loadReportFor = (load, api, game) =>
+  load(
+    reportKey(game),
+    () => loadAll(api, game),
+    value => (reportComplete(value, game) ? 900000 : 60000)
+  );
 
 function playerTable(team, data, favNumber) {
   const favIds = favNumber

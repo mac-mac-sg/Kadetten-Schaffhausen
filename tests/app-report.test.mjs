@@ -233,6 +233,15 @@ test('Spielverlauf wie in Matchday: je Team eine Kurve, Tordifferenz, Halbzeitma
   assert.equal(curveChart([], true), '');
   const own = /class="cv-line own" d="M([\d.]+) ([\d.]+)/.exec(svg);
   assert.equal(own[2], '176', 'beide Kurven beginnen bei 0 Toren');
+  // Spiel-Story: ein Lauf wird als Band hinter den Kurven markiert, ohne Lauf kein Band
+  assert.doesNotMatch(svg, /cv-run/);
+  const marked = String(curveChart(goals, true, {highlight: [900, 2500]}));
+  const band = /<rect class="cv-run" x="([\d.]+)" y="20" width="([\d.]+)" height="156"\/>/.exec(marked);
+  assert.ok(band, 'Band für den Lauf');
+  assert.equal(+band[1], 34 + (900 / 3600) * 350);
+  assert.match(marked, /Markiert: der Lauf\./);
+  const short = /class="cv-run" x="[\d.]+" y="20" width="([\d.]+)"/.exec(String(curveChart(goals, true, {highlight: [900, 900]})));
+  assert.equal(short[1], '8', 'kurzer Lauf bleibt sichtbar');
 });
 
 test('Spielverlauf: Endstand aus dem Spiel; unvollständige Torfolge endet beim letzten bekannten Tor', () => {

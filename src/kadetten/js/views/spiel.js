@@ -4,13 +4,13 @@ import {renderTicker} from '../ticker.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {API_ORIGIN} from '../config.js';
-import {OWN_TEAM, form, standings, shortTeam, outcome, hasScore, ownGames, kickoff, dayLabel, shortDate} from '../logic.js';
+import {OWN_TEAM, form, standings, shortTeam, outcome, hasScore, kickoff, dayLabel, shortDate} from '../logic.js';
 import {findGame, gamePhase, withFinished, sameTeam, isOwn} from '../match.js';
 import {waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
 import {shortCards, personalCards} from '../kurz.js';
 import {storyShell, storyTeaser, storyState, storyHeadlineMixed, storyWinDecor, competitionKicker} from './story.js';
-import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard} from './bericht.js';
+import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard, curveChart} from './bericht.js';
 import {myVotes} from '../fan-vote.js';
 import {myGames, pickFor, favourite, tips} from '../personal.js';
 import {
@@ -24,11 +24,11 @@ import {
   notice,
   loading,
   listRow,
-  gameRow,
   segment,
   crest,
   venueInfo,
-  playerPhoto
+  playerPhoto,
+  venueShort
 } from './parts.js';
 import {SQUAD} from '../../data/squad.js';
 import {liveHero, resultHero, previewHero, tipFor} from './jetzt.js';
@@ -37,6 +37,8 @@ import {isScored, isSwissCup, isHalftime} from '../gewinnscore.js';
 import {leadStory, travelInfo} from '../vorschau.js';
 import {routeFor} from '../reise.js';
 import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
+import {tieFor, aggregate, aggregateText} from '../duell.js';
+import {fokusBlock} from './fokus.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -115,8 +117,7 @@ export function spielort(game) {
         v.image
           ? html`<img class="ort-img" src="${v.image}" alt="" width="96" height="72" loading="lazy" decoding="async">`
           : html`<span class="lead">${icon('pin')}</span>`
-      }<span class="grow"><span class="t">${v.name}${v.home ? html`<span class="tag-ink sm">Heim</span>` : ''}</span>${v.place ? html`<span class="s">${v.place}</span>` : ''}</span></div>
-      <a class="btn wide" href="${v.url}" target="_blank" rel="noopener noreferrer">${icon('ext')}In Karten öffnen</a>
+      }<span class="grow"><span class="t">${v.name}${v.home ? html`<span class="tag-ink sm">Heim</span>` : ''}</span>${v.place ? html`<span class="s">${v.place}</span>` : ''}<a class="ort-map" href="${v.url}" target="_blank" rel="noopener noreferrer">In Karten öffnen${icon('ext', 14)}</a></span></div>
     </div></section>`;
 }
 
@@ -133,10 +134,6 @@ function vorschau({game, data, load, api, now}) {
       ? API_ORIGIN + programme.value.pdfPath
       : null;
   const reise = routeFor(game) && venueInfo(game.venue) ? routeFor(game) : null;
-  const ownLast = ownGames(data.games)
-    .filter(g => hasScore(g) && kickoff(g) < kickoff(game))
-    .reverse()
-    .slice(0, 3);
   const ownForm = form(data.games, OWN_TEAM, 5, formLeague);
   const pre = oppForm === undefined ? null : preScore({game, data, oppForm});
   const lead = leadStory({
@@ -145,11 +142,11 @@ function vorschau({game, data, load, api, now}) {
     own,
     opp,
     ownForm,
-    score: pre,
     duels: duels?.value?.games || []
   });
   return html`
     ${leadBlock(lead)}
+    ${duellBlock(game, data.games)}
     ${isSwissCup(game) ? cupStakes() : ''}
     ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game)}${anreiseBlock(travelInfo(game))}`}
     <section class="sec" aria-labelledby="g-lage">${sectionHead('Ausgangslage', '', '', 'g-lage')}
@@ -179,18 +176,10 @@ function vorschau({game, data, load, api, now}) {
       ${duels.value.games.slice(0, 3).map(d =>
         listRow({
           title: `${shortTeam(d.home)} – ${shortTeam(d.away)}`,
-          sub: shortDate(d.date),
+          sub: [shortDate(d.date), d.competition].filter(Boolean).join(' · '),
           end: html`<span class="res num">${d.score[0]}:${d.score[1]}${formBadge(outcomeByName(d, OWN_TEAM))}</span>`
         })
       )}</div>
-      </section>`
-        : ''
-    }
-    ${
-      ownLast.length
-        ? html`<section class="sec" aria-labelledby="g-last">
-      ${sectionHead('Letzte Spiele der Kadetten', '', '', 'g-last')}<div class="card list">
-      ${ownLast.map(g => gameRow(g, now))}</div>
       </section>`
         : ''
     }
@@ -201,7 +190,50 @@ function vorschau({game, data, load, api, now}) {
       ${listRow({title: 'Matchprogramm', sub: 'PDF', end: icon('ext'), lead: html`<span class="lead">${icon('doc')}</span>`, link: pdf})}</div>
       </section>`
         : ''
-    }`;
+    }
+    ${fokusBlock(game, data)}`;
+}
+
+/** «Hin- und Rückspiel» (K.-o.-Runde Europacup): beide Spiele und, sobald das Hinspiel gespielt ist, der Gesamtstand.
+ * liveScore: laufender Stand [Heim, Gast], zählt nur im Rückspiel. */
+export function duellBlock(game, games, liveScore = null) {
+  const tie = tieFor(games, game);
+  if (!tie) return '';
+  const live = tie.leg === 2 ? liveScore : null,
+    agg = aggregate(tie, live),
+    name = shortTeam(tie.opponent);
+  const result = (g, score) => html`<span class="res num">${crest(g.home, 'xxs')}${score[0]}:${score[1]}${crest(g.away, 'xxs')}</span>`;
+  const leg = (g, label, score) =>
+    listRow({
+      title: label + (String(g.id) === String(game.id) ? ' · dieses Spiel' : ''),
+      sub: [shortDate(g.date), venueShort(g.venue), score ? '' : g.time].filter(Boolean).join(' · '),
+      end: score ? result(g, score) : String(g.id) === String(game.id) ? '' : icon('go'),
+      link: String(g.id) === String(game.id) ? '' : href.spiel(g.id)
+    });
+  return html`<section class="sec" aria-labelledby="g-duell">${sectionHead('Hin- und Rückspiel', '', '', 'g-duell')}
+    <div class="card list">
+      ${leg(tie.first, 'Hinspiel', hasScore(tie.first) ? tie.first.score : null)}
+      ${leg(tie.second, live ? 'Rückspiel · live' : 'Rückspiel', live || (hasScore(tie.second) ? tie.second.score : null))}
+      ${
+        agg
+          ? listRow({
+              title: 'Gesamt',
+              sub: aggregateText(agg, name),
+              end: html`<span class="res num">${crest(OWN_TEAM, 'xxs')}${agg.own}:${agg.opp}${crest(tie.opponent, 'xxs')}</span>`,
+              cls: 'duell-total'
+            })
+          : ''
+      }
+    </div></section>`;
+}
+
+/** Live-Stand in der Reihenfolge des Spielplans [Heim, Gast]: Der EHF-Feed kann die Seiten anders führen. */
+export function scoreFor(game, match) {
+  const score = match?.score;
+  if (!Array.isArray(score) || score.length !== 2 || !score.every(Number.isInteger)) return null;
+  if (sameTeam(match.home, game.home) && sameTeam(match.away, game.away)) return [score[0], score[1]];
+  if (sameTeam(match.home, game.away) && sameTeam(match.away, game.home)) return [score[1], score[0]];
+  return null;
 }
 
 /** Hinweis auf die Fan-Wahl während des Spiels (nur mit Datendienst). */
@@ -231,7 +263,7 @@ function liveTab({game, data, state, ui, load, api}) {
     /European League|EHL/.test(live?.league || '') && /^\d{15}$/.test(String(live?.id || '')) && api?.ehfLive
       ? load('ehflive:' + live.id, () => api.ehfLive(live.id), 25000)
       : null;
-  return html`${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${liveShare(live)}${renderTicker(withEhfEvents(live, ehf), {all: ui.tickerAll === '1'})}<section class="sec">
+  return html`${duellBlock(game, data.games, scoreFor(game, live))}${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${liveShare(live)}${renderTicker(withEhfEvents(live, ehf), {all: ui.tickerAll === '1'})}<section class="sec">
     <a class="btn wide" href="${href.spiel(game.id, 'bericht')}">Alle Spielwerte</a></section>`;
 }
 
@@ -267,8 +299,23 @@ function bericht({game, phase, data, load, api, ui, state, now, part = 'alles'})
   return renderBericht({game, data, entry, ui, normalized, voting, part, supported});
 }
 
-/** Spiel-Story (#/spiel/<id>/kurz): Geschichte aus Mannschafts- und persönlichen Karten, im Rahmen von views/story.js. */
-/** Spiel-Story (#/spiel/<id>/kurz): Geschichte wie der Saisonrückblick, mit Mannschafts- und persönlichen Karten. */
+/** Spiel-Story: die besten Werfer als Liste (Rang, Name, Tore, Würfe). */
+const scorerList = list =>
+  html`<ol class="rb-list">${list.map(
+    (p, i) =>
+      html`<li><span class="num">${i + 1}</span><span>${p.name}</span><b class="num">${p.goals}</b><small class="num">${p.shots !== null ? 'aus ' + p.shots : ''}</small></li>`
+  )}</ol>`;
+
+/** Spiel-Story: Spielverlauf beider Teams mit dem markierten Lauf, darüber eine kleine Legende. */
+function runChart(goals, game, run) {
+  const ownHome = isOwn(game.home),
+    oppName = shortTeam(ownHome ? game.away : game.home);
+  const chart = curveChart(goals, ownHome, {ownName: 'Kadetten', oppName, final: game.score, highlight: run});
+  if (!String(chart)) return '';
+  return html`<div class="rb-chart"><p class="rb-legend"><span class="own"><i aria-hidden="true"></i>Kadetten</span><span class="opp"><i aria-hidden="true"></i>${oppName}</span><span class="run"><i aria-hidden="true"></i>Lauf</span></p>${chart}</div>`;
+}
+
+/** Spiel-Story (#/spiel/<id>/kurz): Geschichte wie der Saisonrückblick, mit Mannschafts- und persönlichen Karten (views/story.js). */
 function kurz({game, data, load, api, ui, now}) {
   const supported = ['QHL', 'EHL'].includes(game.league) || /cup/i.test(game.league || '');
   const entry = supported ? loadReportFor(load, api, game) : null;
@@ -280,6 +327,9 @@ function kurz({game, data, load, api, ui, now}) {
     goals = goalTimeline(entry.value.archive, entry.value.shv);
   }
   const team = shortCards({game, report, goals, tables: data.tables, games: data.games});
+  // Bericht fehlt noch (häufig in der ersten Stunde nach dem Schlusspfiff): ehrlich sagen, dass Karten folgen.
+  // Nur bis einen Tag nach Anpfiff; danach kommt für dieses Spiel wohl kein Bericht mehr.
+  const pending = supported && !(report && goals.length) && now - (kickoff(game) ?? 0) < 86400000;
   const table = team.filter(c => c.kicker === 'Tabelle danach');
   const mine = personalCards({game, report, favourite: favourite(), tips: tips(), visited: myGames(), games: data.games, now});
   const cards = [...team.filter(c => c.kicker !== 'Tabelle danach'), ...mine, ...table];
@@ -292,8 +342,17 @@ function kurz({game, data, load, api, ui, now}) {
       ${c.label ? html`<p class="rb-label">${c.label}</p>` : ''}<p class="rb-big xl${i > 0 ? ' acc' : ''}">${c.figure}</p>
       <p class="${i === 0 ? 'rb-sub' : 'rb-big md'}">${c.title}</p>
       ${c.text ? html`<p>${c.text}</p>` : ''}
+      ${c.list ? scorerList(c.list) : ''}${c.run && goals.length ? runChart(goals, game, c.run) : ''}
       ${c.badge ? html`<span class="rb-tag rb-badge">${c.badge}</span>` : ''}</div>
-      ${i === 0 && entry?.status === 'loading' ? html`<p class="rb-hint">Spielbericht wird geladen …</p>` : i === 0 ? html`<p class="rb-hint">Tippen für weiter</p>` : ''}`;
+      ${
+        i !== 0
+          ? ''
+          : entry?.status === 'loading'
+            ? html`<p class="rb-hint">Spielbericht wird geladen …</p>`
+            : pending
+              ? html`<p class="rb-hint">Werfer und Torverlauf folgen, sobald der offizielle Spielbericht vorliegt.</p>`
+              : html`<p class="rb-hint">Tippen für weiter</p>`
+      }`;
   const KIND = {Wendepunkt: 'wendepunkt', 'Bester Werfer': 'werfer', 'Zahl des Spiels': 'zahl', 'Tabelle danach': 'tabelle'};
   // Erste Karte: Bild des besten Werfers als verwischter Hintergrund, sobald der Spielbericht ihn nennt.
   const scorer = SQUAD.find(p => p.number === team.find(c => c.kicker === 'Bester Werfer')?.number);
@@ -374,9 +433,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
           ? report()
           : liveTab({game, data, state, ui, load, api})
         : html`${vorschau({game, data, load, api, now, ui})}${
-            started
-              ? ''
-              : html`<section class="sec">${notice('Der Liveticker und die Spielwerte erscheinen ab Anpfiff.', 'jetzt')}</section>`
+            started ? '' : html`<section class="sec"><p class="fine">Der Liveticker und die Spielwerte erscheinen ab Anpfiff.</p></section>`
           }`;
   return html`${matchBand(
     backLink('Zurück', ui.backTarget || href.jetzt(), true),
@@ -388,6 +445,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
     ${preOnly || twoTabs ? '' : segment(tabs, tab, 'Spielseite')}
     ${twoTabs && tab === 'bericht' ? storyTeaser(game) : ''}
     ${twoTabs && tab === 'bericht' ? tipFor(game, now) : ''}
+    ${twoTabs && tab === 'bericht' ? duellBlock(game, data.games) : ''}
     ${content}
     ${
       started && isOwn(game.home) && (!twoTabs || tab === 'bericht')

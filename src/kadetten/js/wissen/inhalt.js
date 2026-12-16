@@ -1,4 +1,4 @@
-// Wissensbereich: Regeln, Aufstellungen und Spielzüge. Eine Quelle für Seiten, «?»-Blätter und Feldbilder.
+// Wissensbereich: Regeln, Aufstellungen und Positionen. Eine Quelle für Seiten, «?»-Blätter und Feldbilder.
 // Texte in eigenen Worten nach den Spielregeln der IHF; vor der Veröffentlichung von einer fachkundigen Person zu lesen.
 // Feldbild: Koordinaten in einem Rahmen von 220 × 150, das Tor liegt oben in der Mitte (x 110, y 10).
 import {positionArticleId} from './positionen.js';
@@ -6,7 +6,7 @@ import {positionArticleId} from './positionen.js';
 export const CHAPTERS = [
   ['regeln', 'Regeln'],
   ['aufstellungen', 'Aufstellungen'],
-  ['spielzuege', 'Spielzüge']
+  ['positionen', 'Positionen']
 ];
 
 const round = n => Math.round(n * 10) / 10;
@@ -27,14 +27,8 @@ export const GROUPS = {
     ['statistik', 'Statistik-Begriffe']
   ],
   aufstellungen: [
-    ['abwehr', 'Abwehrformationen'],
-    ['angriff', 'Angriffsformen'],
-    ['positionen', 'Positionen']
-  ],
-  spielzuege: [
-    ['rueckraum', 'Rückraum'],
-    ['kreis', 'Kreisläufer'],
-    ['sonder', 'Sonderlagen']
+    ['abwehr', 'Abwehr'],
+    ['angriff', 'Angriff']
   ]
 };
 
@@ -129,7 +123,7 @@ const REGELN = [
       'Der Freiwurf wird dort ausgeführt, wo das Foul passierte. Geschah es innerhalb der 9-Meter-Linie, wird er an der 9-Meter-Linie ausgeführt.',
       'Die verteidigende Mannschaft stellt eine «Mauer» auf, oft mit den Kreisläufern an den Rändern. Der Angriff spielt meist sofort einen eingeübten Zug.'
     ],
-    {related: ['spielfeld', 'freiwurf-zug']}
+    {related: ['spielfeld', '7m']}
   ),
   R(
     'wiederbeginn',
@@ -195,7 +189,7 @@ const REGELN = [
       'In Überzahl lohnt es sich, den Ball schnell zu bewegen, bis ein Spieler frei steht. Die Mannschaft in Unterzahl verteidigt oft enger und versucht, die Zeit herunterzuspielen.',
       'Eine Strafe läuft nach zwei Minuten ab, unabhängig davon, wie viele Tore in dieser Zeit fallen.'
     ],
-    {related: ['2min', 'ueberzahl']}
+    {related: ['2min']}
   ),
   R(
     '7m',
@@ -206,7 +200,7 @@ const REGELN = [
       'Der Werfer steht an der 7-Meter-Marke, der Torhüter muss bis zum Wurf hinter der 4-Meter-Linie bleiben. Alle anderen Spieler halten Abstand und stehen ausserhalb der 9-Meter-Linie.',
       'Der Wurf muss innerhalb von drei Sekunden nach dem Pfiff erfolgen.'
     ],
-    {app: 'In der Torschützenliste und im Spielbericht steht die Zahl als «7-m».', related: ['spielfeld', 'siebenmeter-zug']}
+    {app: 'In der Torschützenliste und im Spielbericht steht die Zahl als «7-m».', related: ['spielfeld', 'pos-tor']}
   ),
 
   R(
@@ -369,12 +363,12 @@ const POSITIONEN = [
 const A = (id, title, short, body, extra) => ({id, chapter: 'aufstellungen', title, short, body, ...extra});
 const POSITIONSARTIKEL = POSITIONEN.map(([id, title, hl, point, short, body]) =>
   A(id, title, short, body, {
-    group: 'positionen',
+    chapter: 'positionen',
     field: {
       label: `Feldbild: Position «${title}» hervorgehoben`,
       players: id === 'pos-tor' ? [player('TW', point, 'a', {hl: true})] : attackers(hl)
     },
-    related: id === 'pos-kreis' ? ['sperre', 'einlaufen'] : ['kreuzen']
+    related: []
   })
 );
 
@@ -383,13 +377,7 @@ const FORMATION = (id, group, title, short, field, idee, staerke, schwaeche, rel
 const CHIPS = {
   'angriff-2-4': '2 Kreisläufer',
   'angriff-7-6': '7 gegen 6',
-  'abwehr-mann': 'Mann',
-  sperre: 'Sperre',
-  einlaufen: 'Einlaufen',
-  ueberzahl: 'Überzahl',
-  gegenstoss: 'Gegenstoss',
-  'freiwurf-zug': 'Freiwurf',
-  'siebenmeter-zug': '7-m'
+  'abwehr-mann': 'Mann'
 };
 const ABWEHR = [
   FORMATION(
@@ -467,7 +455,7 @@ const ABWEHR = [
     'Jeder Verteidiger bleibt bei seinem Gegenspieler, besonders gegen Schlüsselspieler.',
     'Stoppt einzelne Stars und zwingt zu Fehlern.',
     'Sperren und Kreuzen können die Zuordnung sprengen, und es gibt mehr Fouls.',
-    ['kreuzen', 'sperre']
+    []
   )
 ];
 const ANGRIFF = [
@@ -480,7 +468,7 @@ const ANGRIFF = [
     'Die drei Rückraumspieler werfen oder lösen den Angriff aus, Flügel und Kreis binden die Abwehr.',
     'Ausgewogen, Würfe aus allen Positionen und viele Spielzüge sind möglich.',
     'Ein sehr kompakter Gegner nimmt Raum und Zeit.',
-    ['kreuzen', 'sperre']
+    ['pos-rueckraum-mitte', 'pos-kreis']
   ),
   FORMATION(
     'angriff-2-4',
@@ -502,7 +490,7 @@ const ANGRIFF = [
     'Zwei Spieler stehen im Zentrum der Abwehr und stellen Sperren oder suchen Anspiele.',
     'Die Abwehr muss mehr Rücksicht auf die Mitte nehmen, es entstehen Lücken für die Rückraumspieler.',
     'Weniger Spieler an den Flügeln, deshalb weniger Breite.',
-    ['sperre', 'einlaufen']
+    ['pos-kreis']
   ),
   FORMATION(
     'angriff-7-6',
@@ -525,332 +513,14 @@ const ANGRIFF = [
     'Der Angriff spielt dauerhaft in Überzahl. Das eigene Tor bleibt dafür leer.',
     'Mehr Optionen und besser gegen eine geschlossene Abwehr.',
     'Ein Ballverlust kann mit einem Wurf aufs leere Tor bestraft werden.',
-    ['ueberzahl', 'torhueter']
+    ['torhueter']
   )
 ];
 
-// Bewegung der Abwehr und Hinweise je Spielzug (Zeiten in Sekunden, Orte im Feldbild). Die Verteidiger gleiten ausserdem
-// automatisch mit dem Ball zur Seite; hier stehen nur die Eigenbewegungen: label: [[Zeit, dx, dy], …].
-// Hinweise zeigen kurz, warum der Zug funktioniert. Die Verteidiger-Bewegungen sind Annahmen und gehören fachlich geprüft.
-const ANIM = {
-  kreuzen: {
-    react: {
-      3: [
-        [0, 0, 0],
-        [2.2, 0, 0],
-        [3.6, -14, 2]
-      ],
-      2: [
-        [0, 0, 0],
-        [2.2, 0, 0],
-        [3.6, -8, 0]
-      ]
-    },
-    hints: [
-      {t0: 2.2, t1: 3.9, text: 'Verteidiger übergeben', at: pol(64, -32)},
-      {t0: 4, t1: 5.8, text: 'Lücke', at: pol(64, 0)}
-    ]
-  },
-  sperre: {
-    react: {
-      5: [
-        [0, 0, 0],
-        [2.4, -4, 0],
-        [3.6, -8, 6]
-      ]
-    },
-    hints: [
-      {t0: 2.2, t1: 3.9, text: 'Sperre', at: pol(63, 36)},
-      {t0: 4, t1: 5.8, text: 'Freier Wurf', at: pol(80, 24)}
-    ]
-  },
-  einlaufen: {
-    hints: [
-      {t0: 0.2, t1: 2, text: 'Kreisläufer startet', at: pol(62, -38)},
-      {t0: 2.2, t1: 3.9, text: 'Lücke', at: pol(64, 0)}
-    ]
-  },
-  doppelpass: {
-    react: {
-      4: [
-        [0, 0, 0],
-        [1.6, 0, 0],
-        [3, 6, 0]
-      ]
-    },
-    hints: [
-      {t0: 0.2, t1: 1.9, text: 'Pass auf den Kreis', at: pol(62, 0)},
-      {t0: 3.9, t1: 5.8, text: 'Lücke', at: pol(76, 16)}
-    ]
-  },
-  ueberzahl: {
-    react: {
-      5: [
-        [0, 0, 0],
-        [2, 0, 0],
-        [3.2, 10, 2]
-      ]
-    },
-    hints: [
-      {t0: 0.1, t1: 1.9, text: 'Hier fehlt einer', at: pol(64, 78)},
-      {t0: 4, t1: 5.8, text: 'Überzahl', at: POS.RA}
-    ]
-  },
-  gegenstoss: {hints: [{t0: 0.1, t1: 2, text: 'Nur zwei Verteidiger', at: [110, 40]}]},
-  'freiwurf-zug': {
-    react: {
-      3: [
-        [0, 0, 0],
-        [1.8, 0, 0],
-        [3.2, -6, -4]
-      ]
-    },
-    hints: [
-      {t0: 0.1, t1: 1.9, text: 'Mauer', at: pol(64, 0)},
-      {t0: 2.2, t1: 3.9, text: 'Schneller Pass', at: pol(60, 6)}
-    ]
-  },
-  'siebenmeter-zug': {
-    hints: [
-      {t0: 0.1, t1: 1.9, text: 'Torhüter hinter der 4-m-Linie', at: [110, 26]},
-      {t0: 2, t1: 3.4, text: '3 Sekunden', at: [110, 80]}
-    ]
-  }
-};
-const ZUG_GRUPPE = {
-  kreuzen: 'rueckraum',
-  doppelpass: 'rueckraum',
-  sperre: 'kreis',
-  einlaufen: 'kreis',
-  ueberzahl: 'sonder',
-  gegenstoss: 'sonder',
-  'freiwurf-zug': 'sonder',
-  'siebenmeter-zug': 'sonder'
-};
-const S = (id, title, short, idee, base, steps, defenders = D60, related = []) => ({
-  id,
-  chapter: 'spielzuege',
-  group: ZUG_GRUPPE[id],
-  title,
-  short,
-  idee,
-  base,
-  steps,
-  defenders,
-  ...(ANIM[id] || {}),
-  body: steps.map((s, i) => `Schritt ${i + 1}: ${s.text}`),
-  related
-});
-const g = [110, 10];
-const SPIELZUEGE = [
-  S(
-    'kreuzen',
-    'Kreuzen',
-    'Zwei Rückraumspieler tauschen im Laufen die Plätze und übergeben den Ball.',
-    'Beim Kreuzen müssen die Verteidiger ihre Gegenspieler übergeben. Dabei entsteht oft kurz eine Lücke.',
-    POS,
-    [
-      {
-        text: 'Der Mittelspieler hat den Ball. Er läuft nach links, der linke Rückraum läuft nach innen.',
-        ball: 'RM',
-        moves: [
-          {k: 'run', from: POS.RM, to: [POS.RL[0] + 8, POS.RL[1] + 4]},
-          {k: 'run', from: POS.RL, to: [POS.RM[0] - 8, POS.RM[1] + 4]}
-        ]
-      },
-      {
-        text: 'Die beiden kreuzen. Der Ball wird übergeben.',
-        at: {RM: [POS.RL[0] + 8, POS.RL[1] + 4], RL: [POS.RM[0] - 8, POS.RM[1] + 4]},
-        ball: 'RM',
-        moves: [{k: 'pass', from: [POS.RL[0] + 8, POS.RL[1] + 4], to: [POS.RM[0] - 8, POS.RM[1] + 4]}]
-      },
-      {
-        text: 'Der Spieler mit dem Ball kommt in der Mitte frei zum Wurf.',
-        at: {RM: [POS.RL[0] + 8, POS.RL[1] + 4], RL: [POS.RM[0] - 8, POS.RM[1] + 4]},
-        ball: 'RL',
-        moves: [{k: 'shot', from: [POS.RM[0] - 8, POS.RM[1] + 4], to: g}]
-      }
-    ],
-    D60,
-    ['sperre']
-  ),
-  S(
-    'sperre',
-    'Sperre stellen',
-    'Der Kreisläufer stellt sich neben einen Verteidiger und hält ihn auf.',
-    'Mit der Sperre bekommt der Rückraumspieler Raum zum Wurf, weil sein Gegenspieler festgehalten wird.',
-    POS,
-    [
-      {
-        text: 'Der rechte Rückraum hat den Ball. Der Kreisläufer läuft zum Verteidiger, der ihn bewachen soll.',
-        ball: 'RR',
-        moves: [{k: 'run', from: POS.KR, to: pol(63, 36)}]
-      },
-      {
-        text: 'Der Kreisläufer steht und sperrt den Verteidiger. Der Ballführende läuft an der Sperre vorbei.',
-        at: {KR: pol(63, 36)},
-        ball: 'RR',
-        moves: [{k: 'run', from: POS.RR, to: pol(80, 24)}]
-      },
-      {
-        text: 'Er hat Platz und wirft aufs Tor.',
-        at: {KR: pol(63, 36), RR: pol(80, 24)},
-        ball: 'RR',
-        moves: [{k: 'shot', from: pol(80, 24), to: g}]
-      }
-    ],
-    D60,
-    ['kreuzen', 'einlaufen']
-  ),
-  S(
-    'einlaufen',
-    'Einlaufen des Kreisläufers',
-    'Der Kreisläufer läuft in eine Lücke der Abwehr und bekommt den Ball.',
-    'Eine kurze Bewegung genügt, wenn die Abwehr nur den Ballführenden beachtet.',
-    {...POS, KR: pol(62, -38)},
-    [
-      {
-        text: 'Der Mittelspieler hat den Ball. Der Kreisläufer startet aus der Ecke zur Mitte.',
-        ball: 'RM',
-        moves: [{k: 'run', from: pol(62, -38), to: pol(60, 0)}]
-      },
-      {
-        text: 'Der Kreisläufer steht in der Lücke. Der Ball geht auf ihn.',
-        at: {KR: pol(60, 0)},
-        ball: 'RM',
-        moves: [{k: 'pass', from: POS.RM, to: pol(60, 0)}]
-      },
-      {text: 'Er fängt und wirft aus kurzer Distanz.', at: {KR: pol(60, 0)}, ball: 'KR', moves: [{k: 'shot', from: pol(60, 0), to: g}]}
-    ],
-    D60,
-    ['sperre']
-  ),
-  S(
-    'doppelpass',
-    'Doppelpass',
-    'Ein Pass auf den Kreisläufer und gleich zurück: Der Passgeber läuft in den freien Raum.',
-    'Der Verteidiger folgt dem Ball, der Passgeber läuft hinter ihm in die Lücke.',
-    POS,
-    [
-      {
-        text: 'Der Mittelspieler spielt auf den Kreisläufer und läuft sofort in die Lücke neben ihm.',
-        ball: 'RM',
-        moves: [
-          {k: 'pass', from: POS.RM, to: POS.KR},
-          {k: 'run', from: POS.RM, to: pol(76, 16)}
-        ]
-      },
-      {
-        text: 'Der Kreisläufer gibt den Ball sofort zurück.',
-        at: {RM: pol(76, 16)},
-        ball: 'KR',
-        moves: [{k: 'pass', from: POS.KR, to: pol(76, 16)}]
-      },
-      {text: 'Der Mittelspieler wirft aus der Lücke.', at: {RM: pol(76, 16)}, ball: 'RM', moves: [{k: 'shot', from: pol(76, 16), to: g}]}
-    ],
-    D60,
-    ['einlaufen']
-  ),
-  S(
-    'ueberzahl',
-    'Überzahl ausspielen',
-    'Wenn ein Verteidiger fehlt, wandert der Ball schnell dorthin, wo ein Angreifer frei steht.',
-    'Eine Zeitstrafe öffnet Platz. Der Ball muss schneller laufen als die Abwehr.',
-    POS,
-    [
-      {
-        text: 'Die Abwehr hat nur fünf Spieler. Auf der rechten Seite fehlt ein Verteidiger. Der Mittelspieler hat den Ball.',
-        ball: 'RM',
-        moves: []
-      },
-      {
-        text: 'Der Ball läuft schnell über den rechten Rückraum zum Flügel.',
-        ball: 'RM',
-        moves: [
-          {k: 'pass', from: POS.RM, to: POS.RR},
-          {k: 'pass', from: POS.RR, to: POS.RA}
-        ]
-      },
-      {text: 'Der Flügel steht frei und wirft.', ball: 'RA', moves: [{k: 'shot', from: POS.RA, to: g}]}
-    ],
-    D60.filter(p => p.l !== '6'),
-    ['unterzahl', '2min']
-  ),
-  S(
-    'gegenstoss',
-    'Tempogegenstoss',
-    'Nach einem Ballgewinn läuft ein Spieler sofort nach vorne und wirft, bevor die Abwehr steht.',
-    'Wer schnell ist, trifft die Abwehr unvorbereitet.',
-    {LA: [28, 112], RM: [110, 122]},
-    [
-      {
-        text: 'Der Ball ist gewonnen. Der Flügelspieler hat ihn und läuft allein nach vorne.',
-        ball: 'LA',
-        moves: [{k: 'run', from: [28, 112], to: [28, 70]}]
-      },
-      {
-        text: 'Er läuft weiter, nur zwei Verteidiger sind noch zurück.',
-        at: {LA: [28, 70], RM: [110, 100]},
-        ball: 'LA',
-        moves: [{k: 'run', from: [28, 70], to: [34, 30]}]
-      },
-      {text: 'Er wirft aus kurzer Distanz.', at: {LA: [34, 30], RM: [110, 84]}, ball: 'LA', moves: [{k: 'shot', from: [34, 30], to: g}]}
-    ],
-    [player('1', [86, 38], 'd'), player('2', [136, 40], 'd')],
-    ['wurfzonen']
-  ),
-  S(
-    'freiwurf-zug',
-    'Freiwurf mit Abspiel',
-    'Nach dem Freiwurf spielt die Mannschaft den Ball schnell an eine Stelle, die die Mauer nicht deckt.',
-    'Die Mauer steht gerade, wenn gespielt wird. Eine schnelle Freigabe findet oft einen freien Mann.',
-    {RM: [110, 112], RL: pol(94, -48), RR: pol(94, 48), KR: pol(60, 6), LA: POS.LA, RA: POS.RA},
-    [
-      {text: 'Freiwurf knapp ausserhalb der 9-Meter-Linie. Die Abwehr steht in einer Mauer davor.', ball: 'RM', moves: []},
-      {text: 'Der Ball geht schnell auf den Kreisläufer.', ball: 'RM', moves: [{k: 'pass', from: [110, 112], to: pol(60, 6)}]},
-      {text: 'Der Kreisläufer wirft aus kurzer Distanz.', ball: 'KR', moves: [{k: 'shot', from: pol(60, 6), to: g}]}
-    ],
-    D60,
-    ['freiwurf']
-  ),
-  S(
-    'siebenmeter-zug',
-    'Siebenmeter',
-    'Strafwurf aus sieben Metern: Werfer gegen Torhüter, alle anderen stehen hinter der 9-Meter-Linie.',
-    'Der Torhüter darf bis zum Wurf nicht über die 4-Meter-Linie, der Werfer muss die Marke beachten.',
-    {W: [110, 80], X1: pol(104, -56), X2: pol(104, 56)},
-    [
-      {
-        text: 'Der Werfer steht an der 7-Meter-Marke, der Torhüter im Tor. Die anderen Spieler stehen hinter der 9-Meter-Linie.',
-        ball: 'W',
-        moves: []
-      },
-      {
-        text: 'Der Schiedsrichter pfeift. Der Werfer darf innerhalb von drei Sekunden werfen.',
-        ball: 'W',
-        moves: [{k: 'shot', from: [110, 80], to: g}]
-      },
-      {
-        text: 'Trifft er, geht es mit Anwurf weiter. Wird der Ball gehalten, spielt der Torhüter ihn zu einem Mitspieler.',
-        ball: 'W',
-        moves: []
-      }
-    ],
-    [player('TW', [110, 17], 'd')],
-    ['7m']
-  )
-];
-
-export const ARTICLES = [...REGELN, ...POSITIONSARTIKEL, ...ABWEHR, ...ANGRIFF, ...SPIELZUEGE];
+export const ARTICLES = [...REGELN, ...POSITIONSARTIKEL, ...ABWEHR, ...ANGRIFF];
 /** Kurze Beschriftung für den Wahlknopf: «6-0», «3-3», «Kreis» … */
 export const chipLabel = a => CHIPS[a.id] || a.title.replace(/^(Abwehr|Angriff) /, '');
 export const article = id => ARTICLES.find(a => a.id === id) || null;
-/** Spielzug und Schritt (ab 0) einer Wissens-Adresse; Unbekanntes führt zu «Kreuzen», Schritt 1. */
-export function spielzugOf(route) {
-  const zug = ARTICLES.find(a => a.chapter === 'spielzuege' && a.id === route.id) || article('kreuzen');
-  return {zug, index: route.step >= 1 && route.step <= zug.steps.length ? route.step - 1 : 0};
-}
-
 /** Wissens-Artikel zu einer Position der Kader-Daten («Rückraum mitte», «Flügel links», «Kreis», «Tor»). */
 export function positionArticle(position) {
   const id = positionArticleId(position);

@@ -1,20 +1,18 @@
-// Wissensbereich: Inhalte, Feldbilder und Bewegung werden erst beim Öffnen nachgeladen (eigene Datei im Build, offline in
-// der Hülle). Dazu das Regel-Blatt («?» bei Begriffen) und die Bedienung der Spielzug-Wiedergabe.
+// Wissensbereich: Inhalte und Feldbilder werden erst beim Öffnen nachgeladen (eigene Datei im Build, offline in
+// der Hülle). Dazu das Regel-Blatt («?» bei Begriffen).
 import {html} from '../text.js';
 import {href} from '../router.js';
 import {subBand, backLink, loading, notice} from '../views/parts.js';
 
-export function createWissen({app, ui, render, announce}) {
+export function createWissen({render, announce}) {
   let modul = null,
     laden = null,
-    fehler = false,
-    steuerung = null;
+    fehler = false;
 
   function lade() {
     laden ||= import('../wissen/modul.js').then(
       m => {
         modul = m;
-        steuerung = m.createWissenSteuerung({ui, render});
         fehler = false;
         return m;
       },
@@ -67,22 +65,8 @@ export function createWissen({app, ui, render, announce}) {
     dialog.showModal();
   }
 
-  app.addEventListener('input', event => {
-    if (event.target.matches?.('.wk-scrub')) steuerung?.seek(Number(event.target.value));
-  });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) steuerung?.stop();
-  });
-
   return {
     views: {wissen: renderView},
-    actions: [
-      ['data-rule', el => openRule(el.dataset.rule, el)],
-      ['data-wk', el => steuerung?.click(el.dataset.wk)]
-    ],
-    focusAttrs: ['data-wk'],
-    beforeRender: route => steuerung?.sync(route),
-    afterRender: () => steuerung?.paint(),
-    beforeNavigate: () => steuerung?.stop()
+    actions: [['data-rule', el => openRule(el.dataset.rule, el)]]
   };
 }

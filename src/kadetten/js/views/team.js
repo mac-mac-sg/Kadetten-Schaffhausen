@@ -263,7 +263,7 @@ export function renderSpieler({route, state, load, api, now, ui = {}}) {
       ${listRow({
         title: `Position: ${POSITION(p.position)}`,
         sub: 'Was diese Position im Spiel macht',
-        link: href.wissen('aufstellungen', positionArticleId(p.position)),
+        link: href.wissen('positionen', positionArticleId(p.position)),
         lead: html`<span class="lead">${icon('book')}</span>`
       })}</div>
       </section>`

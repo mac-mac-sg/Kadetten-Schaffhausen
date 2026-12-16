@@ -2,7 +2,7 @@
 
 **Seit 13. November 2026:** Die Kadetten-App ist die gültige App unter https://mac-mac-sg.github.io/Kadetten-Schaffhausen/ (Kopie unter `/v2/`); Matchday ist archiviert ([GitHub Pages](pages.md)).
 
-**Aktuell ab 7. November 2026:** Die App ist reine Kadetten-App in der [Designsprache «Schnitt»](kadetten-app-design.md) mit fünf Tabs (Start, Spiele, Tabelle, Kader, Ich); Den Verein erreicht man über das Wappen oben rechts im Kader (seit 19.11.2026 nur dort). Der Tab «Ich» öffnet «Mein Bereich» (Quiz-Bilanz, Wissen mit Regeln, Aufstellungen und Spielzügen, Sammelkarten, Einstellungen über das Zahnrad; seit 18. November 2026, vorher Symbol oben rechts). Das [Matchday-Layout](v2-matchday-layout.md) ist abgelöst. Gestaltung und Seitenaufbau stehen im Designdokument; die Abschnitte «Struktur» und «Seitenaufbau» unten beschreiben die frühere Gliederung (Jetzt, Saison, Team, Verein) und gelten für Inhalte und Zustände weiter, nicht für Navigation und Gestaltung.
+**Aktuell ab 7. November 2026:** Die App ist reine Kadetten-App in der [Designsprache «Schnitt»](kadetten-app-design.md) mit fünf Tabs (Start, Spiele, Tabelle, Kader, Ich); Den Verein erreicht man über das Wappen oben rechts im Kader (seit 19.11.2026 nur dort). Der Tab «Ich» öffnet «Mein Bereich» (Quiz-Bilanz, Wissen mit Regeln, Aufstellungen und Positionen, Sammelkarten, Einstellungen über das Zahnrad; seit 18. November 2026, vorher Symbol oben rechts). Das [Matchday-Layout](v2-matchday-layout.md) ist abgelöst. Gestaltung und Seitenaufbau stehen im Designdokument; die Abschnitte «Struktur» und «Seitenaufbau» unten beschreiben die frühere Gliederung (Jetzt, Saison, Team, Verein) und gelten für Inhalte und Zustände weiter, nicht für Navigation und Gestaltung.
 
 Stand: 5. November 2026. Grundlage: [Recherche Vereins- und Fan-Apps](research/vereins-und-fan-apps.md) und [Designanalyse und Funktionskatalog](research/designanalyse-und-funktionen.md).
 
@@ -59,7 +59,7 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 | Zustand | Zeitraum | Inhalt |
 |---|---|---|
 | Alltag | ausserhalb der übrigen Zustände | nächstes Spiel mit Countdown, letztes Resultat, News, Tabelle in Kürze |
-| Spieltag | etwa 24 h vor Anpfiff | Spiel im Vordergrund: Ausgangslage (Tabelle, Form), Vorschau, «Wo läuft das Spiel?», Ticket-Link, Push zum Anpfiff |
+| Spieltag | etwa 24 h vor Anpfiff | Spiel im Vordergrund: Ausgangslage (Tabelle, Form), Vorschau, «Wo läuft das Spiel?», Ticket-Link; Benachrichtigungen nur unter Ich → Einstellungen |
 | Live | Anpfiff bis bestätigtes Endresultat | Spielstand, Spielphase und Spielzeit, Halbzeitstand, Live-Tabelle, Zeitpunkt der letzten Aktualisierung |
 | Nachspiel | bis 12:00 Uhr (Schweizer Zeit) am Tag nach dem Spiel; ein Spieltag hat Vorrang | Endresultat, Spielbericht mit Torschützen und Teamwerten, Tabelle danach, Teilen-Bild, nächstes Spiel |
 
@@ -67,7 +67,7 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 
 | Zustand | Inhalt |
 |---|---|
-| Vorschau | Ausgangslage, Vorschau-Text, direkte Duelle, letzte Spiele beider Teams, «Wo läuft das Spiel?», Matchprogramm |
+| Vorschau | Ausgangslage, Vorschau-Text, direkte Duelle, «Wo läuft das Spiel?», Matchprogramm |
 | Live | Spielstand, Phase und Spielzeit, Halbzeitstand, Live-Tabelle, «Stand vor x Sekunden» |
 | Bericht | Endresultat und Halbzeit, Torschützen, Paraden, 7-m, Zeitstrafen, Teamvergleich, Tabelle danach, Artikel zum Spiel |
 
@@ -82,11 +82,11 @@ Abgenommen anhand der Skizzen in Graustufen (5. November 2026). Reihenfolge von 
 | Seite | Aufbau |
 |---|---|
 | Jetzt · Alltag | Nächstes Spiel mit Countdown · Letztes Resultat mit S/U/N · News (3 Artikel, «Alle News») · Tabelle in Kürze |
-| Jetzt · Spieltag | Spielkarte (Wettbewerb, Halle, Anpfiff, Countdown) mit Ticket ↗ und «Push zum Anpfiff» · Ausgangslage (Tabellenplätze, Form, Punkte bei Sieg) · Vorschau-Auszug · «Wo läuft das Spiel?» |
+| Jetzt · Spieltag | Spielkarte (Wettbewerb, Halle, Anpfiff, Countdown) mit Ticket ↗, ohne Knopf (gleich hoch wie die Karte im Alltag) · Ausgangslage (Tabellenplätze, Form, Punkte bei Sieg) · Vorschau-Auszug · «Wo läuft das Spiel?» |
 | Jetzt · Live | Spielstand, Phase, Spielzeit, Halbzeitstand, «Stand vor x s» · Live-Tabelle («Bei diesem Stand: n. Platz») · Andere Spiele der Runde |
 | Jetzt · Nachspiel | Endresultat mit Halbzeit und S/U/N · «Spielbericht» und «Resultat teilen» · Auszug aus dem Spielbericht · Tabelle danach · Nächstes Spiel |
 | Spielseite | Kopf mit Datum, Wettbewerb, Halle und Paarung; Zustandsanzeige Vorschau · Live · Bericht (wechselt automatisch) |
-| Spielseite · Vorschau | Ausgangslage mit Form beider Teams · Vorschau-Text · Direkte Duelle · Letzte Spiele beider Teams · Sender ↗ · Matchprogramm ↗ |
+| Spielseite · Vorschau | Ausgangslage mit Form beider Teams · Vorschau-Text · Direkte Duelle · Sender ↗ · Matchprogramm ↗ |
 | Spielseite · Live | Grosser Spielstand mit Phase, Spielzeit, Halbzeit · «Stand vor x s» (Spielstand alle 5 s) · Live-Tabelle · Hinweis «Spielbericht folgt nach Abpfiff» · Stand teilen |
 | Spielseite · Bericht | Endresultat und Halbzeit · Torschützen (mit 7-m, verlinkt auf Spieler) · Teamvergleich Paraden, 7-m, Zeitstrafen · Tabelle danach · Artikel zum Spiel |
 | Saison | Umschalter Spielplan · Tabellen · Statistik |
@@ -176,8 +176,8 @@ Alle Bereiche sind aufgebaut (`src/kadetten/js/views/`):
 
 | Bereich | Umsetzung | Daten |
 |---|---|---|
-| Jetzt | vier Zustände nach `logic.jetztState`; Alltag: nächstes Spiel, letztes Resultat, News, Tabelle in Kürze; Spieltag: Spielkarte mit Countdown und «Push zum Anpfiff», Ausgangslage, Vorschau-Auszug; Live: Spielstand, Phase, Halbzeit, «Stand vor x s», Live-Tabelle; Nachspiel: Endresultat, Spielbericht, Teilen, Tabelle danach, nächstes Spiel | `/api/data`, `/api/live`, `/api/previews` |
-| Spielseite | Umschalter Vorschau · Live · Bericht (folgt automatisch dem Spiel, einzeln wählbar); Vorschau: Ausgangslage mit Form beider Teams, Vorschau-Text, direkte Duelle, letzte Spiele, Matchprogramm; Live: Live-Tabelle; Bericht: Torschützen (verlinkt aufs Spielerprofil), Paraden, Gegner aufklappbar, Teamvergleich, Zuschauer, Artikel zum Spiel; «Ich war in der Halle» bei Heimspielen | `/api/reports` (Rückfall `data/game-reports.json`), `/api/ehf-reports`, `/api/head-to-head`, `/api/recent-games`, `/api/programmes` |
+| Jetzt | vier Zustände nach `logic.jetztState`; Alltag: nächstes Spiel, letztes Resultat, News, Tabelle in Kürze; Spieltag: Spielkarte mit Countdown, Ausgangslage, Vorschau-Auszug; Live: Spielstand, Phase, Halbzeit, «Stand vor x s», Live-Tabelle; Nachspiel: Endresultat, Spielbericht, Teilen, Tabelle danach, nächstes Spiel | `/api/data`, `/api/live`, `/api/previews` |
+| Spielseite | Umschalter Vorschau · Live · Bericht (folgt automatisch dem Spiel, einzeln wählbar); Vorschau: Ausgangslage mit Form beider Teams, Vorschau-Text, direkte Duelle, Matchprogramm; Live: Live-Tabelle; Bericht: Torschützen (verlinkt aufs Spielerprofil), Paraden, Gegner aufklappbar, Teamvergleich, Zuschauer, Artikel zum Spiel; «Ich war in der Halle» bei Heimspielen | `/api/reports` (Rückfall `data/game-reports.json`), `/api/ehf-reports`, `/api/head-to-head`, `/api/recent-games`, `/api/programmes` |
 | Saison | Spielplan nach Monat mit Filter Alle/QHL/EHL/Cup/Test und markiertem nächstem Spiel; Tabellen QHL und European League mit Bilanz und Tordifferenz; Statistik: Torschützen QHL | `/api/data` (`playerSeason` vom SHV) |
 | Team | Kader nach Position mit Fotos; Spielerprofil mit Saisonwerten, Steckbrief, Lieblingsspieler | `data/squad.js`, `playerSeason` |
 | Verein | Titelzahlen mit Jahren, Geschichte mit Archivbildern, Heimhalle | `data/club.js` |
@@ -312,7 +312,7 @@ Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spieltagskarte (
 
 `#/spiel/<id>/kurz` (früher «Spiel in 30 Sekunden») ist eine Geschichte im selben Rahmen wie der Saisonrückblick (`storyShell` in `views/rueckblick.js`): Vollbild, Balken, Tippen, Wischen, Pfeiltasten; das × führt zum Spielbericht.
 
-- Mannschaftskarten aus dem bestätigten Spielbericht (`shortCards` in `js/kurz.js`): Resultat, Wendepunkt, bester Werfer, Zahl des Spiels, Tabelle danach.
+- Mannschaftskarten aus dem bestätigten Spielbericht (`shortCards` in `js/kurz.js`): Resultat, Wendepunkt (mit Spielverlauf beider Teams, der Lauf als Band markiert), bester Werfer (darunter die besten fünf Werfer als Liste), Zahl des Spiels, Tabelle danach.
 - Persönliche Karten (`personalCards`), nur mit Daten auf dem Gerät: Lieblingsspieler in diesem Spiel, dein Tipp (Punkte, Saisonstand, verdiente Sammelkarte), «Du warst dabei» bei Heimspielen mit «Ich war in der Halle».
 - Letzte Karte: «Ganze Statistik» und «Resultat teilen» (Story-Bild). Keine Vorschau auf das nächste Spiel mehr (seit 22.11.2026).
 - Einstieg über die Kachel «Spiel-Story» (schwarz mit Streifen wie der Saisonrückblick-Hinweis) auf der Titelseite nach dem Spiel und in der Spielseite (Reiter Bericht). Die Schlagzeile richtet sich nach Resultat und Ort («Der Sieg in der BBC Arena», «Die Niederlage in Thun», «Das Remis gegen Pfadi»), darunter die Tipp-Punkte. Konzept: Design-Canvas, Brett «Spieltagsrückblick · Konzept».
@@ -388,7 +388,8 @@ Umsetzung: `parentHash`, `ancestors`, `switchesSibling` in `router.js`, Verlaufs
 
 Bei noch nicht gespielten Auswärtsspielen zeigt die Vorschau unter dem Aufmacher die Strecke von Schaffhausen zum Spielort als Luftlinie. Die Kachel vereint Karte, Spielort (Hallenfoto, Name, Ort), Distanz und Knöpfe; die Blöcke «Spielort» und «Anreise» entfallen dann. Knöpfe: Route und ÖV, wo die Anreise bekannt ist (QHL und Cup in der Schweiz), sonst «In Karten öffnen». Heimspiele und unbekannte Orte zeigen weiter nur «Spielort» (und «Anreise»). Konzept und Varianten: Design-Canvas «Reise zum Gegner».
 
-- Schweizer Spielorte: helle Kachel mit Umriss der Schweiz. Alle anderen Orte (Europacup, Testspiele im Ausland): dunkle Punktkarte von Europa mit Bogen.
+- Schweizer Spielorte: helle Kachel mit Umriss der Schweiz. Alle anderen Orte (Europacup, Testspiele im Ausland): dunkle Punktkarte von Europa mit Bogen. Ziele nördlich des 52. Breitengrads (z. B. Elverum) erhalten einen nach Norden verschobenen Ausschnitt im gleichen Massstab; der Umriss reicht dafür bis Skandinavien.
+- Wappen neuer Europacup-Gegner, die der Datenstand (`clubLogos`) noch nicht führt, bringt die App selbst mit (`BUNDLED_LOGOS` in `views/parts.js`, Bild in `assets/clubs/`). Elverum: offizielles Wappen der EHF (Dezember 2026).
 - `src/kadetten/js/reise.js`: Hallenorte mit Koordinaten (fest im Code, kein Kartendienst), Luftlinie (Haversine), Strecke als Bogen. Unbekannter Ort, Heimspiel oder gespieltes Spiel: keine Kachel. Neuer Spielort = neue Zeile in `PLACES`.
 - `views/vorschau.js` (`reiseBlock`): Inline-SVG mit Linie und Punkt in Schleife. Bei «Bewegung reduzieren» steht die fertige Linie ohne Animation.
 - Die App zeigt keine Fahrzeit; die Karten-App rechnet sie.
@@ -423,3 +424,25 @@ Der Kader gliedert sich in zwei Abschnitte mit Zwischentitel im Stil der übrige
 ## 7-Meter-Duell (28. November bis 1. Dezember 2026, entfernt)
 
 Ein Mini-Spiel «7-Meter-Duell» (`#/duell`, fünf Würfe gegen einen KI-generierten Torhüter) war kurz in der App, zuletzt nur über einen Knopf in den Einstellungen, und wurde am 1. Dezember 2026 wieder entfernt (Code, Bilder, Route, Tests). Entwürfe und Posen liegen im Design-Canvas «7-Meter-Duell». Ein noch vorhandener Gerätespeicher-Eintrag `v2:app-duell` wird nicht mehr gelesen.
+
+## Hin- und Rückspiel (Dezember 2026)
+
+K.-o.-Runden der European League (ab den Playoffs 2027 gegen Elverum) bestehen aus Hin- und Rückspiel. Die Spielseite zeigt dann die Karte «Hin- und Rückspiel»:
+
+- Vor dem Hinspiel: beide Termine mit Datum, Halle und Anpfiff; das jeweils andere Spiel ist verlinkt.
+- Nach dem Hinspiel (Vorschau, Live und Resultat des Rückspiels, Resultat des Hinspiels): zusätzlich die Zeile «Gesamt» mit dem Gesamtstand aus Sicht der Kadetten und einem Satz dazu («… müssen im Rückspiel 2 Tore aufholen», live «Stand jetzt wären die Kadetten weiter», danach «Die Kadetten sind weiter» bzw. «Elverum ist weiter»).
+- Bei ausgeglichenem Gesamtstand steht nur «Gesamtstand ausgeglichen». Die App nennt keine Entscheidungsregel und rechnet kein Siebenmeterwerfen.
+- `src/kadetten/js/duell.js`: K.-o.-Spiele erkennt die App an der Kennung aus dem Matchcenter (Rundenkürzel vor dem Datum, z. B. `extra-ehl-po-20270216-…`); Gruppenspiele tragen direkt das Datum und bilden keine Paarung. Eine Paarung braucht genau zwei solche Spiele gegen denselben Gegner.
+- Der Live-Stand wird nach den Teamnamen in die Reihenfolge des Spielplans gebracht (`scoreFor` in `views/spiel.js`), weil der EHF-Feed Heim und Gast vertauschen kann.
+
+## Direkte Duelle über alle Wettbewerbe (Dezember 2026)
+
+Die direkten Duelle in der Spielvorschau (`/api/head-to-head`, `parseDirectDuels` in `server/live.mjs`) zählen alle Wettbewerbe der ersten Mannschaft: QHL (mit Playoffs), Mobiliar-Cup und Supercup. Jede Zeile nennt den Wettbewerb («21.11.2026 · Cup»). Der SHV führt die Teams im Cup mit Ligazusatz («HC Kriens-Luzern (QHL)»); der Zusatz wird für den Vergleich entfernt und die Namen auf die des Spielplans gebracht. Nachwuchs- und Espoirs-Teams zählen nicht. Abgefragt werden wie bisher die laufende und die zwei Vorsaisons; angezeigt werden die drei jüngsten Duelle. Die Vorschau zeigt den Block weiterhin nur bei QHL-Spielen.
+
+## «Im Fokus» in der Spielvorschau (Dezember 2026)
+
+Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider Teams nebeneinander: Kadetten mit Foto und Link aufs Spielerprofil, Gegner mit Wappen. QHL: Tore, Tore pro Spiel und 7-m-Tore bzw. «alle aus dem Feld»; EHL: Tore in der European League (die EHF liefert keine verlässlichen Einsätze).
+
+- Daten: `topScorers` im Datenstand, geschrieben vom Actions-Aktualisierungslauf (`scripts/lib/top-scorers.mjs`) für die nächsten vier QHL- und EHL-Spiele. QHL: SHV-Spielerliste je Team (`playerStaff`), für Gegner und Kadetten gleich; sie zählt QHL und Cup zusammen. Die Kadetten werden über die SHV-Spielernummer (`shvPlayerId` in `playerSeason`) dem Kader zugeordnet. EHL: Spielerliste der EHF je Club (`clubdetailsapi/Players`), für die Kadetten `ehlPlayerSeason`.
+- Ein Fehler je Team behält dessen letzten Eintrag; Teams, die nicht mehr anstehen, fallen weg. Fehlt eine Seite, fehlt die Kachel.
+- Ansicht: `views/fokus.js`, Stil `.fokus*` in `css/views.css`.

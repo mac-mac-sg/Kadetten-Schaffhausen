@@ -20,7 +20,6 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
   const hook = (name, ...args) => controllers.forEach(c => c[name]?.(...args));
   let lastView = '',
     scheduled = false,
-    focusChips = false,
     replacing = false,
     correcting = false,
     navigationPending = true;
@@ -45,13 +44,7 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     replacing = false;
     hook('onEnter', parseRoute(location.hash), entry);
     ui.backTarget = navigation.backTarget();
-    // Wer in einem Spielzug von Schritt zu Schritt geht, bleibt an derselben Stelle der Seite.
-    const was = previous ? parseRoute(previous.hash) : null,
-      now = parseRoute(location.hash);
-    const inWissen = was && was.view === 'wissen' && now.view === 'wissen' && was.chapter === now.chapter;
-    navigationPending = !(inWissen && was.id && was.id === now.id && was.step !== now.step);
-    // Wer in Aufstellungen oder Spielzügen eine andere Formation wählt, sieht gleich das neue Feldbild (Seite beginnt bei den Wahlknöpfen).
-    focusChips = navigationPending && Boolean(inWissen) && now.chapter !== 'regeln';
+    navigationPending = true;
   }
 
   function jumpToNextGame() {
@@ -108,11 +101,8 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     }
     const entry = navigation.current;
     if (navigationPending) {
-      const chips = focusChips && !entry?.restore ? app.querySelector('nav.chips') : null;
-      if (chips) chips.scrollIntoView({block: 'start', behavior: 'instant'});
-      else window.scrollTo(0, entry?.restore ? entry.scroll : 0);
+      window.scrollTo(0, entry?.restore ? entry.scroll : 0);
       navigationPending = false;
-      focusChips = false;
     }
     // Wait for the asynchronously loaded games before the initial jump. Never repeat on timer renders.
     if (entry?.autoNext && store.state.data) {
@@ -147,7 +137,7 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
 
   app.addEventListener('click', event => {
     const plain = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
-    // Innerhalb von Aufstellungen und Spielzügen ersetzt ein Wechsel den Verlaufseintrag: «Zurück» verlässt das Kapitel.
+    // Umschalten Abwehr/Angriff in den Aufstellungen ersetzt den Verlaufseintrag: «Zurück» verlässt das Kapitel.
     const wissenLink = event.target.closest('a[href^="#/wissen"]');
     if (wissenLink && plain && replacesHistory(location.hash, wissenLink.getAttribute('href'))) {
       event.preventDefault();
