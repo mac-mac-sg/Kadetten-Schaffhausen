@@ -937,3 +937,13 @@ test('Elverum: Kurzname und mitgeliefertes Wappen, auch ohne Eintrag im Datensta
   assert.ok(existsSync(new URL('../src/kadetten/assets/clubs/club-500404.webp', import.meta.url)));
   setLogos(data.clubLogos);
 });
+
+test('Teamvergleich: rote Karte aus den Spielerwerten des SHV zählt als Disqualifikation', () => {
+  const shv = structuredClone(
+    Object.values(JSON.parse(read('src/kadetten/data/game-reports.json')).reports).find(r => r.gameId === 508338)
+  );
+  shv.teams[1].players[0].redCards = 1;
+  const row = comparisonRows(normalizeReport(shv, null)).find(r => r.label === 'Disqualifikationen');
+  assert.ok(row, 'Zeile erscheint, sobald eine rote Karte gemeldet ist');
+  assert.deepEqual([row.home, row.away], [0, 1]);
+});
