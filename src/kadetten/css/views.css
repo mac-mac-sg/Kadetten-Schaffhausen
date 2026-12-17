@@ -1023,10 +1023,12 @@ a.sk:active { transform: scale(.97); }
 .fokus-k, .fokus-s { font: 400 var(--fs-meta)/1.35 var(--f-text); color: var(--c-text-muted); }
 .fokus-n { font: 700 var(--fs-body)/1.25 var(--f-text); }
 .fokus-v { margin-top: var(--s-2); font: italic 800 var(--fs-xl)/1 var(--f-display); }
-/* Highlights-Video vom YouTube-Kanal im Spielbericht: Vorschaubild 16:9 mit Abspielzeichen, darunter eine Zeile. */
-.hl { position: relative; display: block; padding: 0; overflow: hidden; color: inherit; text-decoration: none; }
-.hl-img { position: relative; display: block; aspect-ratio: 16 / 9; background: var(--c-ink); }
+/* Highlights-Video vom YouTube-Kanal im Spielbericht: Vorschaubild 16:9 mit Abspielknopf, nach dem Antippen der Player an derselben Stelle. */
+.hl { position: relative; display: block; padding: 0; overflow: hidden; color: inherit; }
+.hl-img { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; background: var(--c-ink); }
+.hl-start { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .hl-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.hl-img iframe { display: block; width: 100%; height: 100%; border: 0; }
 .hl-play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; display: flex; align-items: center; justify-content: center; background: var(--c-accent); color: var(--c-ink); transform: skewX(var(--skew)); }
-.hl-b { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) calc(var(--s-4) + 24px) var(--s-3) var(--s-4); }
-.hl > .icon { position: absolute; right: var(--s-4); bottom: var(--s-4); color: var(--c-text-muted); }
+.hl-b { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-4); }
+.hl-ext { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; margin-top: var(--s-2); font: 600 var(--fs-small)/1.3 var(--f-text); color: var(--c-accent-text); text-decoration: none; }

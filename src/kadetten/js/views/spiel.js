@@ -445,7 +445,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
   )}
     ${preOnly || twoTabs ? '' : segment(tabs, tab, 'Spielseite')}
     ${twoTabs && tab === 'bericht' ? storyTeaser(game) : ''}
-    ${!twoTabs || tab === 'bericht' ? highlightBlock(game, data) : ''}
+    ${!twoTabs || tab === 'bericht' ? highlightBlock(game, data, ui) : ''}
     ${twoTabs && tab === 'bericht' ? tipFor(game, now) : ''}
     ${twoTabs && tab === 'bericht' ? duellBlock(game, data.games) : ''}
     ${content}

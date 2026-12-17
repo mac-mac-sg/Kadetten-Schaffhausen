@@ -19,6 +19,7 @@ import {createCards} from './controllers/cards.js';
 import {createSharing} from './controllers/sharing.js';
 import {createPushController} from './controllers/push.js';
 import {createShop} from './controllers/shop.js';
+import {createVideo} from './controllers/video.js';
 import {renderJetzt, renderNews} from './views/jetzt.js';
 import {renderSpiel} from './views/spiel.js';
 import {renderSaison} from './views/saison.js';
@@ -73,6 +74,7 @@ const controllers = [
   createCards(ctx, gestures),
   createSharing(ctx),
   createShop(ctx),
+  createVideo(ctx),
   pushController
 ];
 

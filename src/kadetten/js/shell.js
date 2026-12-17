@@ -112,10 +112,22 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     document.title = (document.querySelector('h1')?.textContent?.trim() || 'Jetzt') + (BETA ? ' · Kadetten Beta' : ' · Kadetten');
   }
 
+  // Neuzeichnen durch Daten und Zeitgeber: Ein laufendes Highlights-Video bliebe sonst nicht stehen (der Player lädt neu).
+  // Solange es auf derselben Ansicht zu sehen ist, wartet das Neuzeichnen; Navigation und Bedienung zeichnen weiter sofort.
+  function scheduledRender() {
+    const route = parseRoute(location.hash);
+    const key = route.view + ':' + (route.id || '') + ':' + (route.tab || '');
+    if (key === lastView && app.querySelector('[data-hl-player]')) {
+      scheduled = false;
+      return;
+    }
+    render();
+  }
+
   function schedule() {
     if (!scheduled) {
       scheduled = true;
-      requestAnimationFrame(render);
+      requestAnimationFrame(scheduledRender);
     }
   }
 
