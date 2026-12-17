@@ -43,6 +43,8 @@ data.playerSeason = {
   }
 };
 // Fanshop-Katalog (Auszug aus der Store-API der Kadetten-Seite).
+// Highlights-Video zum Heimspiel gegen Thun (YouTube selbst ist im Test gesperrt).
+data.youtube = {ok: true, videos: [], highlights: {508342: {id: 'UffmrhL8d3s', title: 'Highlights', published: '2026-08-30T12:00:00Z'}}};
 data.shop = JSON.parse(fs.readFileSync('tests/fixtures/shop.json', 'utf8'));
 data.checkedAt = NOW.toISOString();
 data.status = Object.fromEntries(['games', 'table', 'news', 'players'].map(k => [k, {ok: true, updatedAt: NOW.toISOString()}]));
@@ -489,6 +491,33 @@ test('Spielvorschau im Cup auswärts: Aufmacher, Weiter oder Aus, Anreise, Gewin
   assert.equal(await league.locator('#g-anreise, #g-reise').count(), 0);
   assert.equal(await league.locator('#g-stake').count(), 0);
   await league.close();
+});
+
+test('Highlights: Antippen spielt das Video in der App, Neuzeichnen startet es nicht neu, Ansichtswechsel nimmt es weg', async () => {
+  const page = await open('/spiel/508342/bericht');
+  // Statt des echten Players eine leere Seite (sonst landet der Rahmen auf einer Fehlerseite ohne Speicherzugriff).
+  await page.route(/^https:\/\/www\.youtube-nocookie\.com\//, route =>
+    route.fulfill({contentType: 'text/html', body: '<!doctype html><title>Player</title>'})
+  );
+  const start = page.locator('button.hl-start[data-hl-play="UffmrhL8d3s"]');
+  await start.waitFor();
+  assert.equal(await page.locator('iframe').count(), 0, 'vor dem Antippen kein Player');
+  assert.equal(await page.locator('a.hl-ext').getAttribute('href'), 'https://www.youtube.com/watch?v=UffmrhL8d3s');
+  await start.click();
+  const frame = page.locator('iframe[data-hl-player]');
+  await frame.waitFor({state: 'attached'});
+  assert.equal(await frame.getAttribute('src'), 'https://www.youtube-nocookie.com/embed/UffmrhL8d3s?autoplay=1&playsinline=1&rel=0');
+  // Datenabgleich (wie beim Zurückkehren in die App): Der Player bleibt dasselbe Element und lädt nicht neu.
+  await frame.evaluate(el => (el.dataset.mark = '1'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('iframe[data-hl-player][data-mark="1"]').count(), 1);
+  await page.evaluate(() => (location.hash = '#/spielplan'));
+  await page.waitForFunction(() => !document.querySelector('iframe'));
+  await page.evaluate(() => (location.hash = '#/spiel/508342/bericht'));
+  await page.locator('button.hl-start').waitFor();
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
 
 test('Teilbilder: Endstand und Live-Stand als Story-Bild 1080 × 1920 (Download ohne Teilen-Dialog)', async () => {

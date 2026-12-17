@@ -31,7 +31,7 @@ export function renderDatenschutz({analytics = ANALYTICS} = {}) {
     ${block('ds-anbieter', 'Anbieter', [
       'Die App liegt bei GitHub Pages, der Datendienst bei Cloudflare. Beide verarbeiten beim Abruf technisch nötige Daten wie die IP-Adresse, auch ausserhalb der Schweiz.',
       'Bilder von kadettensh.ch werden direkt von dort geladen.',
-      'Gibt es zu einem Spiel ein Highlights-Video, lädt der Spielbericht dessen Vorschaubild von YouTube (Google). Das Video selbst öffnet sich erst beim Antippen auf YouTube.'
+      'Gibt es zu einem Spiel ein Highlights-Video, lädt der Spielbericht dessen Vorschaubild von YouTube (Google). Erst wenn Sie es antippen, lädt der Player von youtube-nocookie.com (YouTube, Google) und spielt das Video in der App ab; dabei gelten die Datenschutzbestimmungen von Google. Der Link «Auf YouTube ansehen» öffnet das Video direkt bei YouTube.'
     ])}
     <section class="sec" aria-labelledby="ds-kontakt">${sectionHead('Kontakt', '', '', 'ds-kontakt')}
       <div class="card prose legal"><p>Fragen, Fehler und Wünsche zur App: <a href="${REPO_URL + '/issues'}" target="_blank" rel="noopener noreferrer">über GitHub melden</a>.${versionLabel() ? html` Bitte die Version angeben: ${versionLabel()}.` : ''}</p></div></section>`;
