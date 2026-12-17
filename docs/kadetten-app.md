@@ -69,7 +69,7 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 |---|---|
 | Vorschau | Ausgangslage, Vorschau-Text, direkte Duelle, «Wo läuft das Spiel?», Matchprogramm |
 | Live | Spielstand, Phase und Spielzeit, Halbzeitstand, Live-Tabelle, «Stand vor x Sekunden» |
-| Bericht | Endresultat und Halbzeit, Torschützen, Paraden, 7-m, Zeitstrafen, Teamvergleich, Tabelle danach, Artikel zum Spiel |
+| Bericht | Endresultat und Halbzeit, Torschützen, Paraden, 7-m, Zeitstrafen, Teamvergleich, Artikel zum Spiel |
 
 ### Live-Kachel
 
@@ -88,7 +88,7 @@ Abgenommen anhand der Skizzen in Graustufen (5. November 2026). Reihenfolge von 
 | Spielseite | Kopf mit Datum, Wettbewerb, Halle und Paarung; Zustandsanzeige Vorschau · Live · Bericht (wechselt automatisch) |
 | Spielseite · Vorschau | Ausgangslage mit Form beider Teams · Vorschau-Text · Direkte Duelle · Sender ↗ · Matchprogramm ↗ |
 | Spielseite · Live | Grosser Spielstand mit Phase, Spielzeit, Halbzeit · «Stand vor x s» (Spielstand alle 5 s) · Live-Tabelle · Hinweis «Spielbericht folgt nach Abpfiff» · Stand teilen |
-| Spielseite · Bericht | Endresultat und Halbzeit · Torschützen (mit 7-m, verlinkt auf Spieler) · Teamvergleich Paraden, 7-m, Zeitstrafen · Tabelle danach · Artikel zum Spiel |
+| Spielseite · Bericht | Endresultat und Halbzeit · Torschützen (mit 7-m, verlinkt auf Spieler) · Teamvergleich Paraden, 7-m, Zeitstrafen · Artikel zum Spiel |
 | Saison | Umschalter Spielplan · Tabellen · Statistik |
 | Saison · Spielplan | Filter Alle/QHL/EHL/Cup/Test · Spiele nach Monat mit Resultat und S/U/N · springt zum nächsten Spiel |
 | Saison · Tabellen | QHL/EHL · Rang, Team, Spiele, Form, Punkte, Kadetten hervorgehoben · Live-Tabelle während eines Spiels · QHL-Vereinskarte |

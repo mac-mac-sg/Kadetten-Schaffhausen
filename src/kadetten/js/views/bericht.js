@@ -573,14 +573,6 @@ export function renderBericht({game, data, entry, ui, normalized, voting = '', p
         : ''
     }
     ${report?.shotStats ? shotAnalysis(report.shotStats, report) : ''}
-    ${
-      game.league === 'QHL'
-        ? html`<section class="sec">
-      <div class="card list">
-      ${listRow({title: 'Tabelle danach', sub: 'QHL', link: href.saison('tabellen'), lead: html`<span class="lead">${icon('saison')}</span>`})}</div>
-      </section>`
-        : ''
-    }
     ${articles}`;
 }
 
