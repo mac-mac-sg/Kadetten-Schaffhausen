@@ -26,3 +26,17 @@ test('Highlights: nichts ohne Video, ohne Resultat oder mit ungültiger Video-ID
   const bad = {youtube: {highlights: {508409: {id: 'x" onerror="1', published: ''}}}};
   assert.equal(highlightFor(game, bad), null);
 });
+
+test('Spielbericht: kein Link «Tabelle danach» mehr am Ende', async () => {
+  const {renderBericht} = await import('../src/kadetten/js/views/bericht.js');
+  const out = renderBericht({
+    game,
+    data: {stories: []},
+    entry: {status: 'ok', value: {shv: null, archive: null}},
+    ui: {},
+    normalized: null
+  });
+  const d = doc(out);
+  assert.doesNotMatch(d.body.textContent, /Tabelle danach/);
+  assert.equal(d.querySelector('a[href="#/saison/tabellen"]'), null);
+});
