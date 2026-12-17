@@ -16,6 +16,7 @@ import {getHeadToHead, getRecentGames} from '../server/live.mjs';
 import {refreshEhlResults} from './lib/ehl-results.mjs';
 import {refreshEhlPlayerSeason} from './lib/ehl-player-season.mjs';
 import {refreshTopScorers} from './lib/top-scorers.mjs';
+import {refreshYoutube} from './lib/youtube.mjs';
 
 const write = text => {
   console.log(text);
@@ -84,6 +85,11 @@ export async function main({
         .map(o => `${o.team} ${o.name} ${o.goals}${o.ok === false ? ' (alt)' : ''}`)
         .join(', ') || 'keine'
     }.`
+  );
+  // YouTube-Kanal der Kadetten: Highlights je Spiel; ein Fehler behält den letzten Stand.
+  result.next.youtube = await refreshYoutube(result.next, {fetchFn: ehfFetch});
+  write(
+    `\nYouTube: ${result.next.youtube.ok ? 'ok' : 'Fehler (' + result.next.youtube.error + ')'}, ${result.next.youtube.videos?.length || 0} Videos, ${Object.keys(result.next.youtube.highlights || {}).length} Highlights zugeordnet.`
   );
   write(table('EHL-Spielerwerte', {players: {...result.next.ehlPlayerSeason, updatedAt: result.next.ehlPlayerSeason.checkedAt}}));
   write(

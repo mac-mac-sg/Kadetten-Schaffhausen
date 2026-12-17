@@ -446,3 +446,10 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - Daten: `topScorers` im Datenstand, geschrieben vom Actions-Aktualisierungslauf (`scripts/lib/top-scorers.mjs`) für die nächsten vier QHL- und EHL-Spiele. QHL: SHV-Spielerliste je Team (`playerStaff`), für Gegner und Kadetten gleich; sie zählt QHL und Cup zusammen. Die Kadetten werden über die SHV-Spielernummer (`shvPlayerId` in `playerSeason`) dem Kader zugeordnet. EHL: Spielerliste der EHF je Club (`clubdetailsapi/Players`), für die Kadetten `ehlPlayerSeason`.
 - Ein Fehler je Team behält dessen letzten Eintrag; Teams, die nicht mehr anstehen, fallen weg. Fehlt eine Seite, fehlt die Kachel.
 - Ansicht: `views/fokus.js`, Stil `.fokus*` in `css/views.css`.
+
+## Highlights vom YouTube-Kanal (Dezember 2026)
+
+- Quelle: öffentlicher Atom-Feed des Kanals «Kadetten Schaffhausen» (`https://www.youtube.com/feeds/videos.xml?channel_id=UCqmO2THmiWJAn3IZu28z6nA`), ohne Schlüssel, letzte 15 Videos.
+- `scripts/lib/youtube.mjs` holt den Feed im Actions-Lauf (`cloudflare-update.mjs`) und legt `youtube` im Snapshot ab: `videos` (letzte 15, Shorts markiert) und `highlights` (Spiel-ID → Video). Zuordnung über den Titel «Highlights Heim 🆚️ Gast | Wettbewerb»: Kadetten auf derselben Seite, Gegner mit gemeinsamem Namenswort (z. B. «RK Izvidac» und «HC Izvidac»), Spiel mit Resultat bis 7 Tage vor dem Video. Zugeordnete Highlights bleiben erhalten (höchstens 80), auch wenn sie aus dem Feed fallen. Bei einem Fehler bleibt der letzte Stand mit `ok: false`.
+- Spielseite: Kachel «Highlights» (`views/highlights.js`) direkt nach der Spiel-Story mit Vorschaubild (`i.ytimg.com`, 16:9) und Link auf YouTube; kein eingebetteter Player. Der Datenschutz nennt das Vorschaubild von YouTube.
+- Die Videos erscheinen meist 1 bis 2 Tage nach dem Spiel; die Kachel kommt mit dem nächsten Aktualisierungslauf danach.
