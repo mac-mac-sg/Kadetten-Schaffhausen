@@ -136,12 +136,28 @@ test('Jede Hauptseite hat ein Kopfband mit genau einer h1; Verein nur über den 
     assert.equal(d.querySelectorAll('h1').length, 1, hash);
     assert.ok(d.querySelector('header.band .band-t'), hash + ': Kopfband mit Titel');
     const links = [...d.querySelectorAll('.band-acts a')].map(a => a.getAttribute('href'));
-    assert.deepEqual(links, hash === '#/team' ? ['#/verein'] : [], hash);
+    assert.deepEqual(links, [], hash);
     for (const a of d.querySelectorAll('.band-acts a')) assert.ok(a.getAttribute('aria-label'), 'Symbolknopf braucht einen Namen');
   }
   assert.equal(render('#/saison').querySelector('.band-t').textContent, 'Spiele');
   assert.equal(render('#/statistik').querySelector('.band-t').textContent, 'Tabelle');
   assert.equal(render('#/team').querySelector('.band-t').textContent, 'Kader');
+});
+
+test('Kader: Zugang zum Verein als dunkle Hinweis-Kachel unter den Filtern, bei jedem Filter', () => {
+  const d = render('#/team');
+  const teaser = d.querySelector('a.teaser.club-teaser');
+  assert.equal(teaser.getAttribute('href'), '#/verein');
+  assert.equal(teaser.querySelector('.teaser-t').textContent, 'Der Verein');
+  assert.match(teaser.textContent, /Geschichte, Titel, Heimhalle/);
+  assert.equal(teaser.querySelector('img.teaser-crest').getAttribute('alt'), '');
+  const markup = d.body.innerHTML;
+  assert.ok(
+    markup.indexOf('class="chips"') < markup.indexOf('club-teaser') && markup.indexOf('club-teaser') < markup.indexOf('id="k-spieler"'),
+    'unter den Filtern, vor den Spielern'
+  );
+  assert.ok(render('#/team', {pos: 'Staff'}).querySelector('a.club-teaser'), 'auch beim Filter Staff');
+  assert.equal(d.querySelectorAll('a[href="#/verein"]').length, 1, 'nur ein Weg zum Verein');
 });
 
 test('Unterseiten: schmales Kopfband mit Zurück; Spielkarte der Spielseite liegt im Band', () => {

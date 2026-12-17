@@ -5,7 +5,7 @@ import {href} from '../router.js';
 import {SQUAD} from '../../data/squad.js';
 import {STAFF, staffPhoto} from '../../data/staff.js';
 import {favourite} from '../personal.js';
-import {topBar, clubLink, chips, backBar, sectionHead, notice, loading, kpis, listRow, playerPhoto} from './parts.js';
+import {topBar, clubTeaser, chips, backBar, sectionHead, notice, loading, kpis, listRow, playerPhoto} from './parts.js';
 import {OWN_TEAM, ownGames, hasScore, kickoff, shortTeam, dayLabel} from '../logic.js';
 import {normalizeReport, fitsGame, playerInReport, pct, fmtPct} from '../report.js';
 import {loadReportFor, ruleButton} from './bericht.js';
@@ -43,8 +43,9 @@ export function renderTeam({ui = {}} = {}) {
   const showPlayers = current !== 'Staff',
     showStaff = current !== 'Spieler';
   const list = SQUAD.slice().sort((a, b) => a.number - b.number);
-  return html`${topBar('Kader', `Saison ${SEASON}`, clubLink)}
+  return html`${topBar('Kader', `Saison ${SEASON}`)}
     ${chips('pos', FILTERS, current, 'Anzeige')}
+    ${clubTeaser}
     ${
       showPlayers
         ? html`<section class="sec" aria-labelledby="k-spieler">${sectionHead('Spieler', '', '', 'k-spieler')}<div class="pgrid">${list.map(p => card(p, fav))}</div></section>`

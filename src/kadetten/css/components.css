@@ -32,7 +32,6 @@
 .icb { width: var(--tap); height: var(--tap); flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--c-ink-glass); color: var(--c-ink); transition: background var(--t-fast) var(--ease); }
 .icb:hover { background: var(--c-ink-glass-hover); }
 .icb.on { background: var(--c-ink); color: var(--c-accent); }
-.icb.club img { width: 24px; height: auto; }
 .back { display: inline-flex; align-items: center; gap: var(--s-1); height: var(--tap); padding: 0 var(--s-4) 0 var(--s-2); border-radius: 22px; background: var(--c-ink-glass); font: 600 var(--fs-body)/1 var(--f-text); color: var(--c-ink); }
 
 .sec { margin: var(--s-6) var(--s-4) 0; }
