@@ -786,6 +786,10 @@ a.sk:active { transform: scale(.97); }
 .teaser-t { font: italic 600 var(--fs-h1)/1 var(--f-display); }
 .teaser-s { font: 400 var(--fs-small)/1.35 var(--f-text); opacity: 0.8; }
 .teaser .icon { position: absolute; right: var(--s-4); top: 50%; margin-top: -11px; }
+/* Kader: Zugang zum Verein als Hinweis-Kachel mit Wappen links. */
+.club-teaser { grid-template-columns: auto 1fr; column-gap: var(--s-4); align-items: center; }
+.club-teaser > :not(.teaser-crest):not(.icon) { grid-column: 2; }
+.club-teaser .teaser-crest { grid-row: 1 / span 3; width: 40px; height: auto; }
 .rb-badge { margin-top: var(--s-4); }
 .rb-acts { position: relative; z-index: 2; margin-top: auto; display: grid; gap: var(--s-3); }
 .rb-acts .rb-share { margin: 0; text-decoration: none; }

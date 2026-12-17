@@ -62,8 +62,10 @@ function logoFor(team) {
   return file ? `assets/clubs/club-${file}.webp` : null;
 }
 
-/** Zugang zum Verein (Geschichte, Titel): nur im Kopfband des Kaders. */
-export const clubLink = html`<a class="icb club" href="${href.verein()}" aria-label="Verein: Geschichte und Titel"><img src="${LOGO}" alt="" width="28" height="32"></a>`;
+/** Zugang zum Verein (Geschichte, Titel, Heimhalle): dunkle Hinweis-Kachel unter den Filtern des Kaders. */
+export const clubTeaser = html`<section class="sec"><a class="card teaser club-teaser" href="${href.verein()}">
+    <img class="teaser-crest" src="${LOGO}" alt="" width="40" height="46"><span class="teaser-k">Seit 1791</span><span class="teaser-t">Der Verein</span>
+    <span class="teaser-s">Geschichte, Titel, Heimhalle</span>${icon('go')}</a></section>`;
 
 /** Kopfband einer Hauptseite: Kicker, Titel, optional Symbolknöpfe oben rechts (Kader: Verein, Mein Bereich: Einstellungen). */
 export const topBar = (title, kicker = `Saison ${SEASON}`, action = '') =>
