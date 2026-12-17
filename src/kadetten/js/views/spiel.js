@@ -39,6 +39,7 @@ import {routeFor} from '../reise.js';
 import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
 import {tieFor, aggregate, aggregateText} from '../duell.js';
 import {fokusBlock} from './fokus.js';
+import {highlightBlock} from './highlights.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -444,6 +445,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
   )}
     ${preOnly || twoTabs ? '' : segment(tabs, tab, 'Spielseite')}
     ${twoTabs && tab === 'bericht' ? storyTeaser(game) : ''}
+    ${!twoTabs || tab === 'bericht' ? highlightBlock(game, data) : ''}
     ${twoTabs && tab === 'bericht' ? tipFor(game, now) : ''}
     ${twoTabs && tab === 'bericht' ? duellBlock(game, data.games) : ''}
     ${content}

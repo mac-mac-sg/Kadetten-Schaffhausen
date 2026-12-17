@@ -30,7 +30,8 @@ export function renderDatenschutz({analytics = ANALYTICS} = {}) {
     ])}
     ${block('ds-anbieter', 'Anbieter', [
       'Die App liegt bei GitHub Pages, der Datendienst bei Cloudflare. Beide verarbeiten beim Abruf technisch nötige Daten wie die IP-Adresse, auch ausserhalb der Schweiz.',
-      'Bilder von kadettensh.ch werden direkt von dort geladen.'
+      'Bilder von kadettensh.ch werden direkt von dort geladen.',
+      'Gibt es zu einem Spiel ein Highlights-Video, lädt der Spielbericht dessen Vorschaubild von YouTube (Google). Das Video selbst öffnet sich erst beim Antippen auf YouTube.'
     ])}
     <section class="sec" aria-labelledby="ds-kontakt">${sectionHead('Kontakt', '', '', 'ds-kontakt')}
       <div class="card prose legal"><p>Fragen, Fehler und Wünsche zur App: <a href="${REPO_URL + '/issues'}" target="_blank" rel="noopener noreferrer">über GitHub melden</a>.${versionLabel() ? html` Bitte die Version angeben: ${versionLabel()}.` : ''}</p></div></section>`;
