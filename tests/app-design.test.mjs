@@ -904,7 +904,7 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   // Gilt für alle Zustände der Titelseite: die Karte folgt immer direkt auf das Titelband.
   const jetzt = read('src/kadetten/js/views/jetzt.js');
   assert.equal(
-    (jetzt.match(/\$\{homeBand\(\)\}\s*(?:\$\{\s*game\s*\?\s*html`)?<section class="sec match-score/g) || []).length,
+    (jetzt.match(/\$\{homeBand\(\)\}\s*(?:\$\{\s*game(?: && !final4)?\s*\?\s*html`)?<section class="sec match-score/g) || []).length,
     4,
     'Alltag, Spieltag, Live, Nachspiel'
   );
