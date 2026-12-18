@@ -33,18 +33,4 @@ Zum Ausprobieren von Neuem (zum Beispiel Entwürfen aus dem Design-Canvas) gibt 
 
 Vorgehen: Änderung auf einem Branch entwickeln, in `beta` mergen oder pushen, Testversion auf dem Handy öffnen, danach per PR nach `main`. `beta` kann jederzeit auf `main` zurückgesetzt werden (`git checkout -B beta origin/main`, dann Push mit Überschreiben; nur für diesen Branch vereinbart).
 
-### Zweite Testversion (Branch `beta2`, seit 18. Dezember 2026)
-
-Für Versuche, die neben `beta` laufen sollen (zum Beispiel ein anderes Designsystem), gibt es eine zweite Testversion nach demselben Muster:
-
-| | |
-|---|---|
-| Adresse | https://kadetten-beta2.mac-mac-sg.workers.dev (Cloudflare-Worker `kadetten-beta2`, `cloudflare/beta2/wrangler.toml`; nicht verlinkt, `noindex`) |
-| Stand | Immer der Branch `beta2`, bereitgestellt bei jedem Push über `.github/workflows/beta2.yml` (manuell: Workflow «Testversion 2 bereitstellen») |
-| Build | `npm run build:beta2` (`scripts/build-beta.mjs beta2`, `TEST_TARGETS` in `scripts/build-app.mjs`) nach `dist/beta2` |
-| Trennung | Eigene Adresse, eigener Gerätespeicher und eigene installierte App («Kadetten Beta 2 (Testversion)») |
-| Daten | Derselbe Datendienst, nur lesend (`server/cors.mjs`) |
-
-Für `beta2` gelten dieselben Regeln wie für `beta`; der Branch kann jederzeit auf `main` zurückgesetzt werden.
-
 Matchday selbst liegt mit Quellen, Build und Tests in `archive/matchday` (siehe dortiges README).
