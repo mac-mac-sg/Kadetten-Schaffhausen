@@ -7,6 +7,7 @@ import {pct as reportPct} from './report.js';
 import {progress} from './sammeln.js';
 import {SQUAD} from '../data/squad.js';
 import {SEASON} from './season.js';
+import {final4FollowUp} from './cup.js';
 
 /** Ganze Prozent (null ohne Grundlage); rechnet mit der gemeinsamen Funktion aus report.js. */
 const pct = (part, whole) => {
@@ -23,6 +24,7 @@ const swissDay = now => new Date(now).toLocaleDateString('sv-SE', {timeZone: 'Eu
 /**
  * Winterpause («Deine Halbzeit»): Das letzte gespielte Kadetten-Spiel war im Dezember oder Januar, das nächste folgt
  * frühestens drei Wochen später (oder steht noch nicht im Spielplan). Gilt vom Tag nach diesem Spiel bis zum nächsten Anpfiff.
+ * Nach einem Cup-Halbfinal im Final4 wartet sie auf den zweiten Turniertag (Final oder Spiel um Platz 3).
  * Ergebnis {last, next} oder null.
  */
 export function winterBreak(games, now) {
@@ -32,6 +34,7 @@ export function winterBreak(games, now) {
     .sort((a, b) => at(a) - at(b));
   const last = own.filter(g => hasScore(g) && at(g) <= now).at(-1);
   if (!last || ![12, 1].includes(Number(String(last.date).slice(5, 7)))) return null;
+  if (final4FollowUp(games, now)) return null;
   if (swissDay(now) <= String(last.date).slice(0, 10)) return null;
   const next = own.find(g => at(g) > at(last)) || null;
   if (next && (hasScore(next) || at(next) <= now || at(next) - at(last) < 21 * DAY)) return null;

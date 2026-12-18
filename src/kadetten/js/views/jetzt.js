@@ -1,5 +1,6 @@
 // «Jetzt»: richtet sich nach dem Spieltag (Alltag, Spieltag, Live, Nachspiel).
 import {recapTeaser} from './rueckblick.js';
+import {final4FollowUp} from '../cup.js';
 import {storyTeaser} from './story.js';
 import {html} from '../text.js';
 import {quizTeaser} from './quiz.js';
@@ -246,6 +247,16 @@ function matchdayStats(game, data) {
   return items.length ? html`<section class="sec" aria-labelledby="j-lage">${head}${stats(items)}</section>` : '';
 }
 
+const FINAL4_TITLE = {final: 'Cupfinal', platz3: 'Spiel um Platz 3'};
+/** Hinweis auf den zweiten Final4-Tag, solange der SHV das Spiel noch nicht eingetragen hat. */
+function final4Card(f, now, after = false) {
+  const when = f.date === new Date(now).toLocaleDateString('sv-SE', {timeZone: 'Europe/Zurich'}) ? 'Heute' : 'Morgen';
+  const place = venueShort(f.semi.venue);
+  return html`<section class="sec${after ? ' after-band' : ''}" aria-labelledby="j-final4"><div class="card teaser final4">
+    <span class="teaser-k">Mobiliar-Cup Final4</span><h2 class="teaser-t" id="j-final4">${when}: ${FINAL4_TITLE[f.kind] || 'Final oder Spiel um Platz 3'}</h2>
+    <span class="teaser-s">${place ? `${place}. ` : ''}Gegner und Anspielzeit folgen.</span></div></section>`;
+}
+
 export function renderJetzt({state, now, load, api, ui}) {
   const {data, live} = state;
   if (!data)
@@ -291,6 +302,7 @@ export function renderJetzt({state, now, load, api, ui}) {
       <a class="btn pri" href="${href.spiel(shown.id)}">${icon('doc')}Spielbericht</a><button class="btn" type="button" data-share-image="${shown.id}">${icon('share')}Teilen</button></div>`;
     const kurzLink = hasScore(shown) ? storyTeaser(shown) : '';
     const table = standings(data.tables?.QHL).find(r => r.team === OWN_TEAM);
+    const final4 = final4FollowUp(data.games, now, shown);
     return html`${homeBand()}
       <section class="sec match-score" aria-labelledby="j-end">
         <h2 class="sr" id="j-end">Endresultat</h2>
@@ -303,8 +315,9 @@ export function renderJetzt({state, now, load, api, ui}) {
         ${sectionHead('Tabelle danach', '', '', 'j-nach')}<a class="card rowcard tile" href="${href.saison('tabellen')}"><span class="res big num">${table.rank}.</span><span class="grow"><span class="t">QHL · ${table.points} Punkte</span><span class="s">nach ${table.played} Spielen</span></span>${icon('go')}</a></section>`
           : ''
       }
+      ${final4 ? final4Card(final4, now) : ''}
       ${
-        next && next.id !== shown.id
+        !final4 && next && next.id !== shown.id
           ? html`<section class="sec" aria-labelledby="j-next">
         ${sectionHead('Nächstes Spiel', '', '', 'j-next')}${nextGameCard(next, now)}
         </section>`
@@ -316,14 +329,15 @@ export function renderJetzt({state, now, load, api, ui}) {
 
   const last = lastResult(data.games, now);
   const own = standings(data.tables?.QHL).find(row => row.team === OWN_TEAM);
-  return html`${homeBand()}
-    ${
-      game
-        ? html`<section class="sec match-score after-band" aria-labelledby="j-next">
+  const final4 = final4FollowUp(data.games, now);
+  return html`${homeBand()}${
+    game && !final4
+      ? html`<section class="sec match-score after-band" aria-labelledby="j-next">
       <h2 class="sr" id="j-next">Nächstes Spiel</h2>
       ${previewHero(game, now)}</section>`
-        : ''
-    }
+      : ''
+  }
+    ${final4 ? final4Card(final4, now, true) : ''}
     ${recapTeaser(data.games, now, !game)}
     ${newsBlock(data, 3)}
     ${
