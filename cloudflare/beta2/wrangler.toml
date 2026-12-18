@@ -1,0 +1,9 @@
+# Zweite Testversion der Kadetten-App (Branch «beta2»): ein Worker, der nur statische Dateien ausliefert (keine Datenbindungen, keine Geheimnisse).
+# Eigene Adresse https://kadetten-beta2.<workers.dev-Subdomain>.workers.dev, getrennt von der echten App und von «beta».
+# Bereitstellung: .github/workflows/beta2.yml. Die Dateien baut scripts/build-beta.mjs beta2 nach dist/beta2.
+name = "kadetten-beta2"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[assets]
+directory = "../../dist/beta2"

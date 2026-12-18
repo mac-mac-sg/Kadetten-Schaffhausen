@@ -1,7 +1,9 @@
 const pagesOrigin = 'https://mac-mac-sg.github.io';
-// Die Testversion (Worker kadetten-beta) darf die öffentlichen Daten lesen, aber nichts schreiben: Fan-Wahl und Push erlauben weiter nur pagesOrigin.
+// Die Testversionen (Worker kadetten-beta und kadetten-beta2) dürfen die öffentlichen Daten lesen, aber nichts schreiben:
+// Fan-Wahl und Push erlauben weiter nur pagesOrigin.
 const betaOrigin = 'https://kadetten-beta.mac-mac-sg.workers.dev';
-export const READ_ORIGINS = [pagesOrigin, betaOrigin];
+const beta2Origin = 'https://kadetten-beta2.mac-mac-sg.workers.dev';
+export const READ_ORIGINS = [pagesOrigin, betaOrigin, beta2Origin];
 export function publicReadCors(response, request) {
   const path = new URL(request.url).pathname;
   const publicPath =

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
-import {buildApp, API_ORIGIN_PAGES, BETA_ORIGIN} from '../scripts/build-app.mjs';
+import {buildApp, API_ORIGIN_PAGES, BETA_ORIGIN, BETA2_ORIGIN} from '../scripts/build-app.mjs';
 import {READ_ORIGINS, publicReadCors} from '../server/cors.mjs';
 import * as configModule from '../src/kadetten/js/config.js';
 
@@ -145,11 +145,30 @@ test('Testversion: Versionsangabe nennt «Testversion», build-beta.mjs erzeugt 
   assert.doesNotMatch(toml, /kv_namespaces|\[vars\]|secret/i, 'keine Datenbindungen und keine Geheimnisse');
 });
 
+test('Zweite Testversion: eigener Name, eigener Worker und eigener Workflow für den Branch beta2', () => {
+  execFileSync('node', ['scripts/build-beta.mjs', 'beta2'], {stdio: 'ignore'});
+  const manifest = JSON.parse(readFileSync('dist/beta2/manifest.webmanifest', 'utf8'));
+  assert.deepEqual([manifest.name, manifest.short_name], ['Kadetten Beta 2 (Testversion)', 'Kadetten Beta 2']);
+  assert.match(readFileSync('dist/beta2/robots.txt', 'utf8'), /Disallow: \//);
+  assert.match(readFileSync('dist/beta2/index.html', 'utf8'), /noindex/);
+  const toml = readFileSync('cloudflare/beta2/wrangler.toml', 'utf8');
+  assert.match(toml, /^name = "kadetten-beta2"$/m);
+  assert.match(toml, /directory = "\.\.\/\.\.\/dist\/beta2"/);
+  assert.doesNotMatch(toml, /kv_namespaces|\[vars\]|secret/i);
+  const flow = readFileSync('.github/workflows/beta2.yml', 'utf8');
+  assert.match(flow, /branches: \[beta2\]/);
+  assert.match(flow, /ref: beta2\n/);
+  assert.match(flow, /build-beta\.mjs beta2/);
+  assert.match(flow, /cloudflare\/beta2\/wrangler\.toml/);
+  assert.equal(new URL(BETA2_ORIGIN).hostname.split('.')[0], 'kadetten-beta2');
+});
+
 test('Datendienst: Die Testversion darf öffentliche Daten lesen (Adresse stimmt mit dem Build überein), andere Herkunft bekommt die echte Adresse', () => {
-  assert.deepEqual(READ_ORIGINS, ['https://mac-mac-sg.github.io', BETA_ORIGIN]);
+  assert.deepEqual(READ_ORIGINS, ['https://mac-mac-sg.github.io', BETA_ORIGIN, BETA2_ORIGIN]);
   const get = origin =>
     publicReadCors(Response.json({ok: true}), new Request('https://service.test/api/data', origin ? {headers: {Origin: origin}} : {}));
   assert.equal(get(BETA_ORIGIN).headers.get('Access-Control-Allow-Origin'), BETA_ORIGIN);
+  assert.equal(get(BETA2_ORIGIN).headers.get('Access-Control-Allow-Origin'), BETA2_ORIGIN);
   assert.equal(get('https://mac-mac-sg.github.io').headers.get('Access-Control-Allow-Origin'), 'https://mac-mac-sg.github.io');
   assert.equal(get('https://boese.example').headers.get('Access-Control-Allow-Origin'), 'https://mac-mac-sg.github.io');
   assert.equal(get(null).headers.get('Access-Control-Allow-Origin'), 'https://mac-mac-sg.github.io');

@@ -12,6 +12,7 @@
     "build": "node scripts/build-pages.mjs",
     "build:app": "node scripts/build-app.mjs",
     "build:beta": "node scripts/build-beta.mjs",
+    "build:beta2": "node scripts/build-beta.mjs beta2",
     "test": "node --test \"tests/*.test.mjs\"",
     "check": "node scripts/check.mjs",
     "format": "prettier --write src/kadetten/js \"server/**/*.mjs\" \"scripts/**/*.mjs\" \"tests/**/*.mjs\" \"cloudflare/**/*.mjs\" eslint.config.mjs",
