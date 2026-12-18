@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {recap, seasonOver, fanType, winStreak, gameOfSeason} from '../src/kadetten/js/rueckblick.js';
+import {recap, seasonOver, winterBreak, fanType, winStreak, gameOfSeason} from '../src/kadetten/js/rueckblick.js';
 import {renderRueckblick, recapTiles, recapTeaser} from '../src/kadetten/js/views/rueckblick.js';
 import {parseRoute, href} from '../src/kadetten/js/router.js';
 import {weeklyQuiz, inWeek, weekIndex} from '../src/kadetten/js/quiz.js';
@@ -173,4 +173,98 @@ test('Ansicht: Balken, eine Karte, Tippflächen, Teilen auf der letzten Karte, H
   assert.equal(last.querySelectorAll('.rb-bars i.on').length, n);
   assert.ok(String(recapTeaser(games, now)).includes('#/rueckblick'));
   assert.equal(String(recapTeaser([...games, g('6', '2026-10-20', OWN, 'HSC Suhr Aarau')], now)), '', 'kein Hinweis vor Saisonende');
+});
+
+// «Deine Halbzeit»: Rückblick in der Winterpause.
+const winter = [
+  g('w1', '2026-11-28', OWN, 'Pfadi Winterthur', [31, 27]),
+  g('w2', '2026-12-05', 'BSV Bern', OWN, [30, 33]),
+  g('w3', '2026-12-12', OWN, 'HC Kriens-Luzern', [36, 26]),
+  g('w4', '2026-12-19', OWN, 'Wacker Thun', [28, 25], 'Mobiliar-Cup M'),
+  g('w5', '2027-02-16', 'Elverum Handball', OWN, null, 'EHL')
+];
+const inBreak = Date.parse('2026-12-27T10:00:00+01:00');
+
+test('Winterpause: vom Tag nach dem letzten Spiel bis zum nächsten Anpfiff, nur bei mindestens drei Wochen Pause', () => {
+  assert.equal(winterBreak(winter, inBreak).last.id, 'w4');
+  assert.equal(winterBreak(winter, inBreak).next.id, 'w5');
+  assert.equal(winterBreak(winter, Date.parse('2026-12-19T22:00:00+01:00')), null, 'am Spieltag selbst noch nicht');
+  assert.ok(winterBreak(winter, Date.parse('2026-12-20T08:00:00+01:00')), 'ab dem Tag danach');
+  assert.equal(winterBreak(winter, Date.parse('2027-02-16T20:00:00+01:00')), null, 'nach dem nächsten Anpfiff vorbei');
+  const shortGap = winter.map(x => (x.id === 'w5' ? {...x, date: '2027-01-03'} : x));
+  assert.equal(winterBreak(shortGap, inBreak), null, 'kurze Festtagspause zählt nicht');
+  assert.ok(winterBreak(winter.slice(0, 4), inBreak), 'nächstes Spiel noch nicht im Spielplan');
+  assert.equal(seasonOver(winter.slice(0, 4), inBreak), false, 'Winterpause ist kein Saisonende');
+  assert.equal(winterBreak(games, now), null, 'Oktober ist keine Winterpause');
+});
+
+test('Halbzeit: eigener Auftakt, Hallenbesuche und live gesehene Heimtore, Teilen-Werte persönlich', () => {
+  const r = recap({data: {games: winter, tables}, now: inBreak, visited: ['w1', 'w4'], s: memory()});
+  assert.equal(r.half, true);
+  assert.equal(r.over, false);
+  assert.deepEqual(r.slides[0], {id: 'intro', season: r.season, half: true});
+  const halle = r.slides.find(s => s.id === 'halle');
+  assert.deepEqual([halle.visits, halle.home, halle.marks], [2, 3, [true, false, true]]);
+  const tore = r.slides.find(s => s.id === 'heimtore');
+  assert.deepEqual([tore.seen, tore.total], [59, 95]);
+  assert.deepEqual(
+    tore.rows.map(x => [x.goals, x.seen]),
+    [
+      [31, true],
+      [36, false],
+      [28, true]
+    ]
+  );
+  assert.deepEqual(
+    recapTiles(r).map(t => t[1]),
+    ['Spiele in der Halle', 'Tore live gesehen', 'Bilanz (S-U-N)', 'Rang zur Winterpause']
+  );
+  // Testspiele und Vorbereitungsturniere sind keine Pflichtspiele.
+  const friendlies = [
+    g('t1', '2026-08-10', OWN, 'HSG Wetzlar', [38, 37], 'Testspiel'),
+    g('t2', '2026-08-18', OWN, 'HBW Balingen', [32, 32], 'Falkencup'),
+    ...winter
+  ];
+  const rf = recap({data: {games: friendlies, tables}, now: inBreak, visited: ['t1', 'w1'], s: memory()});
+  assert.equal(rf.slides.find(s => s.id === 'bilanz').games, 4);
+  assert.equal(rf.slides.find(s => s.id === 'halle').home, 3);
+  // Ohne Hallenbesuch keine Hallenkarten; ausserhalb der Pause auch nicht.
+  assert.ok(!recap({data: {games: winter, tables}, now: inBreak, visited: [], s: memory()}).slides.some(s => s.id === 'halle'));
+  assert.ok(
+    !recap({data: {games: winter, tables}, now: Date.parse('2026-12-14T10:00:00+01:00'), visited: ['w1'], s: memory()}).slides.some(
+      s => s.id === 'halle'
+    )
+  );
+});
+
+test('Halbzeit: Ansicht mit eigenem Titel, Hallenkarte und Hinweis «Deine Halbzeit ist da» auf der Startseite', () => {
+  const saved = globalThis.localStorage;
+  globalThis.localStorage = memory({'v2:app-my-games': JSON.stringify(['w1', 'w4'])});
+  try {
+    const view = step =>
+      parseHTML(
+        '<html><body>' +
+          String(renderRueckblick({state: {data: {games: winter, tables}}, now: inBreak, ui: {rbStep: step, rbAuto: false}})) +
+          '</body></html>'
+      ).document;
+    const first = view(0);
+    assert.match(first.querySelector('h1').textContent, /Deine\s*Halbzeit/);
+    assert.match(first.querySelector('.rb-k').textContent, /Hinrunde/);
+    assert.equal(first.querySelector('.rb-note'), null, 'kein «Zwischenstand» in der Winterpause');
+    const ids = [...Array(12).keys()].map(i => view(i).querySelector('[data-rb-id]')?.getAttribute('data-rb-id'));
+    const halle = view(ids.indexOf('halle'));
+    assert.match(halle.body.textContent, /Schön, dass du in der BBC Arena warst/);
+    assert.equal(halle.querySelectorAll('.rb-seen i').length, 3);
+    assert.equal(halle.querySelectorAll('.rb-seen i.off').length, 1);
+    const tore = view(ids.indexOf('heimtore'));
+    assert.equal(tore.querySelectorAll('.rb-goals li.seen').length, 2);
+    assert.match(tore.body.textContent, /von 95 Heimtoren hast du live in der Halle bejubelt/);
+    assert.equal(tore.querySelector('[style]'), null);
+  } finally {
+    globalThis.localStorage = saved;
+  }
+  const teaser = parseHTML('<html><body>' + String(recapTeaser(winter, inBreak)) + '</body></html>').document;
+  assert.equal(teaser.querySelector('.teaser-t').textContent, 'Deine Halbzeit ist da.');
+  assert.equal(teaser.querySelector('a').getAttribute('href'), '#/rueckblick');
+  assert.equal(String(recapTeaser(winter, Date.parse('2026-12-14T10:00:00+01:00'))), '', 'vor der Pause kein Hinweis');
 });

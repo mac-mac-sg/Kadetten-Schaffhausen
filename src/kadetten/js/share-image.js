@@ -252,11 +252,11 @@ export async function matchImage(model, crests = []) {
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
 
-/** Saisonrückblick als Bild: Fan-Typ und bis zu vier Kennzahlen. tiles: [[Wert, Beschriftung], …]. */
-export function recapCard({fan, tiles}, season = SEASON) {
+/** Saison- oder Halbzeitrückblick als Bild: Fan-Typ und bis zu vier Kennzahlen. tiles: [[Wert, Beschriftung], …]. */
+export function recapCard({fan, tiles, title = 'Meine Saison', sub = ''}, season = SEASON) {
   return canvasWith(async ctx => {
-    text(ctx, 'Meine Saison', W / 2, 200, "600 120px 'Barlow Condensed', sans-serif");
-    text(ctx, `Kadetten Schaffhausen · ${season}`, W / 2, 275, '400 40px Inter, sans-serif', '#d4d4d8');
+    text(ctx, title, W / 2, 200, "600 120px 'Barlow Condensed', sans-serif");
+    text(ctx, `Kadetten Schaffhausen · ${sub ? `${sub} ` : ''}${season}`, W / 2, 275, '400 40px Inter, sans-serif', '#d4d4d8');
     pill(ctx, fan.toUpperCase(), W / 2, 395);
     const shown = tiles.slice(0, 4);
     shown.forEach(([value, label], i) => {
