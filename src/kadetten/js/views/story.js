@@ -19,7 +19,7 @@ export const storyState = ui => ({
 });
 
 /**
- * slides: [{id, body, photo?}]; step wird auf den gültigen Bereich begrenzt. photo: Spielerbild als verwischter Hintergrund mit Korn.
+ * slides: [{id, body, photo?, theme?}]; theme legt die Farbe fest ('or', 'bk', 'cr'), sonst wechseln sie sich ab. step wird auf den gültigen Bereich begrenzt. photo: Spielerbild als verwischter Hintergrund mit Korn.
  * auto: Karten laufen von selbst weiter (aus bei «Bewegung reduzieren»): dann füllt sich der Balken und es gibt einen Pause-Knopf.
  * manual: der letzte Wechsel kam vom Nutzer; nur dann liest ein Screenreader die neue Karte vor, nicht bei jedem automatischen Wechsel.
  */
@@ -29,7 +29,7 @@ export function storyShell({slides, step = 0, enter = false, close, closeLabel, 
     s = slides[at],
     last = at === n - 1,
     running = auto && !last;
-  const theme = s.photo ? 'ph' : THEMES[at % THEMES.length];
+  const theme = s.photo ? 'ph' : s.theme || THEMES[at % THEMES.length];
   return html`<div class="rb rb-${theme}${enter ? ' enter' : ''}${paused ? ' paused' : ''}" data-rb-step="${at}">
     ${s.photo ? html`<img class="rb-photo" src="${s.photo}" alt="" decoding="async"><i class="rb-grain" aria-hidden="true"></i>` : ''}
     <div class="rb-bars" aria-hidden="true">${slides.map(

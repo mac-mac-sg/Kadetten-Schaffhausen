@@ -202,7 +202,7 @@ test('Halbzeit: eigener Auftakt, Hallenbesuche und live gesehene Heimtore, Teile
   const r = recap({data: {games: winter, tables}, now: inBreak, visited: ['w1', 'w4'], s: memory()});
   assert.equal(r.half, true);
   assert.equal(r.over, false);
-  assert.deepEqual(r.slides[0], {id: 'intro', season: r.season, half: true});
+  assert.deepEqual(r.slides[0], {id: 'intro', season: r.season, half: true, trophy: false});
   const halle = r.slides.find(s => s.id === 'halle');
   assert.deepEqual([halle.visits, halle.home, halle.marks], [2, 3, [true, false, true]]);
   const tore = r.slides.find(s => s.id === 'heimtore');

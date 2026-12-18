@@ -267,7 +267,8 @@ export function recapCard({fan, tiles, title = 'Meine Saison', sub = ''}, season
       ctx.beginPath();
       ctx.roundRect(x - 230, y - 160, 460, 280, 32);
       ctx.fill();
-      text(ctx, String(value), x, y + 20, "600 140px 'Barlow Condensed', sans-serif");
+      // Lange Werte wie «Cupsieger» passen mit kleinerer Schrift in die Kachel.
+      text(ctx, String(value), x, y + 20, `600 ${String(value).length > 6 ? 100 : 140}px 'Barlow Condensed', sans-serif`);
       text(ctx, label, x, y + 85, '400 32px Inter, sans-serif', '#d4d4d8');
     });
   });
