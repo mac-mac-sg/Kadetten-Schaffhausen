@@ -324,7 +324,7 @@ export function renderJetzt({state, now, load, api, ui}) {
       ${previewHero(game, now)}</section>`
         : ''
     }
-    ${game ? '' : recapTeaser(data.games, now, true)}
+    ${recapTeaser(data.games, now, !game)}
     ${newsBlock(data, 3)}
     ${
       own

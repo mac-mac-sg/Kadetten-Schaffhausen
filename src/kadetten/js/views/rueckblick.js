@@ -6,7 +6,7 @@ import {href} from '../router.js';
 import {myGames, tips} from '../personal.js';
 import {liveSeen} from '../sammeln.js';
 import {quizAnswers} from '../quiz.js';
-import {recap, seasonOver} from '../rueckblick.js';
+import {recap, seasonOver, winterBreak} from '../rueckblick.js';
 import {loading} from './parts.js';
 import {shortDate} from '../logic.js';
 import {storyShell, storyState} from './story.js';
@@ -24,7 +24,20 @@ export function recapTiles(r) {
     tore = by('tore'),
     team = by('team'),
     serien = by('serien'),
-    fan = by('fan');
+    fan = by('fan'),
+    heimtore = by('heimtore');
+  if (r.half)
+    return [
+      fan && fan.visits && [fan.visits, fan.visits === 1 ? 'Spiel in der Halle' : 'Spiele in der Halle'],
+      heimtore && heimtore.seen && [heimtore.seen, 'Tore live gesehen'],
+      fan && fan.points !== null && [fan.points, 'Tipp-Punkte'],
+      fan && fan.have && [fan.have, 'Sammelkarten'],
+      bilanz && [`${bilanz.record.S}-${bilanz.record.U}-${bilanz.record.N}`, 'Bilanz (S-U-N)'],
+      team && team.rank && [team.rank + '.', 'Rang zur Winterpause'],
+      tore && [tore.goalsFor, 'Tore der Kadetten']
+    ]
+      .filter(Boolean)
+      .slice(0, 4);
   return [
     bilanz && [bilanz.games, 'Pflichtspiele'],
     bilanz && [`${bilanz.record.S}-${bilanz.record.U}-${bilanz.record.N}`, 'Bilanz (S-U-N)'],
@@ -57,12 +70,15 @@ const bar = (p, i = 0, cls = '') =>
 function slide(s) {
   switch (s.id) {
     case 'intro':
+      if (s.half)
+        return html`<p class="rb-k">Hinrunde ${s.season}</p><div class="rb-body"><h1 class="rb-big xl">Deine<br>Halbzeit.</h1>
+        <p>Das erste halbe Jahr Kadetten, und du warst dabei. Zeit für deinen Rückblick.</p></div><i class="rb-stripe" aria-hidden="true"></i><p class="rb-hint">Tippen für weiter</p>`;
       return html`<p class="rb-k">Saison ${s.season}</p><div class="rb-body"><h1 class="rb-big xl">Dein<br>Kadetten-<br>Jahr.</h1>
         <p>Was die Kadetten gespielt, getroffen und erreicht haben.</p></div><i class="rb-stripe" aria-hidden="true"></i><p class="rb-hint">Tippen für weiter</p>`;
     case 'bilanz': {
       const total = s.games || 1;
       return html`<p class="rb-k">Die Bilanz</p><div class="rb-body"><p class="rb-big xxl">${count(s.games)}</p>
-        <p class="rb-lead">Pflichtspiele in dieser Saison</p>
+        <p class="rb-lead">Pflichtspiele ${s.half ? 'in der Hinrunde' : 'in dieser Saison'}</p>
         <div class="rb-wld" role="img" aria-label="${`${s.record.S} Siege, ${s.record.U} Unentschieden, ${s.record.N} Niederlagen`}">
           <span class="s" data-style="flex:${s.record.S}"></span><span class="u" data-style="flex:${s.record.U}"></span><span class="n" data-style="flex:${s.record.N}"></span></div>
         <div class="rb-leg"><span>${word(s.record.S, 'Sieg', 'Siege')}</span><span>${word(s.record.U, 'Remis', 'Remis')}</span><span>${word(s.record.N, 'Niederlage', 'Niederlagen')}</span></div>
@@ -104,6 +120,22 @@ function slide(s) {
         <p class="rb-lead">Siege in Folge</p>
         <div class="rb-marks" aria-hidden="true">${Array.from({length: Math.min(s.len, 16)}, (_, i) => html`<i data-style="--i:${i}"></i>`)}</div>
         <p class="fine">Vom ${shortDate(s.from, false)} bis zum ${shortDate(s.to, false)}.</p></div>`;
+    case 'halle':
+      return html`<p class="rb-k">In der Halle</p><div class="rb-body"><p class="rb-big md">Schön, dass du in der BBC Arena warst.</p>
+        <p class="rb-big xxl">${count(s.visits)}</p><p class="rb-lead">${s.visits === 1 ? 'Heimspiel' : 'Heimspiele'} live erlebt</p>
+        <div class="rb-marks rb-seen" role="img" aria-label="${`${s.visits} von ${s.home} Heimspielen in der Halle`}">${s.marks.map(
+          (m, i) => html`<i class="${m ? '' : 'off'}" data-style="--i:${i}"></i>`
+        )}</div>
+        <p class="fine">${s.visits} von ${s.home} Heimspielen der Hinrunde.</p></div>`;
+    case 'heimtore': {
+      const max = Math.max(1, ...s.rows.map(r => r.goals));
+      return html`<p class="rb-k">Jedes Heimtor zählt</p><div class="rb-body"><p class="rb-big md">Wie viele hast du gesehen?</p>
+        <ol class="rb-goals">${s.rows.map(
+          (r, i) =>
+            html`<li class="${r.seen ? 'seen' : ''}"><span>${r.team}</span>${bar((r.goals / max) * 100, i, r.seen ? ' hot' : ' alt')}<b>${r.goals}</b></li>`
+        )}</ol>
+        <p class="rb-big xl acc">${count(s.seen)}</p><p>von ${s.total} Heimtoren hast du live in der Halle bejubelt.</p></div>`;
+    }
     case 'torjaeger': {
       const max = s.top[0].goals;
       return html`<p class="rb-k">Die Torjäger</p><div class="rb-body"><p class="rb-big md">Fünf Spieler, ${s.share} % aller Tore.</p>
@@ -118,7 +150,7 @@ function slide(s) {
         <div class="rb-ring" role="img" aria-label="${`${s.saves} von ${s.faced} Würfen gehalten`}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52" pathLength="1"/><circle class="fg" cx="60" cy="60" r="52" pathLength="1" data-style="--p:${s.quote}"/></svg></div>
         <p class="fine">${s.saves} von ${s.faced} Würfen gehalten (QHL).</p></div>`;
     case 'fan':
-      return html`<p class="rb-k">Und du?</p><div class="rb-body"><p class="rb-big md">Dein Anteil am Jahr.</p>
+      return html`<p class="rb-k">Und du?</p><div class="rb-body"><p class="rb-big md">${s.half ? 'Dein Anteil an der Hinrunde.' : 'Dein Anteil am Jahr.'}</p>
         <div class="rb-kn">${[
           [s.visits, s.visits === 1 ? 'Spiel in der Halle' : 'Spiele in der Halle'],
           [s.tipRate === null ? null : s.tipRate, '% Tipps richtig'],
@@ -127,7 +159,7 @@ function slide(s) {
         ]
           .filter(([v]) => v)
           .map(([v, label]) => html`<span class="rb-k2"><b class="rb-big md">${count(v)}</b><small>${label}</small></span>`)}</div>
-        <span class="rb-tag rb-pop">${s.name}</span><p class="fine">${s.why} Saison ${s.season}.</p></div>
+        <span class="rb-tag rb-pop">${s.half ? `Bis jetzt: ${s.name}` : s.name}</span><p class="fine">${s.why} ${s.half ? 'Stand Winterpause' : `Saison ${s.season}`}.</p></div>
         <button class="rb-share" type="button" data-rb-share>${icon('share')}Als Bild teilen</button>`;
     default:
       return '';
@@ -142,12 +174,16 @@ export function renderRueckblick({state, now, ui = {}}) {
     ...storyState(ui),
     close: href.ich(),
     closeLabel: 'Rückblick schliessen',
-    note: r.over ? '' : 'Zwischenstand, die Saison läuft noch.'
+    note: r.over || r.half ? '' : 'Zwischenstand, die Saison läuft noch.'
   });
 }
 
-/** Hinweis auf den Rückblick: nach Saisonende gross (Titelseite, Mein Bereich), sonst leer. */
+/** Hinweis auf den Rückblick: in der Winterpause «Deine Halbzeit», nach Saisonende «Deine Saison» (Titelseite, Mein Bereich), sonst leer. */
 export function recapTeaser(games, now, after = false) {
+  if (winterBreak(games, now))
+    return html`<section class="sec${after ? ' after-band' : ''}"><a class="card teaser" href="${href.rueckblick()}">
+    <span class="teaser-k">Winterpause</span><span class="teaser-t">Deine Halbzeit ist da.</span>
+    <span class="teaser-s">Hinrunde, Halle, Tipps und Karten</span>${icon('go')}</a></section>`;
   if (!seasonOver(games, now)) return '';
   return html`<section class="sec${after ? ' after-band' : ''}"><a class="card teaser" href="${href.rueckblick()}">
     <span class="teaser-k">Saisonrückblick</span><span class="teaser-t">Deine Saison ist da.</span>

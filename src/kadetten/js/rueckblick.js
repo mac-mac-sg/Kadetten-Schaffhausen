@@ -1,6 +1,6 @@
 // Saisonrückblick «Deine Saison»: Karten wie eine Geschichte, nur aus Daten auf dem Gerät und aus dem Datenstand der App.
 // Karten ohne Daten fallen weg. Keine Vergleiche mit anderen Fans, weil die App keine Nutzerdaten sammelt.
-import {OWN_TEAM, ownGames, hasScore, kickoff, outcome, standings, shortTeam} from './logic.js';
+import {OWN_TEAM, ownGames, hasScore, kickoff, outcome, standings, shortTeam, competitionOf} from './logic.js';
 import {seasonSummary, tipPoints} from './moments.js';
 import {weekResult} from './quiz.js';
 import {pct as reportPct} from './report.js';
@@ -13,12 +13,35 @@ const pct = (part, whole) => {
   const v = reportPct(part, whole);
   return v === null ? null : Math.round(v);
 };
-const played = (games, now) => ownGames(games).filter(g => hasScore(g) && kickoff(g) <= now);
+/** Pflichtspiel: QHL, European League oder Mobiliar-Cup; Testspiele und Vorbereitungsturniere (Falkencup) zählen nicht. */
+const official = g => ['QHL', 'EHL'].includes(competitionOf(g)) || /mobiliar/i.test(g.league || '');
+const played = (games, now) => ownGames(games).filter(g => official(g) && hasScore(g) && kickoff(g) <= now);
 
-/** Ist die Saison vorbei? Es gibt gespielte Kadetten-Spiele und keines steht mehr aus. */
+const DAY = 864e5;
+const swissDay = now => new Date(now).toLocaleDateString('sv-SE', {timeZone: 'Europe/Zurich'});
+
+/**
+ * Winterpause («Deine Halbzeit»): Das letzte gespielte Kadetten-Spiel war im Dezember oder Januar, das nächste folgt
+ * frühestens drei Wochen später (oder steht noch nicht im Spielplan). Gilt vom Tag nach diesem Spiel bis zum nächsten Anpfiff.
+ * Ergebnis {last, next} oder null.
+ */
+export function winterBreak(games, now) {
+  const at = g => kickoff(g) ?? Date.parse(`${g.date}T12:00:00Z`);
+  const own = ownGames(games)
+    .slice()
+    .sort((a, b) => at(a) - at(b));
+  const last = own.filter(g => hasScore(g) && at(g) <= now).at(-1);
+  if (!last || ![12, 1].includes(Number(String(last.date).slice(5, 7)))) return null;
+  if (swissDay(now) <= String(last.date).slice(0, 10)) return null;
+  const next = own.find(g => at(g) > at(last)) || null;
+  if (next && (hasScore(next) || at(next) <= now || at(next) - at(last) < 21 * DAY)) return null;
+  return {last, next};
+}
+
+/** Ist die Saison vorbei? Es gibt gespielte Kadetten-Spiele, keines steht mehr aus, und es ist nicht die Winterpause. */
 export function seasonOver(games, now) {
   const own = ownGames(games);
-  return own.some(hasScore) && !own.some(g => !hasScore(g));
+  return own.some(hasScore) && !own.some(g => !hasScore(g)) && !winterBreak(games, now);
 }
 
 /** Fan-Typ aus festen Regeln. Jede Regel hat eine Schwelle; es gewinnt die am deutlichsten erfüllte. */
@@ -92,12 +115,13 @@ export function recap({data, now, visited = [], tips = {}, live = [], answers = 
   const own = played(games, now);
   const sum = seasonSummary({games, visited, tips, now});
   const homePlayed = own.filter(g => g.home === OWN_TEAM).length;
-  const slides = [{id: 'intro', season: SEASON}];
+  const half = Boolean(winterBreak(games, now));
+  const slides = [{id: 'intro', season: SEASON, half}];
 
   if (own.length) {
     const record = {S: 0, U: 0, N: 0};
     for (const g of own) record[outcome(g)]++;
-    slides.push({id: 'bilanz', games: own.length, record, quote: pct(record.S, own.length)});
+    slides.push({id: 'bilanz', games: own.length, record, quote: pct(record.S, own.length), half});
     const goalsFor = own.reduce((n, g) => n + ownGoals(g), 0),
       goalsAgainst = own.reduce((n, g) => n + oppGoals(g), 0);
     slides.push({
@@ -147,6 +171,20 @@ export function recap({data, now, visited = [], tips = {}, live = [], answers = 
     best: ranks.length ? Math.min(...ranks.map(e => e.rank)) : null,
     teams: table.length
   });
+
+  // Halbzeit: Heimspiele in der Halle und die dort gesehenen Kadetten-Tore (nur mit mindestens einem Hallenbesuch).
+  const homeGames = own.filter(g => g.home === OWN_TEAM).slice(-14);
+  const wasThere = g => visited.includes(String(g.id));
+  if (half && homeGames.some(wasThere)) {
+    const seenGames = homeGames.filter(wasThere);
+    slides.push({id: 'halle', visits: seenGames.length, home: homeGames.length, marks: homeGames.map(wasThere)});
+    slides.push({
+      id: 'heimtore',
+      rows: homeGames.map(g => ({team: shortTeam(g.away), goals: ownGoals(g), seen: wasThere(g)})),
+      seen: seenGames.reduce((n, g) => n + ownGoals(g), 0),
+      total: homeGames.reduce((n, g) => n + ownGoals(g), 0)
+    });
+  }
 
   const best = gameOfSeason(own);
   if (best) slides.push({id: 'spiel', ...best});
@@ -204,7 +242,8 @@ export function recap({data, now, visited = [], tips = {}, live = [], answers = 
     weeks: done.length,
     have: prog.have,
     total: prog.total,
-    season: SEASON
+    season: SEASON,
+    half
   });
-  return {season: SEASON, over: seasonOver(games, now), slides};
+  return {season: SEASON, over: seasonOver(games, now), half, slides};
 }
