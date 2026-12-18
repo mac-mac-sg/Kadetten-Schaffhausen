@@ -7,7 +7,7 @@ import {pct as reportPct} from './report.js';
 import {progress} from './sammeln.js';
 import {SQUAD} from '../data/squad.js';
 import {SEASON} from './season.js';
-import {final4FollowUp} from './cup.js';
+import {final4FollowUp, cupRun} from './cup.js';
 
 /** Ganze Prozent (null ohne Grundlage); rechnet mit der gemeinsamen Funktion aus report.js. */
 const pct = (part, whole) => {
@@ -119,12 +119,28 @@ export function recap({data, now, visited = [], tips = {}, live = [], answers = 
   const sum = seasonSummary({games, visited, tips, now});
   const homePlayed = own.filter(g => g.home === OWN_TEAM).length;
   const half = Boolean(winterBreak(games, now));
-  const slides = [{id: 'intro', season: SEASON, half}];
+  const cup = cupRun(games, now, visited);
+  const slides = [{id: 'intro', season: SEASON, half, trophy: cup?.result === 'sieger'}];
 
   if (own.length) {
     const record = {S: 0, U: 0, N: 0};
     for (const g of own) record[outcome(g)]++;
     slides.push({id: 'bilanz', games: own.length, record, quote: pct(record.S, own.length), half});
+    // Mobiliar-Cup mit Final4: bei einem Cupsieg zuerst der Pokal-Moment (orange), dann der Cupweg als Stufen (dunkel).
+    if (cup) {
+      const final = cup.rows.at(-1);
+      if (cup.result === 'sieger')
+        slides.push({
+          id: 'pokal',
+          theme: 'or',
+          season: SEASON,
+          final,
+          place: cup.place,
+          seen: cup.seenFinal4,
+          steps: cup.rows.map(r => r.label)
+        });
+      slides.push({id: 'cupweg', theme: 'bk', season: SEASON, rows: cup.rows, result: cup.result, place: cup.place});
+    }
     const goalsFor = own.reduce((n, g) => n + ownGoals(g), 0),
       goalsAgainst = own.reduce((n, g) => n + oppGoals(g), 0);
     slides.push({

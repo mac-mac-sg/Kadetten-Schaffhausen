@@ -8,10 +8,12 @@ import {liveSeen} from '../sammeln.js';
 import {quizAnswers} from '../quiz.js';
 import {recap, seasonOver, winterBreak} from '../rueckblick.js';
 import {loading} from './parts.js';
-import {shortDate} from '../logic.js';
+import {shortDate, shortTeam} from '../logic.js';
 import {storyShell, storyState} from './story.js';
 
 const word = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const CUP_TITLE = {sieger: 'Cup\u00adsieger.', final: 'Im Final.', platz3: 'Platz 3.', platz4: 'Platz 4.'};
+const OUTCOME = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
 
 export function recapInput(state, now) {
   return {data: state.data, now, visited: myGames(), tips: tips(), live: liveSeen(), answers: quizAnswers()};
@@ -25,9 +27,11 @@ export function recapTiles(r) {
     team = by('team'),
     serien = by('serien'),
     fan = by('fan'),
-    heimtore = by('heimtore');
+    heimtore = by('heimtore'),
+    pokal = by('pokal') && ['Cupsieger', `Mobiliar-Cup ${r.season}`];
   if (r.half)
     return [
+      pokal,
       fan && fan.visits && [fan.visits, fan.visits === 1 ? 'Spiel in der Halle' : 'Spiele in der Halle'],
       heimtore && heimtore.seen && [heimtore.seen, 'Tore live gesehen'],
       fan && fan.points !== null && [fan.points, 'Tipp-Punkte'],
@@ -39,6 +43,7 @@ export function recapTiles(r) {
       .filter(Boolean)
       .slice(0, 4);
   return [
+    pokal,
     bilanz && [bilanz.games, 'Pflichtspiele'],
     bilanz && [`${bilanz.record.S}-${bilanz.record.U}-${bilanz.record.N}`, 'Bilanz (S-U-N)'],
     tore && [tore.goalsFor, 'Tore der Kadetten'],
@@ -72,9 +77,9 @@ function slide(s) {
     case 'intro':
       if (s.half)
         return html`<p class="rb-k">Hinrunde ${s.season}</p><div class="rb-body"><h1 class="rb-big xl">Deine<br>Halbzeit.</h1>
-        <p>Das erste halbe Jahr Kadetten, und du warst dabei. Zeit für deinen Rückblick.</p></div><i class="rb-stripe" aria-hidden="true"></i><p class="rb-hint">Tippen für weiter</p>`;
+        <p>Das erste halbe Jahr Kadetten, und du warst dabei. Zeit für deinen Rückblick.</p>${s.trophy ? html`<span class="rb-tag">Mit Pokal in die Pause.</span>` : ''}</div><i class="rb-stripe" aria-hidden="true"></i><p class="rb-hint">Tippen für weiter</p>`;
       return html`<p class="rb-k">Saison ${s.season}</p><div class="rb-body"><h1 class="rb-big xl">Dein<br>Kadetten-<br>Jahr.</h1>
-        <p>Was die Kadetten gespielt, getroffen und erreicht haben.</p></div><i class="rb-stripe" aria-hidden="true"></i><p class="rb-hint">Tippen für weiter</p>`;
+        <p>Was die Kadetten gespielt, getroffen und erreicht haben.</p>${s.trophy ? html`<span class="rb-tag">Cupsieger ${s.season}</span>` : ''}</div><i class="rb-stripe" aria-hidden="true"></i><p class="rb-hint">Tippen für weiter</p>`;
     case 'bilanz': {
       const total = s.games || 1;
       return html`<p class="rb-k">Die Bilanz</p><div class="rb-body"><p class="rb-big xxl">${count(s.games)}</p>
@@ -83,6 +88,27 @@ function slide(s) {
           <span class="s" data-style="flex:${s.record.S}"></span><span class="u" data-style="flex:${s.record.U}"></span><span class="n" data-style="flex:${s.record.N}"></span></div>
         <div class="rb-leg"><span>${word(s.record.S, 'Sieg', 'Siege')}</span><span>${word(s.record.U, 'Remis', 'Remis')}</span><span>${word(s.record.N, 'Niederlage', 'Niederlagen')}</span></div>
         ${s.quote !== null ? html`<p class="fine">${s.quote} % Siegquote über alle Wettbewerbe, ${total} Spiele.</p>` : ''}</div>`;
+    }
+    case 'pokal':
+      return html`<p class="rb-k">Mobiliar-Cup ${s.season}</p><span class="rb-wm" aria-hidden="true">Cup</span><div class="rb-body">
+        <h2 class="rb-big xl">Cup&shy;sieger.</h2>
+        <p class="rb-big xl rb-pop">${s.final.score[0]}:${s.final.score[1]}</p>
+        <p>Final gegen ${shortTeam(s.final.opponent)}, ${shortDate(s.final.date, false)}${s.place ? `, ${s.place}` : ''}.</p>
+        <ol class="rb-path" aria-label="Cupweg">${s.steps.map((t, i) => html`<li data-style="--i:${i}">${t}</li>`)}</ol>
+        ${s.seen ? html`<span class="rb-tag">Du warst in ${s.place} dabei.</span>` : ''}</div><i class="rb-stripe low" aria-hidden="true"></i>`;
+    case 'cupweg': {
+      const title = CUP_TITLE[s.result];
+      const wins = s.rows.filter(r => r.outcome === 'S').length;
+      return html`<p class="rb-k">Mobiliar-Cup ${s.season}</p><div class="rb-body">
+        ${title ? html`<h2 class="rb-big xl${s.result === 'sieger' ? ' acc' : ''}">${title}</h2>` : html`<h2 class="rb-big md">Der Cupweg.</h2>`}
+        ${s.result === 'sieger' && wins === s.rows.length ? html`<p>${word(s.rows.length, 'Spiel', 'Spiele')}, ${word(wins, 'Sieg', 'Siege')}.</p>` : ''}
+        <ol class="rb-steps">${s.rows
+          .map(
+            (r, i) =>
+              html`<li class="${i === s.rows.length - 1 ? 'top' : ''}" data-style="--i:${i}"><span><small>${shortDate(r.date, false)} · ${r.label}</small><b>${shortTeam(r.opponent)} · ${OUTCOME[r.outcome] || ''}</b>${r.seen ? html`<em>Du warst dabei</em>` : ''}</span><strong>${r.score[0]}:${r.score[1]}</strong></li>`
+          )
+          .reverse()}</ol>
+        <p class="fine">${s.place ? `Final4 in ${s.place}.` : ''}</p></div>`;
     }
     case 'tore':
       return html`<p class="rb-k">Die Tore</p><div class="rb-body"><p class="rb-big xxl">${count(s.goalsFor)}</p>
@@ -170,7 +196,7 @@ export function renderRueckblick({state, now, ui = {}}) {
   if (!state.data) return html`<section class="sec">${loading()}</section>`;
   const r = recap({...recapInput(state, now)});
   return storyShell({
-    slides: r.slides.map(s => ({id: s.id, body: slide(s)})),
+    slides: r.slides.map(s => ({id: s.id, theme: s.theme, body: slide(s)})),
     ...storyState(ui),
     close: href.ich(),
     closeLabel: 'Rückblick schliessen',
