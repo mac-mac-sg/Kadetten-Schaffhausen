@@ -1,0 +1,122 @@
+/* Testversion 2 · Designsprache «Nebel» (Branch beta2).
+   Vorbild: weiche Produkt-Oberflächen mit Milchglas, Nebelverläufen und leichten, grossen Ziffern.
+   Bleibt: das orange Kopfband mit dem Schnitt (8°), das Wappen, Kadettenorange als einzige Akzentfarbe.
+   Neu: Inter Light statt kursiver Barlow, runde Pillen statt Parallelogramme, Glaskarten mit grossen Radien,
+   neblig-heller Hintergrund (dunkel: Graphit mit Glut), schwebende Reiterleiste. Liegt als letzte Ebene über allem. */
+:root {
+  --c-bg: #eceef1;
+  --c-surface: #f7f8fa;
+  --c-surface-2: #e4e7eb;
+  --c-text: #16181b;
+  --c-text-muted: #5d636b;
+  --c-line: #16181b12;
+  --c-line-strong: #16181b26;
+  --c-chip: #ffffffb3;
+  --c-chip-soft: #ffffff8c;
+  --c-card: #ffffff9e;
+  --c-card-edge: #ffffffcc;
+  --c-card-edge-strong: #ffffffe0;
+  --c-nav-bg: #ffffffd9;
+  --c-tile: #1b1d21;
+  --c-loss: #2b2e33;
+  --c-highlight: #ff5d0014;
+  --f-display: 'Nebel Display', 'Inter', system-ui, sans-serif;
+  --skew: 0deg;
+  --unskew: 0deg;
+  --r-card: 24px; --r-tile: 16px; --r-hero: 30px; --r-pill: 999px;
+  --card-shadow: inset 0 1px 0 #ffffffe6, 0 1px 2px #1e28320a, 0 14px 34px #1e283214;
+  --glass-bg: #ffffff8c;
+  --glass-edge: #ffffffd9;
+  --glass-shadow: 0 20px 50px #1e283224;
+  --glass-nav: #ffffffb3;
+  --glass-sheet: #f7f8fae6;
+  --band-bg: radial-gradient(120% 90% at 85% 10%, #ffd2b8b3, #ffd2b800 55%), radial-gradient(90% 80% at 0% 100%, #ff4a0099, #ff4a0000 60%), linear-gradient(160deg, #ff8a3d 0%, #ff6410 55%, #ff5300 100%);
+  --band-glow: #ff7a2a33;
+  --fog: radial-gradient(70% 45% at 85% 0%, #ffcfb4a6, #ffcfb400 70%), radial-gradient(80% 55% at 0% 70%, #c9d6e4b3, #c9d6e400 70%), radial-gradient(60% 40% at 100% 100%, #dfe3ea, #dfe3ea00 70%);
+  --blur-card: blur(22px) saturate(160%);
+  font-synthesis: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --c-bg: #0d0e11; --c-surface: #17191d; --c-surface-2: #22252a; --c-text: #eef0f3; --c-text-muted: #a3a9b2;
+    --c-line: #ffffff12; --c-line-list: #ffffff1c; --c-chip: #ffffff14; --c-chip-soft: #ffffff10;
+    --c-card: #ffffff0d; --c-card-edge: #ffffff1a; --c-card-edge-strong: #ffffff24; --c-nav-bg: #17191dd9; --c-tile: #ffffff12; --c-loss: #3a3e45;
+    --card-shadow: inset 0 1px 0 #ffffff14, 0 18px 40px #00000059;
+    --glass-bg: #1d2025a6; --glass-edge: #ffffff1f; --glass-nav: #17191db3; --glass-sheet: #17191de6;
+    --fog: radial-gradient(70% 45% at 85% 0%, #ff5d0029, #ff5d0000 70%), radial-gradient(80% 55% at 0% 75%, #3b4a6633, #3b4a6600 70%);
+  }
+}
+:root[data-theme='dark'] {
+  --c-bg: #0d0e11; --c-surface: #17191d; --c-surface-2: #22252a; --c-text: #eef0f3; --c-text-muted: #a3a9b2;
+  --c-line: #ffffff12; --c-line-list: #ffffff1c; --c-chip: #ffffff14; --c-chip-soft: #ffffff10;
+  --c-card: #ffffff0d; --c-card-edge: #ffffff1a; --c-card-edge-strong: #ffffff24; --c-nav-bg: #17191dd9; --c-tile: #ffffff12; --c-loss: #3a3e45;
+  --card-shadow: inset 0 1px 0 #ffffff14, 0 18px 40px #00000059;
+  --glass-bg: #1d2025a6; --glass-edge: #ffffff1f; --glass-nav: #17191db3; --glass-sheet: #17191de6;
+  --fog: radial-gradient(70% 45% at 85% 0%, #ff5d0029, #ff5d0000 70%), radial-gradient(80% 55% at 0% 75%, #3b4a6633, #3b4a6600 70%);
+}
+
+/* Nebel: ruhiger Verlauf hinter allem, bleibt beim Scrollen stehen. */
+body { background: var(--fog), var(--c-bg); background-attachment: fixed; }
+
+/* Anzeigeschrift: leicht, eng, aufrecht. Grosse Ziffern wie auf einem Messgerät. */
+.h1, .h2, .band-t, .band-s, .kick, .score, .stat .v, .kz-t .v { letter-spacing: -0.03em; }
+.score { font-size: clamp(68px, 22vw, 96px); font-weight: 300; }
+.h2 { font-size: 24px; }
+.sh .h2::before, .sec > .h2::before { width: 8px; height: 8px; border-radius: 50%; vertical-align: 0.18em; transform: none; }
+
+/* Kopfband: Schnitt und Wappen bleiben, die Streifen weichen einem Lichtschleier. */
+.band::after { background: linear-gradient(180deg, #ffffff00 40%, #ffffff2e 100%); -webkit-mask-image: none; mask-image: none; }
+.band::before { opacity: 0.14; filter: blur(1px); }
+.band-t { font-weight: 300; }
+.band-home .band-t { font-size: 88px; }
+.band-s { font-size: 28px; opacity: 0.85; }
+.icb, .back { border-radius: var(--r-pill); }
+
+/* Pillen statt Parallelogramme: Knöpfe, Chips, Segmente, Marker, Etiketten. */
+.btn::before, .chip::before, .seg > a::before, .seg > button::before, .pill::before, .f::before, .tag-ink::before, .rb-tag::before, .sk-tag::before { border-radius: var(--r-pill); transform: none; }
+.btn::before { box-shadow: var(--edge, inset 0 0 0 1px var(--c-card-edge)), 0 6px 16px #1e28320f; }
+.btn.pri::before { background: linear-gradient(160deg, #ff8a3d, #ff5d00); box-shadow: 0 10px 24px #ff5d0040, inset 0 1px 0 #ffffff66; }
+.btn:active::before { transform: scale(0.97); }
+.chip::before { box-shadow: inset 0 0 0 1px var(--c-card-edge); }
+.seg { padding: 4px; gap: 4px; border-radius: var(--r-pill); background: var(--c-chip-soft); box-shadow: inset 0 0 0 1px var(--c-card-edge); }
+.seg > a, .seg > button { min-height: 40px; }
+.seg > .on { --fill: var(--c-text); color: var(--c-bg); }
+.seg > .on .dot { background: var(--c-accent); }
+.f { width: 26px; height: 26px; }
+.btn:focus-visible::before, .chip:focus-visible::before, .seg > :focus-visible::before { outline-offset: 3px; }
+
+/* Glaskarten: halbtransparent über dem Nebel, heller Rand, weicher Schatten, grosse Radien. */
+.card, .hero { border-radius: var(--r-card); }
+.hero { border-radius: var(--r-hero); background: var(--c-card); border-color: var(--c-card-edge); }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .card, .hero { -webkit-backdrop-filter: var(--blur-card); backdrop-filter: var(--blur-card); }
+  .band-home + .match-score .hero { -webkit-backdrop-filter: blur(30px) saturate(170%); backdrop-filter: blur(30px) saturate(170%); }
+}
+.crest:not(.own):not(.logo) { background: var(--c-chip); box-shadow: inset 0 0 0 1px var(--c-card-edge); }
+
+/* Kennzahl-Kacheln: abgerundet statt geschnitten; die erste glüht orange, die übrigen sind dunkles oder helles Glas. */
+.kz-t { clip-path: none; border-radius: 20px; padding: var(--s-3) var(--s-4); box-shadow: var(--card-shadow); }
+.kz-t.hot { background: radial-gradient(120% 90% at 90% 0%, #ffd2b8aa, #ffd2b800 60%), linear-gradient(160deg, #ff8a3d, #ff5d00); }
+.kz-t.ink { background: radial-gradient(circle at 90% 0%, #ff5d0040, transparent 60%), #1b1d21; }
+.kz-t.paper { background: var(--c-card); }
+.kz-t .v { font-size: 44px; }
+
+/* Reiterleiste: schwebende Glaskapsel, aktiv als helle Pille. */
+.nav { left: var(--s-3); right: var(--s-3); bottom: calc(var(--s-2) + env(safe-area-inset-bottom)); max-width: 536px; padding: 6px; border-radius: 28px; border: 1px solid var(--glass-edge); box-shadow: 0 18px 40px #1e283226; }
+.nav a { min-height: 54px; border-radius: 22px; }
+.nav a.on { background: var(--c-chip); box-shadow: inset 0 0 0 1px var(--c-card-edge); color: var(--c-text); }
+.nav a.on::before { display: none; }
+.nav a.on .icon { color: var(--c-accent); }
+
+/* Live-Kachel: kleine dunkle Glaskapsel. */
+.live-tile { border-radius: 22px; overflow: hidden; }
+.live-tile::before { display: none; }
+
+/* Spielstand: Inter ist breiter als die schmale Barlow, deshalb etwas kleiner, damit die Teamnamen nicht umbrechen. */
+.score { font-size: clamp(52px, 15vw, 72px); letter-spacing: -0.04em; }
+.kick { letter-spacing: -0.04em; }
+
+/* Dunkle Hinweis-Kacheln: Glut statt Streifen. */
+.teaser { border-radius: var(--r-card); background: radial-gradient(90% 120% at 100% 0%, #ff5d0059, #ff5d0000 60%), #16181b; }
+.teaser::before { right: 0; width: 140px; background: radial-gradient(circle at 100% 50%, #ff8a3d66, #ff8a3d00 70%); opacity: 1; }
+.next-wrap::before, .tbl-real tr.me td:first-child::before, .stripe-edge::before { width: 4px; border-radius: 4px; background: var(--c-accent); }

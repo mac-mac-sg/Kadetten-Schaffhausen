@@ -25,7 +25,7 @@ export const ANALYTICS_SCRIPT = 'https://static.cloudflareinsights.com/beacon.mi
 export const ANALYTICS_ENDPOINT = 'https://cloudflareinsights.com';
 // Inter für Text, Barlow Condensed (auch kursiv) für Ziffern und Titel des Designs «Schnitt».
 const FONTS = [
-  ['inter', [400, 500, 600], ['normal']],
+  ['inter', [300, 400, 500, 600], ['normal']],
   ['barlow-condensed', [600], ['normal', 'italic']]
 ];
 
