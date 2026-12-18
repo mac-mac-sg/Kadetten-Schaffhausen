@@ -1,7 +1,7 @@
 // Baut die Kadetten Companion App (src/kadetten) nach dist/app.
 // Eigene Codebasis: liest nichts aus dem Archiv von Matchday (archive/matchday).
 // KADETTEN_TARGET=pages setzt die Adresse des Datendienstes; ohne Angabe liest die App vom eigenen Host (npm run dev:app).
-// target «beta» oder «beta2»: Testversion mit demselben Datendienst, aber ohne Zählung, mit eigenem Namen, Hinweis «Testversion» und ohne Suchmaschinen.
+// target «beta»: Testversion mit demselben Datendienst, aber ohne Zählung, mit eigenem Namen, Hinweis «Testversion» und ohne Suchmaschinen.
 import {build} from 'esbuild';
 import {createHash} from 'node:crypto';
 import {cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync} from 'node:fs';
@@ -11,13 +11,6 @@ import {execFileSync} from 'node:child_process';
 export const API_ORIGIN_PAGES = 'https://kadetten-api.mac-mac-sg.workers.dev';
 // Testversion (Branch «beta», Worker kadetten-beta, cloudflare/beta): eigene Adresse und damit eigener Gerätespeicher. Dieselbe Adresse steht in server/cors.mjs.
 export const BETA_ORIGIN = 'https://kadetten-beta.mac-mac-sg.workers.dev';
-// Zweite Testversion (Branch «beta2», Worker kadetten-beta2, cloudflare/beta2), etwa für ein anderes Designsystem neben «beta».
-export const BETA2_ORIGIN = 'https://kadetten-beta2.mac-mac-sg.workers.dev';
-/** Testversionen: Ziel → Adresse und Name der installierbaren App. */
-export const TEST_TARGETS = {
-  beta: {origin: BETA_ORIGIN, name: 'Kadetten Beta (Testversion)', short: 'Kadetten Beta'},
-  beta2: {origin: BETA2_ORIGIN, name: 'Kadetten Beta 2 (Testversion)', short: 'Kadetten Beta 2'}
-};
 // Cloudflare Web Analytics (gratis, ohne Cookies): Site-Token aus dem Cloudflare-Dashboard (Web Analytics → Add a site →
 // Hostname der App). Das Token ist öffentlich und steht im HTML. Leer = keine Zählung. Nur im Pages-Build, nicht lokal.
 export const ANALYTICS_TOKEN = '285c65bdc7644d569496bc34a537e04b';
@@ -50,8 +43,7 @@ export async function buildApp({
   const info = buildInfo();
   const analytics = target === 'pages' && /^[0-9a-f]{32}$/.test(analyticsToken || '') ? analyticsToken : '';
   const src = 'src/kadetten';
-  const test = TEST_TARGETS[target];
-  const beta = Boolean(test);
+  const beta = target === 'beta';
   const apiOrigin = target === 'pages' || beta ? API_ORIGIN_PAGES : '';
   rmSync(outDir, {recursive: true, force: true});
   mkdirSync(join(outDir, 'fonts'), {recursive: true});
@@ -95,7 +87,7 @@ export async function buildApp({
     const manifest = JSON.parse(readFileSync(join(outDir, 'manifest.webmanifest'), 'utf8'));
     writeFileSync(
       join(outDir, 'manifest.webmanifest'),
-      JSON.stringify({...manifest, name: test.name, short_name: test.short}, null, 2) + '\n'
+      JSON.stringify({...manifest, name: 'Kadetten Beta (Testversion)', short_name: 'Kadetten Beta'}, null, 2) + '\n'
     );
   }
   for (const [family, weights, styles] of FONTS) {
