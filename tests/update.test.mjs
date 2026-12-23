@@ -21,6 +21,34 @@ test('Empty source pages cannot replace valid results', () => {
   assert.throws(() => parseGames('', []));
   assert.throws(() => parseTables(''));
 });
+// Zeile wie auf der Homepage: Rang, Spiele, S, U, N, Tore, Gegentore, Differenz, Punkte.
+const rankRow = (rank, team, wins, losses) =>
+  `<tr class="mc-rank-row" data-teamname="${team}">` +
+  [rank, wins + losses, wins, 0, losses, 500, 480, 20, wins * 2].map(v => `<td>${v}</td>`).join('') +
+  '</tr>';
+const rankRows = (prefix, count) => Array.from({length: count}, (_, i) => rankRow(i + 1, `${prefix} ${i + 1}`, 18 - i, i)).join('');
+
+test('Tabelle nach der EHL-Gruppenphase: QHL wird aktualisiert, der letzte Gruppenstand bleibt', async () => {
+  assert.equal(parseTables(rankRows('QHL', 10) + rankRows('EHL', 4)).tables.EHL.length, 4);
+  assert.throws(() => parseTables(rankRows('QHL', 9)), /Unexpected table size/);
+  assert.throws(() => parseTables(rankRows('QHL', 10) + rankRows('EHL', 3)), /Unexpected table size/);
+  const seed = JSON.parse(fs.readFileSync('server/seed.json')),
+    original = globalThis.fetch;
+  seed.tables = {QHL: [['Alt', 1, 1, 1, 1]], EHL: [['Kadetten Schaffhausen', 6, 206, 171, 11]]};
+  globalThis.fetch = async () => {
+    throw Error('offline');
+  };
+  try {
+    const next = await refresh(seed, {tableHtml: rankRows('QHL', 10)});
+    assert.equal(next.status.table.ok, true);
+    assert.deepEqual(next.tables.QHL[0], ['QHL 1', 18, 500, 480, 36]);
+    assert.equal(next.tables.QHL.length, 10);
+    assert.deepEqual(next.tables.EHL, seed.tables.EHL);
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
 test('Changed official news image replaces stale remote URL while local assets and missing-image fallback survive', async () => {
   const seed = JSON.parse(fs.readFileSync('server/seed.json')),
     original = globalThis.fetch;

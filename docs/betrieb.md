@@ -37,7 +37,8 @@ Eine neue Saison ändert mehrere Werte an verschiedenen Orten. Vergisst man eine
 4. **Quiz** `src/kadetten/js/quiz.js`: nichts ändern; die Fragen laufen wochenweise weiter (`SHORT_FROM` ist nur die einmalige Umstellung auf drei Fragen).
 5. **Spielplan-Zuordnung** `server/update.mjs`: `ids` (Matchcenter-ID → App-ID für Spiele mit eigener Kennung) für die neue Saison prüfen.
 6. **Kader** `src/kadetten/data/squad.js`, Spielerfotos und `docs/sammelkarten.md` (Kaderkarten) nachführen.
-7. **Prüfen:** `npm run verify`, danach Datenaktualisierung auslösen und in der App Spielplan, Tabelle, Live-Kachel und Spielerwerte ansehen.
+7. **European-League-Tabelle:** Fehlt die Gruppentabelle auf der Homepage, behält der Datendienst den letzten Stand (`tables.EHL`). Zum Saisonstart prüfen, ob noch die Gruppe der Vorsaison erscheint.
+8. **Prüfen:** `npm run verify`, danach Datenaktualisierung auslösen und in der App Spielplan, Tabelle, Live-Kachel und Spielerwerte ansehen.
 
 Nicht archivierte Module für andere Vereine (FC St. Gallen, St. Otmar) werden nicht mehr aktualisiert und gehören nicht zur Liste.
 

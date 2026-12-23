@@ -112,7 +112,9 @@ export function parseTables(html) {
     tables[group].push([esc(name), played, gf, ga, pts]);
     if (group === 'QHL') records[esc(name)] = [w, d, l];
   }
-  if (tables.QHL.length !== 10 || tables.EHL.length !== 4) throw Error('Unexpected table size');
+  // Nach der Gruppenphase zeigt die Homepage nur noch die QHL-Tabelle; `refresh` behält dann den letzten Gruppenstand.
+  if (tables.QHL.length !== 10 || ![0, 4].includes(tables.EHL.length)) throw Error('Unexpected table size');
+  if (!tables.EHL.length) delete tables.EHL;
   return {tables, teamRecords: records};
 }
 // Small embedded batches avoid oversized WordPress responses; transient failures get bounded retries.
@@ -283,7 +285,13 @@ export async function refresh(previous, supplied = {}, saveArticle) {
           }
       }
     ],
-    ['table', async () => Object.assign(next, parseTables(supplied.tableHtml || (await get('https://kadettensh.ch/'))))],
+    [
+      'table',
+      async () => {
+        const {tables, teamRecords} = parseTables(supplied.tableHtml || (await get('https://kadettensh.ch/')));
+        Object.assign(next, {tables: {...previous.tables, ...tables}, teamRecords});
+      }
+    ],
     [
       'news',
       async () => {
