@@ -11,6 +11,7 @@ import {normalizeReport, fitsGame, playerInReport, pct, fmtPct} from '../report.
 import {loadReportFor, ruleButton} from './bericht.js';
 import {positionArticleId} from '../wissen/positionen.js';
 import {SEASON} from '../season.js';
+import {playerNewsSection} from './spieler-news.js';
 
 const POSITION = pos => pos.replace(/^Rückraum mitte$/i, 'Rückraum Mitte').replace(/^Rückraum links$/i, 'Rückraum links');
 
@@ -244,6 +245,7 @@ export function renderSpieler({route, state, load, api, now, ui = {}}) {
           ])}<p class="fine pad-top">Quelle: EHF. Würfe und Einsätze liefert die EHF für diese Saison nicht verlässlich.</p></section>`
         : ''
     }
+    ${playerNewsSection(p, state.data?.stories)}
     ${
       p.facts.length
         ? html`<section class="sec" aria-labelledby="sp-steck">

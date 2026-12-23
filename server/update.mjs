@@ -1,5 +1,6 @@
 import {parsePlayerSeason, fetchPlayerSeason} from './shv.mjs';
 import {SEASON_YEARS, NEWS_FROM} from './season.mjs';
+import {playerMentions} from './player-news.mjs';
 import {fetchShop, parseShop} from './shop.mjs';
 const esc = s =>
   String(s ?? '')
@@ -207,6 +208,11 @@ async function news(old, supplied, saveArticle) {
         text: esc(plain(p.excerpt.rendered).split(' ').slice(0, limit).join(' ') + ' …'),
         date: p.date.slice(0, 10).split('-').reverse().join('.'),
         topics: newsTopics(p.categories),
+        // Kaderspieler im Artikel (News zum Spieler); ohne Volltext bleibt der letzte Stand.
+        players:
+          typeof p.content?.rendered === 'string'
+            ? playerMentions({title: p.title.rendered, content: p.content.rendered}).map(m => ({...m, s: esc(m.s)}))
+            : prior?.players || [],
         image:
           (prior?.image && !/^https?:/.test(prior.image) ? prior.image : null) ||
           (/^https:\/\/kadettensh\.ch\//.test(image || '') ? image : prior?.image || 'team.jpg'),
