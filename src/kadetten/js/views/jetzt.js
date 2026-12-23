@@ -344,7 +344,7 @@ export function renderJetzt({state, now, load, api, ui}) {
     ${
       own
         ? html`<section class="sec" aria-labelledby="j-saison">
-      ${sectionHead('Unsere Saison', '', '', 'j-saison')}<a class="card rowcard tile" href="#/statistik" aria-label="${`${own.rank}. Platz in der QHL, ${own.points ?? '–'} Punkte, ${own.played ?? '–'} Spiele`}"><span class="res big num">${own.rank}.</span><span class="grow"><span class="t">Platz in der QHL</span><span class="s">${own.points ?? '–'} Punkte · ${own.played ?? '–'} Spiele</span></span>${icon('go')}</a></section>`
+      ${sectionHead('Unsere Saison', '', '', 'j-saison')}<a class="card rowcard tile" href="#/statistik"><span class="res big num">${own.rank}.</span><span class="grow"><span class="t">Platz in der QHL</span><span class="s">${own.points ?? '–'} Punkte · ${own.played ?? '–'} Spiele</span></span>${icon('go')}</a></section>`
         : ''
     }
     ${

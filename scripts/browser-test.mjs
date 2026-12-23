@@ -117,6 +117,38 @@ test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link'
   await page.close();
 });
 
+test('Schmale Handys (320 px): keine Seite lässt sich seitlich schieben', async () => {
+  const page = await open('/');
+  await page.setViewportSize({width: 320, height: 640});
+  for (const route of [
+    '',
+    'news',
+    'saison',
+    'statistik',
+    'statistik/spieler',
+    'team',
+    'team/10',
+    'ich',
+    'ich/einstellungen',
+    'sammlung',
+    'shop'
+  ]) {
+    await page.evaluate(h => (location.hash = '#/' + h), route);
+    await page.waitForTimeout(250);
+    if (route === 'statistik/spieler') await page.waitForSelector('.tbl-scroll.edge table');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(over <= 0, `#/${route}: ${over} px zu breit`);
+    if (route === 'ich/einstellungen') {
+      const cut = await page.evaluate(() => {
+        const title = document.querySelector('h1.band-t');
+        return title.scrollWidth - title.clientWidth;
+      });
+      assert.ok(cut <= 0, `Titel «Einstellungen»: ${cut} px abgeschnitten`);
+    }
+  }
+  await page.close();
+});
+
 test('Navigation: Tab «Ich» und Wissen in Mein Bereich', async () => {
   const page = await open('/');
   await page.click('nav.nav a[href="#/ich"]');

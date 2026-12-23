@@ -52,7 +52,11 @@ test('Fünf Tabs: Start, Spiele, Tabelle, Kader, Ich; Verein über das Wappen', 
   );
   const d = doc(nav('statistik'));
   assert.equal(d.querySelectorAll('a[aria-label]').length, 5);
-  assert.equal(d.querySelector('a[href="#/ich"]').getAttribute('aria-label'), 'Mein Bereich');
+  assert.equal(
+    d.querySelector('a[href="#/ich"]').getAttribute('aria-label'),
+    'Ich: Mein Bereich',
+    'sichtbarer Text steht im Namen (Sprachsteuerung)'
+  );
   assert.equal(d.querySelector('[aria-current="page"]').getAttribute('href'), '#/statistik');
   assert.equal(d.querySelectorAll('a svg').length, 5, 'jeder Tab hat ein Symbol und eine sichtbare Beschriftung');
   assert.equal(d.querySelectorAll('a span').length, 5);
