@@ -333,6 +333,7 @@
 .vote-confirm { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: var(--s-3) 0; background: var(--c-bg); }
 .vote-confirm .btn { min-height: 52px; font-size: var(--fs-lead); }
 @media (max-width: 370px) { .vote-player { gap: var(--s-2); } .pk { min-width: 72px; padding: 0 var(--s-3); } .band-t { font-size: 68px; } .band-home .band-t { font-size: 80px; } }
+@media (max-width: 340px) { .band-sub .band-t.sm { font-size: 46px; } }
 
 /* Kader: Filter und Raster wie in den Skizzen; Verein: Zahlen, Wurzeln, Hallenfoto, Verweise */
 .stats.big { padding: 0; }

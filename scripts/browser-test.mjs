@@ -138,6 +138,13 @@ test('Schmale Handys (320 px): keine Seite lässt sich seitlich schieben', async
     if (route === 'statistik/spieler') await page.waitForSelector('.tbl-scroll.edge table');
     const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(over <= 0, `#/${route}: ${over} px zu breit`);
+    if (route === 'ich/einstellungen') {
+      const cut = await page.evaluate(() => {
+        const title = document.querySelector('h1.band-t');
+        return title.scrollWidth - title.clientWidth;
+      });
+      assert.ok(cut <= 0, `Titel «Einstellungen»: ${cut} px abgeschnitten`);
+    }
   }
   await page.close();
 });
