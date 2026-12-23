@@ -20,6 +20,7 @@ import {createSharing} from './controllers/sharing.js';
 import {createPushController} from './controllers/push.js';
 import {createShop} from './controllers/shop.js';
 import {createVideo} from './controllers/video.js';
+import {createNews} from './controllers/news.js';
 import {renderJetzt, renderNews} from './views/jetzt.js';
 import {renderSpiel} from './views/spiel.js';
 import {renderSaison} from './views/saison.js';
@@ -49,6 +50,8 @@ const ui = {
   voteSelections: {},
   voteGame: '',
   calendarUrl: '',
+  newsSearch: false,
+  newsQuery: '',
   pushFavourite: false
 };
 
@@ -75,6 +78,7 @@ const controllers = [
   createSharing(ctx),
   createShop(ctx),
   createVideo(ctx),
+  createNews(ctx),
   pushController
 ];
 

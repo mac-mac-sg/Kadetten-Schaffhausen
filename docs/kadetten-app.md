@@ -182,11 +182,12 @@ Alle Bereiche sind aufgebaut (`src/kadetten/js/views/`):
 | Team | Kader nach Position mit Fotos; Spielerprofil mit Saisonwerten, Steckbrief, Lieblingsspieler | `data/squad.js`, `playerSeason` |
 | Verein | Titelzahlen mit Jahren, Geschichte mit Archivbildern, Heimhalle | `data/club.js` |
 | Ich | Push (30 Min. vorher, Anpfiff, Halbzeit, Endresultat) über den bestehenden Dienst, Meine Spiele, Lieblingsspieler, Kalenderdatei (.ics, auf dem Gerät erzeugt), Darstellung, App installieren | `/api/push/*` (bestehend), lokal |
-| News | Liste und Artikel mit Volltext; Artikel-HTML wird von `sanitize.js` bereinigt (nur erlaubte Elemente, nur HTTPS) | `/api/articles` |
+| News | Newscenter mit Filtern und Artikel mit Volltext; Artikel-HTML wird von `sanitize.js` bereinigt (nur erlaubte Elemente, nur HTTPS) | `/api/data` (stories), `/api/articles` |
 
 Abweichungen vom Seitenaufbau, weil Daten fehlen (nichts wird erfunden):
 - **Ticket-Link** und **«Wo läuft das Spiel?»** erscheinen erst, wenn der Club die Angaben liefert (Offene Punkte).
 - **Kalender-Abo** ist vorerst eine Kalenderdatei zum Herunterladen; ein abonnierbarer Kalender braucht einen zusätzlichen Endpunkt.
+- **Newscenter** (`js/news.js`, `controllers/news.js`): Der Datendienst übernimmt die Kategorien der Vereinshomepage als `story.topics` (`server/update.mjs`, `NEWS_CATEGORY_TOPICS`): 1. Mannschaft (`mannschaft`) mit den Wettbewerben QHL (`qhl`), European League (`europacup`, auch Champions League) und Cup (`cup`, auch Supercup), Espoirs, Frauen (Frauen und Frauen SPL2), Nachwuchs (Junioren U5 bis U19, FU14, FU16) und Nati. Beiträge ohne Bereich (z. B. Polysport) erscheinen nur unter «Alle». Die Teams stehen als scrollbare Reihe, unter «1. Mannschaft» die Wettbewerbe; jeder Bereich hat seinen Aufmacher, die Zeilen nennen Wettbewerb oder Team vor dem Datum. Ohne Auswahl startet die Seite auf der 1. Mannschaft; die zuletzt gewählte bleibt gespeichert (`v2:newsFilter`). Adressen `#/news/<bereich>`; ein Filterwechsel ersetzt den Verlaufseintrag. Die Lupe im Kopfband öffnet die Suche über Titel und Anriss aller News im Gerät (ohne Umlaute, alle Wörter müssen vorkommen). Datenstände ohne `topics` zeigen die bisherige Liste ohne Filter und Suche.
 - **Push «News»** gibt es im bestehenden Dienst nicht; angeboten werden die vier Spielhinweise.
 - **QHL-Vereinskarte** und **letzte Spiele je Spieler** sind nicht enthalten (Karte braucht Kartenkacheln eines Drittanbieters; Spielerwerte je Spiel nur aus einzelnen Berichten).
 - **Playoff-Linie** in der Tabelle entfällt, solange der Modus nicht in den Daten steht.
