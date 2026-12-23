@@ -6,6 +6,7 @@ import {html} from '../text.js';
 import {quizTeaser} from './quiz.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
+import {NEWS_TEAMS, NEWS_COMPS, newsTeam, hasTopics, filterStories, topicLabel, searchText, matchesQuery, readNewsFilter} from '../news.js';
 import {
   jetztState,
   countdown,
@@ -358,29 +359,71 @@ export function renderJetzt({state, now, load, api, ui}) {
     ${offline}`;
 }
 
-export function renderNews({state}) {
-  const stories = (state.data?.stories || []).slice(0, 40);
+export function renderNews({state, route, ui}) {
+  const all = state.data?.stories || [];
+  const centre = hasTopics(all);
+  const search = centre && ui?.newsSearch;
+  const filter = centre ? route?.filter || readNewsFilter() : 'alle';
+  const stories = search ? [] : filterStories(all, filter).slice(0, 40);
   const [lead, ...rest] = stories,
-    image = lead && storyImage(lead);
-  return html`${topBar('News', 'Aus dem Verein')}
+    image = lead && storyImage(lead),
+    label = lead && centre ? topicLabel(lead, filter) : '';
+  const action = centre
+    ? html`<button type="button" class="icb${search ? ' on' : ''}" data-news-search aria-pressed="${String(!!search)}" aria-label="News durchsuchen">${icon('search', 22)}</button>`
+    : '';
+  const outro = html`<section class="sec">
+      ${listRow({title: 'Alle Vereinsnews auf kadettensh.ch', end: icon('ext'), link: 'https://kadettensh.ch/news/'})}</section>`;
+  if (search) return html`${topBar('News', 'Aus dem Verein', action)}${newsSearch(all, ui.newsQuery || '')}${outro}`;
+  return html`${topBar('News', 'Aus dem Verein', action)}
+    ${centre ? newsFilters(filter) : ''}
     ${
       lead
-        ? html`<section class="sec after-band" aria-label="Aufmacher">
+        ? html`<section class="sec${centre ? '' : ' after-band'}" aria-label="Aufmacher">
       <a class="lead-story${image ? '' : ' no-photo'}" href="${href.artikel(lead.id)}">${
         image ? html`<img src="${image}" alt="" width="800" height="520" decoding="async" fetchpriority="high">` : ''
-      }<span class="lead-copy"><span class="story-date">${lead.date}</span><h2>${lead.title}</h2>
+      }<span class="lead-copy"><span class="story-date">${label ? label + ' · ' : ''}${lead.date}</span><h2>${lead.title}</h2>
       </span></a></section>`
         : ''
     }
-    <section class="sec${lead ? '' : ' after-band'}">
+    <section class="sec${lead || centre ? '' : ' after-band'}">
       ${
         stories.length
           ? html`<div class="plain-list news-rows">
-      ${rest.map(storyRow)}</div>`
+      ${rest.map(s => storyRow(s, centre ? topicLabel(s, filter) : ''))}</div>`
           : state.data
-            ? notice('Noch keine News vorhanden.', 'doc')
+            ? notice(centre ? 'In diesem Bereich gibt es seit Saisonbeginn keine News.' : 'Noch keine News vorhanden.', 'doc')
             : loading()
       }</section>
-    <section class="sec">
-      ${listRow({title: 'Alle Vereinsnews auf kadettensh.ch', end: icon('ext'), link: 'https://kadettensh.ch/news/'})}</section>`;
+    ${outro}`;
 }
+
+/** Filter des Newscenters: Teams als scrollbare Reihe, unter «1. Mannschaft» die Wettbewerbe. Links ersetzen den Verlaufseintrag. */
+function newsFilters(filter) {
+  const team = newsTeam(filter);
+  const link = (key, text, on) =>
+    html`<a class="chip${on ? ' on' : ''}" href="${href.news(key)}"${on ? html` aria-current="page"` : ''}>${text}</a>`;
+  return html`<nav class="sec after-band news-filter" aria-label="News filtern">
+    <div class="chips news-teams">${NEWS_TEAMS.map(([key, text]) => link(key, text, key === team))}</div>
+    ${
+      team === 'mannschaft'
+        ? html`<div class="chips news-comps" aria-label="Wettbewerb">${[['mannschaft', 'Alle'], ...NEWS_COMPS].map(([key, text]) =>
+            link(key, text, key === filter)
+          )}</div>`
+        : ''
+    }</nav>`;
+}
+
+/** Suche im Gerät über Titel und Anriss aller News. Das Steuermodul blendet Zeilen beim Tippen ohne Neuzeichnen aus. */
+function newsSearch(all, query) {
+  const rows = all.map(s => ({s, text: searchText(s)}));
+  const hits = query.trim() ? rows.filter(r => matchesQuery(r.text, query)).length : rows.length;
+  return html`<section class="sec after-band news-search">
+    <label class="news-field"><span class="sr">Suchbegriff</span>${icon('search', 20)}<input type="search" data-news-query value="${query}" placeholder="Titel oder Anriss" autocomplete="off" enterkeyhint="search"></label>
+    <p class="fine" data-news-count aria-live="polite">${searchCount(hits, query)}</p>
+    <div class="plain-list news-rows">${rows.map(
+      ({s, text}) =>
+        html`<div data-q="${text}"${query.trim() && !matchesQuery(text, query) ? html` hidden` : ''}>${storyRow(s, topicLabel(s))}</div>`
+    )}</div></section>`;
+}
+export const searchCount = (hits, query) =>
+  query.trim() ? (hits ? `${hits} Treffer in Titel und Anriss · alle Teams` : 'Keine Treffer.') : `${hits} News · alle Teams`;

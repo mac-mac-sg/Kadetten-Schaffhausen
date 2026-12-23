@@ -156,6 +156,25 @@ export async function fetchNewsPosts(fetchFn = fetch) {
   }
   throw Error('News pagination limit');
 }
+// Kategorien der Vereinshomepage (WordPress-IDs) → Bereiche des Newscenters der App. Unbekannte IDs (z. B. Polysport)
+// ergeben keinen Bereich; solche Beiträge erscheinen in der App nur unter «Alle».
+export const NEWS_CATEGORY_TOPICS = {
+  1: ['mannschaft'],
+  2: ['mannschaft', 'qhl'],
+  5: ['mannschaft', 'europacup'],
+  14: ['mannschaft', 'europacup'],
+  9: ['mannschaft', 'cup'],
+  8: ['mannschaft', 'cup'],
+  7: ['espoirs'],
+  97: ['frauen'],
+  113: ['frauen'],
+  4: ['nachwuchs'],
+  ...Object.fromEntries([10, 11, 12, 13, 86, 87, 92, 93, 96, 123].map(id => [id, ['nachwuchs']])),
+  6: ['nati']
+};
+export const newsTopics = categories => [
+  ...new Set((Array.isArray(categories) ? categories : []).flatMap(id => NEWS_CATEGORY_TOPICS[id] || []))
+];
 async function news(old, supplied, saveArticle) {
   const posts = supplied || (await fetchNewsPosts());
   if (posts.length < old.length / 2) throw Error('Incomplete news');
@@ -187,6 +206,7 @@ async function news(old, supplied, saveArticle) {
         title: esc(title),
         text: esc(plain(p.excerpt.rendered).split(' ').slice(0, limit).join(' ') + ' …'),
         date: p.date.slice(0, 10).split('-').reverse().join('.'),
+        topics: newsTopics(p.categories),
         image:
           (prior?.image && !/^https?:/.test(prior.image) ? prior.image : null) ||
           (/^https:\/\/kadettensh\.ch\//.test(image || '') ? image : prior?.image || 'team.jpg'),

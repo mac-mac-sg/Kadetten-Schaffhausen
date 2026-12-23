@@ -1,5 +1,6 @@
 // Hash-Routen: statisches Hosting unter /v2/ braucht keine Server-Weiterleitungen.
 
+import {isNewsFilter} from './news.js';
 export const AREAS = [
   {id: 'jetzt', label: 'Start', href: '#/', icon: 'news'},
   {id: 'saison', label: 'Spiele', href: '#/saison', icon: 'saison'},
@@ -91,6 +92,8 @@ export function parseRoute(hash = '') {
     case 'match':
       return safeId(second) ? {area: 'saison', view: 'spiel', id: second} : {area: 'jetzt', view: 'jetzt'};
     case 'news':
+      // #/news/<filter> wählt einen Bereich des Newscenters; jede andere Kennung ist ein Artikel.
+      if (isNewsFilter(second)) return {area: 'jetzt', view: 'news', filter: second};
       return safeId(second) ? {area: 'jetzt', view: 'artikel', id: second} : {area: 'jetzt', view: 'news'};
     // Adressen der archivierten App Matchday (#season/…, #player/<Nummer>, #home), damit geteilte Links weiter passen.
     case 'season':
@@ -141,7 +144,7 @@ export const href = {
     (chapter && (chapter !== 'regeln' || id) ? '/' + chapter : '') +
     (id && id !== 'abwehr' ? '/' + encodeURIComponent(id) : ''),
   spiel: (id, tab) => '#/spiel/' + encodeURIComponent(id) + (tab ? '/' + tab : ''),
-  news: () => '#/news',
+  news: filter => '#/news' + (isNewsFilter(filter) ? '/' + filter : ''),
   artikel: id => '#/news/' + encodeURIComponent(id)
 };
 
@@ -219,6 +222,7 @@ export function switchesSibling(from, to) {
     b = parseRoute(norm(to));
   if (a.view === 'jetzt') return false;
   if (isRootHash(from) && isRootHash(to)) return true;
+  if (a.view === 'news' && b.view === 'news') return true;
   return (
     a.view === 'spiel' && b.view === 'spiel' && a.id === b.id && !['wahl', 'kurz'].includes(a.tab) && !['wahl', 'kurz'].includes(b.tab)
   );

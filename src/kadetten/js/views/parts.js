@@ -226,11 +226,12 @@ export const playerPhoto = number => (SQUAD.some(p => p.number === Number(number
 
 /** Nur Bilder über HTTPS; lokale Bildnamen der bisherigen App werden hier nicht mitgeliefert. */
 export const storyImage = story => (/^https:\/\//.test(story?.image || '') ? story.image : null);
-export function storyRow(story) {
+/** Newszeile; kicker: Team oder Wettbewerb vor dem Datum (Newscenter). */
+export function storyRow(story, kicker = '') {
   const image = storyImage(story);
   return listRow({
     title: story.title,
-    sub: story.date,
+    sub: kicker ? html`<b class="topic">${kicker}</b>${story.date}` : story.date,
     end: '',
     link: href.artikel(story.id),
     lead: image
