@@ -103,7 +103,7 @@ export function nav(active) {
   return html`<nav class="nav" aria-label="Hauptnavigation">
     ${AREAS.map(
       a =>
-        html`<a href="${a.href}" aria-label="${a.title || a.label}"${a.id === active ? html` class="on" aria-current="page"` : ''}>${icon(a.icon || a.id)}<span>${a.label}</span></a>`
+        html`<a href="${a.href}" aria-label="${a.title ? `${a.label}: ${a.title}` : a.label}"${a.id === active ? html` class="on" aria-current="page"` : ''}>${icon(a.icon || a.id)}<span>${a.label}</span></a>`
     )}</nav>`;
 }
 
@@ -160,7 +160,7 @@ export function heroCard({
     link && ticket
       ? html`<a class="hero-link cover" href="${link}" aria-label="${label || ''}"></a>${body}`
       : link
-        ? html`<a class="hero-link" href="${link}" aria-label="${label || ''}">${body}</a>`
+        ? html`<a class="hero-link" href="${link}">${body}${label ? html`<span class="sr">${label}</span>` : ''}</a>`
         : body
   }${actions}</div>`;
 }

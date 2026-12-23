@@ -16,6 +16,11 @@ test('Schweizer Stunde: Sommer- und Winterzeit, nur die sieben Aktualisierungsst
   assert.ok(!isUpdateTime(new Date('2026-12-01T16:20:00Z')), '17:20 Schweizer Zeit im Winter');
 });
 
+test('Workers Logs: Fehlermeldungen ja, kein Protokoll je Aufruf', () => {
+  const toml = fs.readFileSync('cloudflare/api/wrangler.toml', 'utf8');
+  assert.match(toml, /\[observability\.logs\]\nenabled = true\ninvocation_logs = false/);
+});
+
 test('Cron-Ausdruck des Workers deckt alle sieben Schweizer Zeiten in Sommer und Winter ab', () => {
   const toml = fs.readFileSync('cloudflare/api/wrangler.toml', 'utf8');
   const cron = toml.match(/crons = \["20 ([0-9,]+) \* \* \*"\]/);
