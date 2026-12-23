@@ -48,6 +48,7 @@ export function parseRoute(hash = '') {
         const nr = v => (/^\d{1,3}$/.test(v || '') ? v : null);
         return {area: 'team', view: 'vergleich', a: nr(parts[2]), b: nr(parts[3])};
       }
+      if (safeId(second) && parts[2] === 'news') return {area: 'team', view: 'spielernews', id: second};
       return safeId(second) ? {area: 'team', view: 'spieler', id: second} : {area: 'team', view: 'team'};
     case 'verein':
       return {area: 'team', view: 'verein', ...(VEREIN_TABS.includes(second) ? {tab: second} : {})};
@@ -124,6 +125,7 @@ export const href = {
   saison: tab => '#/saison' + (tab && tab !== 'spielplan' ? '/' + tab : ''),
   team: () => '#/team',
   spieler: id => '#/team/' + encodeURIComponent(id),
+  spielerNews: id => '#/team/' + encodeURIComponent(id) + '/news',
   vergleich: (a, b) => '#/team/vergleich' + (a ? '/' + encodeURIComponent(a) + (b ? '/' + encodeURIComponent(b) : '') : ''),
   verein: tab => '#/verein' + (tab ? '/' + tab : ''),
   ich: () => '#/ich',
@@ -180,6 +182,8 @@ export function parentHash(hash, origin = null) {
     case 'spieler':
     case 'vergleich':
       return href.team();
+    case 'spielernews':
+      return href.spieler(r.id);
     case 'verein':
       return r.tab ? href.verein() : href.team();
     case 'ich':

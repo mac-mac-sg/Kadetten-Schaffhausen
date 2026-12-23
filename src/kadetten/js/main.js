@@ -29,6 +29,7 @@ import {renderVerein} from './views/verein.js';
 import {renderIch} from './views/ich.js';
 import {renderDatenschutz} from './views/datenschutz.js';
 import {renderArtikel} from './views/artikel.js';
+import {renderSpielerNews} from './views/spieler-news.js';
 import {renderQuiz} from './views/quiz.js';
 import {renderStart} from './views/start.js';
 import {renderRueckblick} from './views/rueckblick.js';
@@ -92,6 +93,7 @@ const VIEWS = {
   statistik: renderSaison,
   team: renderTeam,
   spieler: renderSpieler,
+  spielernews: renderSpielerNews,
   vergleich: renderVergleich,
   verein: renderVerein,
   ich: renderIch,

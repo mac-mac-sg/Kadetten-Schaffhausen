@@ -274,6 +274,12 @@
 .news-rows .t { font-weight: 600; }
 .news-rows .topic { margin-right: 8px; font-size: var(--fs-micro); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-accent-text); }
 .news-filter .chips { margin: 0; }
+.news-rows .snip { display: block; margin-top: 4px; font-size: var(--fs-meta); line-height: 1.35; color: var(--c-text-muted); }
+.sp-news .lead-story.sm > img { aspect-ratio: 1.9; }
+.sp-news .lead-story.sm h3 { font-size: var(--fs-h3); }
+.sp-news .sp-news-rows { margin-top: var(--s-3); }
+.sp-news .sp-news-rows .snip { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sp-news .lead-story.sm > img { object-position: 50% 25%; }
 .news-filter .news-teams { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--s-4)); padding: 2px var(--s-4); }
 .news-teams::-webkit-scrollbar { display: none; }
 .news-teams .chip { flex: none; white-space: nowrap; }
