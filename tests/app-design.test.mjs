@@ -272,7 +272,7 @@ test('Verein nach Skizze: Titelzahlen, 1791-Karte, Hallenfoto und zwei Verweise;
   );
   assert.deepEqual(
     [...d.querySelectorAll('.stats.big .v')].map(v => v.textContent),
-    ['15', '11', '16']
+    ['15', '12', '16']
   );
   assert.equal(d.querySelector('.roots .yr').textContent, '1791');
   assert.match(d.querySelector('.roots p').textContent, /noch nicht die des Handballteams/);

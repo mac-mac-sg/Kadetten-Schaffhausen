@@ -5,7 +5,7 @@
 ## Redaktion und Quellen
 
 - Chronik und echte Archivaufnahmen: https://kadettensh.ch/geschichte/
-- Titeljahre der ersten Männermannschaft: offizielles Matchprogramm 2026/27, https://kadettensh.ch/wp-content/downloads/Matchprogramm_Kadetten_QHL.pdf (15 Meisterschaften, 11 Cupsiege, 16 Supercups). Die Supercup-Liste folgt dieser Ausgabe; ältere Ausgaben führen teils andere Kalenderjahre. Cupsieg «2026» = Saison 2025/26, Finale im Dezember 2025.
+- Titeljahre der ersten Männermannschaft: offizielles Matchprogramm 2026/27, https://kadettensh.ch/wp-content/downloads/Matchprogramm_Kadetten_QHL.pdf (15 Meisterschaften, 11 Cupsiege, 16 Supercups). Die Supercup-Liste folgt dieser Ausgabe; ältere Ausgaben führen teils andere Kalenderjahre. Cupsieg «2026» = Saison 2025/26, Finale im Dezember 2025. Cupsieg «2027» (der zwölfte) = Saison 2026/27, Final am 27.12.2026 gegen Handball Stäfa, 42:26 (SHV, Spiel 520276); im Matchprogramm noch nicht aufgeführt.
 - EHF-Cup-Final 2009/10: https://history.eurohandball.com/ec/ehfc/men/2009-10/round/7/Final – Finalist, kein Europacupsieg. Das Bild dieses Kapitels zeigt die Schweizer Meistermannschaft 2010, keinen Europacup-Pokal.
 - 1791 bezeichnet die Gründung des Kadettencorps, nicht die Handballmannschaft. Der Handballsport beginnt nach dem Zweiten Weltkrieg.
 

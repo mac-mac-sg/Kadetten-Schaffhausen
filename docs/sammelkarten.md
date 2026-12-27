@@ -12,14 +12,14 @@ Stand 14. November 2026. Konzept und Skizzen: Design-Canvas, Bretter «Mein Bere
 
 ## Karten
 
-113 feste Karten plus Momentkarten (eine je besuchtem Heimspiel).
+114 feste Karten plus Momentkarten (eine je besuchtem Heimspiel).
 
 | Art | Anzahl | Seltenheit | Inhalt |
 |---|---|---|---|
 | Kader | 21 | Standard | Aktueller Kader aus `data/squad.js`, Rückseite mit Steckbrief und QHL-Saisonwerten |
 | Geschichte | 8 | Standard | Kapitel aus `data/club.js` |
 | Orte | 4 | Standard | BBC Arena, Zelt der Messe Frauenfeld, Kleinfeld im Freien, Kadetten-Hütte |
-| Titel | 27 | Spezial | 15 Meistertitel, 11 Cupsiege, Supercup-Rekord |
+| Titel | 28 | Spezial | 15 Meistertitel, 12 Cupsiege, Supercup-Rekord |
 | Spiele | 13 | Spezial | Legendäre Spiele 1974 bis 2017 |
 | Legenden | 21 | Legende | Ehemalige Spieler und das «Meister-Trikot» (Torhütertrikot Nr. 1, KI-generierte Illustration in `assets/karten/`) |
 | Trainer | 11 | Legende | Von Giorgio Behr (1970er) bis Jonas Wille (2026/27) |
@@ -48,6 +48,7 @@ Bewusst nicht: Tauschen, Doppelte einlösen, Fan-Ranking, Kauf. «Ich war in der
 Jede Aussage auf einer Karte stützt sich auf mindestens eine dieser Quellen (Kürzel im Feld `src`). Was eine Quelle nicht sagt, steht nicht auf der Karte.
 
 - `ks`: https://kadettensh.ch/geschichte/ (Vereinsgeschichte, Wall of Fame, Archivbilder unter `wp-content/uploads/2025/12/`). Grundlage für frühe Jahre, Trainer bis 2010, Präsidenten und Orte.
+- `shv`: Resultat des Schweizerischen Handball-Verbands, Spiel 520276 (Cupfinal 27.12.2026, Kadetten – Stäfa 42:26), https://www.handball.ch/de/matchcenter/spiele/520276.
 - `mp`: Matchprogramm 2026/27, https://kadettensh.ch/wp-content/downloads/Matchprogramm_Kadetten_QHL.pdf (Titeljahre, Staff 2026/27, Vorwort von Giorgio Behr und Jonas Wille).
 - `ki`: KI-generierte Illustration (nur Bild, keine Angaben aus der Illustration übernommen)
 - `wp`: Wikipedia (de), Artikel «Kadetten Schaffhausen» (Europacup-Resultate 1993 bis 2017, Saisonrückblick, ehemalige Spieler), «BBC Arena» und die Personenartikel der Legenden und Trainer (Stationen und Titel mit den Kadetten).

@@ -39,7 +39,7 @@ test('Kartenstapel: über 100 Karten, eindeutige IDs, jede Art mit Seltenheit, P
   }
   for (const c of FIXED_CARDS) assert.ok(c.text && c.src, c.id);
   assert.equal(DECK.filter(c => c.id.startsWith('m-')).length, 15);
-  assert.equal(DECK.filter(c => c.id.startsWith('c-')).length, 11);
+  assert.equal(DECK.filter(c => c.id.startsWith('c-')).length, 12);
 });
 
 test('Kartentexte: Titeljahre wie im Trophäenschrank, keine erfundenen Superlative', async () => {
