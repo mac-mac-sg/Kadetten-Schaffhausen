@@ -4,6 +4,7 @@ import {OWN_TEAM, outcome, shortTeam, standings, ownGames, hasScore, kickoff} fr
 import {isOwn, scorers, displayName} from './match.js';
 import {flow, pct} from './report.js';
 import {tipPoints} from './moments.js';
+import {competitionName} from './cup.js';
 
 const RESULT = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
 
@@ -18,7 +19,7 @@ export function shortCards({game, report = null, goals = [], tables = null, game
       kicker: RESULT[result] || 'Endresultat',
       figure: `${game.score[0]}:${game.score[1]}`,
       title: `${shortTeam(game.home)} – ${shortTeam(game.away)}`,
-      text: Array.isArray(half) && half.every(Number.isInteger) ? `Halbzeit ${half[0]}:${half[1]}` : game.league || ''
+      text: Array.isArray(half) && half.every(Number.isInteger) ? `Halbzeit ${half[0]}:${half[1]}` : competitionName(game)
     }
   ];
   const f = goals.length ? flow(goals) : null;

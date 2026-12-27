@@ -25,14 +25,18 @@ export function preScore({game, data, oppForm}) {
   return score && {...score, opponent, ownForm, oppForm: oppForm || []};
 }
 
-const bar = (p, cup) =>
-  html`<span class="gs-bar" role="img" aria-label="${cup ? `Weiterkommen ${p[0]} %, Ausscheiden ${p[2]} %` : `Sieg ${p[0]} %, Unentschieden ${p[1]} %, Niederlage ${p[2]} %`}"><i class="w" data-style="${'flex:' + p[0]}"></i>${
-    cup ? '' : html`<i class="d" data-style="${'flex:' + p[1]}"></i>`
+/** Cuprunde, in der ein Sieg weiterführt (Final und Spiel um Platz 3 nicht). */
+const onward = s => Boolean(s.cup) && !['final', 'platz3', 'final4'].includes(s.stage);
+const bar = (p, s) =>
+  html`<span class="gs-bar" role="img" aria-label="${onward(s) ? `Weiterkommen ${p[0]} %, Ausscheiden ${p[2]} %` : s.cup ? `Sieg ${p[0]} %, Niederlage ${p[2]} %` : `Sieg ${p[0]} %, Unentschieden ${p[1]} %, Niederlage ${p[2]} %`}"><i class="w" data-style="${'flex:' + p[0]}"></i>${
+    s.cup ? '' : html`<i class="d" data-style="${'flex:' + p[1]}"></i>`
   }<i class="l" data-style="${'flex:' + p[2]}"></i></span>
   <span class="gs-leg" aria-hidden="true">${
-    cup
+    onward(s)
       ? html`<span>Weiterkommen ${p[0]} %</span><span>Ausscheiden ${p[2]} %</span>`
-      : html`<span>Sieg ${p[0]} %</span><span>Remis ${p[1]} %</span><span>Niederlage ${p[2]} %</span>`
+      : s.cup
+        ? html`<span>Sieg ${p[0]} %</span><span>Niederlage ${p[2]} %</span>`
+        : html`<span>Sieg ${p[0]} %</span><span>Remis ${p[1]} %</span><span>Niederlage ${p[2]} %</span>`
   }</span>`;
 
 /** Vorschau: Siegchance, Balken und die Gründe dahinter. */
@@ -42,11 +46,11 @@ export function gewinnCard(score) {
   const opp = shortTeam(score.opponent);
   return html`<section class="sec" aria-labelledby="g-score">${sectionHead('Kadetten-Gewinnscore', '', '', 'g-score')}
     <div class="card gscore">
-      <p class="gs-big"><b class="num">${p[0]} %</b><span>${score.cup ? 'Weiterkommen' : 'Siegchance'}</span></p>
-      ${bar(p, score.cup)}
+      <p class="gs-big"><b class="num">${p[0]} %</b><span>${onward(score) ? 'Weiterkommen' : 'Siegchance'}</span></p>
+      ${bar(p, score)}
       <details class="more-card gs-more" id="g-score-more"><summary>So gerechnet</summary>
       <dl class="gs-why">
-        <div><dt>Heimvorteil</dt><dd>${score.home > 0 ? 'Kadetten' : opp} +${String(Math.abs(score.home)).replace('.', ',')} Tore</dd></div>
+        <div><dt>Heimvorteil</dt><dd>${score.home ? `${score.home > 0 ? 'Kadetten' : opp} +${String(Math.abs(score.home)).replace('.', ',')} Tore` : 'keiner, neutraler Ort'}</dd></div>
         <div><dt>Stärke (Tordifferenz je Spiel)</dt><dd class="num">${signed(score.strength[0])} zu ${signed(score.strength[1])}</dd></div>
         ${
           score.ownForm.length >= 3 && score.oppForm.length >= 3
@@ -73,10 +77,10 @@ export function gewinnLive(pre, match, game) {
     delta = p[0] - start;
   return html`<section class="sec" aria-labelledby="g-score">${sectionHead('Gewinnscore live', '', '', 'g-score')}
     <div class="card gscore">
-      <p class="gs-big"><b class="num">${p[0]} %</b><span>${now.cup ? 'Weiterkommen' : 'Siegchance'}</span>${
+      <p class="gs-big"><b class="num">${p[0]} %</b><span>${onward(now) ? 'Weiterkommen' : 'Siegchance'}</span>${
         delta ? html`<em class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} seit Anpfiff</em>` : ''
       }</p>
-      ${bar(p, now.cup)}
+      ${bar(p, now)}
       <p class="fine">Vor dem Spiel ${start} %. Der Vorsprung zählt voll, die Erwartung nur noch für die Restzeit.</p>
     </div></section>`;
 }

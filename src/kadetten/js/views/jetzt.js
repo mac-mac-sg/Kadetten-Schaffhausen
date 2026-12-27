@@ -1,6 +1,6 @@
 // «Jetzt»: richtet sich nach dem Spieltag (Alltag, Spieltag, Live, Nachspiel).
 import {recapTeaser} from './rueckblick.js';
-import {final4FollowUp} from '../cup.js';
+import {final4FollowUp, competitionName} from '../cup.js';
 import {storyTeaser} from './story.js';
 import {html} from '../text.js';
 import {quizTeaser} from './quiz.js';
@@ -51,12 +51,12 @@ import {
 } from './parts.js';
 
 const venueName = game => venueShort(game?.venue);
-const metaLine = (game, now) => [dayLabel(game, now) || 'Heute', game.league, venueName(game)].filter(Boolean).join(' · ');
+const metaLine = (game, now) => [dayLabel(game, now) || 'Heute', competitionName(game), venueName(game)].filter(Boolean).join(' · ');
 export const shareText = game =>
   hasScore(game)
     ? `${shortTeam(game.home)} – ${shortTeam(game.away)} ${game.score[0]}:${game.score[1]}${
         Array.isArray(game.half) && game.half.every(Number.isInteger) ? ` (${game.half[0]}:${game.half[1]})` : ''
-      } · ${game.league}`
+      } · ${competitionName(game)}`
     : '';
 function liveFoot(game, state) {
   const time = hasScore(game) ? liveScoreTime(state, game) : null;
@@ -70,7 +70,7 @@ function liveFoot(game, state) {
 
 export function liveHero(match, game, state, link = true) {
   return heroCard({
-    meta: [match.league || game?.league, venueName(game)].filter(Boolean).join(' · '),
+    meta: [game?.cupStage ? competitionName(game) : match.league || game?.league, venueName(game)].filter(Boolean).join(' · '),
     pill: [match.phase, match.clock].filter(Boolean).join(' · ') || 'Live',
     live: true,
     home: game?.home || match.home,
@@ -110,7 +110,7 @@ export function previewHero(game, now, {link = true, actions = '', status = null
   return heroCard({
     ticket: tickets ? {url: tickets, label: `Tickets für ${shortTeam(game.home)} – ${shortTeam(game.away)} kaufen (externe Seite)`} : null,
     // Mit Ticket-Marke ohne Halle: Heimspiele sind in der BBC Arena, und die Kopfzeile bleibt einzeilig.
-    meta: tickets ? [dayLabel(game, now) || 'Heute', game.league].filter(Boolean).join(' · ') : metaLine(game, now),
+    meta: tickets ? [dayLabel(game, now) || 'Heute', competitionName(game)].filter(Boolean).join(' · ') : metaLine(game, now),
     pill: countdown(kickoff(game), now),
     home: game.home,
     away: game.away,
@@ -125,8 +125,8 @@ export function previewHero(game, now, {link = true, actions = '', status = null
 /** Kleine Spielkarte «Nächstes Spiel» nach dem Spiel: dasselbe Muster wie die grosse Karte oben (Wappen, Anpfiff, Wappen). */
 export function nextGameCard(game, now) {
   const own = isOwn(game.home) || isOwn(game.away);
-  const place = own ? (isOwn(game.home) ? 'Heim' : 'auswärts') : '';
-  const meta = [dayLabel(game, now), game.league, place].filter(Boolean).join(' · ');
+  const place = own && !game.cupStage ? (isOwn(game.home) ? 'Heim' : 'auswärts') : '';
+  const meta = [dayLabel(game, now), competitionName(game), place].filter(Boolean).join(' · ');
   const label = `Nächstes Spiel: ${shortTeam(game.home)} – ${shortTeam(game.away)}, ${meta}, ${game.time || ''} Uhr`;
   return html`<a class="card nextcard" href="${href.spiel(game.id)}" aria-label="${label}">
     <span class="meta"><span>${meta}</span><span class="pill">${countdown(kickoff(game), now)}</span></span>
@@ -229,7 +229,8 @@ function matchdayStats(game, data) {
   if (competition === 'Cup') {
     const round = String(game.round || '').trim();
     const cupSeason = game.date >= '2026-07-01' && game.date < '2027-07-01' && /^Mobiliar-Cup M$/i.test(game.league);
-    const label = (cupSeason && CUP_ROUNDS_2026[round]) || (/\p{L}/u.test(round) ? round : null);
+    const label =
+      (game.cupStage && competitionName(game)) || (cupSeason && CUP_ROUNDS_2026[round]) || (/\p{L}/u.test(round) ? round : null);
     return html`<section class="sec" aria-labelledby="j-lage">${head}
       <div class="card list">${listRow({title: label || game.league, sub: label ? game.league : '', end: ''})}${
         recent.length ? listRow({title: formLabel, end: formRow(recent, true)}) : ''

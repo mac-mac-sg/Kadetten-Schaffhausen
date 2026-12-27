@@ -7,7 +7,7 @@ import {pct as reportPct} from './report.js';
 import {progress} from './sammeln.js';
 import {SQUAD} from '../data/squad.js';
 import {SEASON} from './season.js';
-import {final4FollowUp, cupRun} from './cup.js';
+import {final4FollowUp, cupRun, competitionName} from './cup.js';
 
 /** Ganze Prozent (null ohne Grundlage); rechnet mit der gemeinsamen Funktion aus report.js. */
 const pct = (part, whole) => {
@@ -99,7 +99,7 @@ export function gameOfSeason(games) {
     kind: pick.kind,
     deficit: pick.deficit,
     date: g.date,
-    league: g.league || '',
+    league: competitionName(g),
     home: shortTeam(g.home),
     away: shortTeam(g.away),
     score: g.score,
@@ -117,7 +117,7 @@ export function recap({data, now, visited = [], tips = {}, live = [], answers = 
   const games = data?.games || [];
   const own = played(games, now);
   const sum = seasonSummary({games, visited, tips, now});
-  const homePlayed = own.filter(g => g.home === OWN_TEAM).length;
+  const homePlayed = own.filter(g => g.home === OWN_TEAM && !g.cupStage).length;
   const half = Boolean(winterBreak(games, now));
   const cup = cupRun(games, now, visited);
   const slides = [{id: 'intro', season: SEASON, half, trophy: cup?.result === 'sieger'}];
@@ -192,7 +192,7 @@ export function recap({data, now, visited = [], tips = {}, live = [], answers = 
   });
 
   // Halbzeit: Heimspiele in der Halle und die dort gesehenen Kadetten-Tore (nur mit mindestens einem Hallenbesuch).
-  const homeGames = own.filter(g => g.home === OWN_TEAM).slice(-14);
+  const homeGames = own.filter(g => g.home === OWN_TEAM && !g.cupStage).slice(-14);
   const wasThere = g => visited.includes(String(g.id));
   if (half && homeGames.some(wasThere)) {
     const seenGames = homeGames.filter(wasThere);
