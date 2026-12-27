@@ -35,6 +35,10 @@
 .schedule-tools .sec { margin-top: var(--s-2); }
 .next-wrap { position: relative; margin: 0 calc(-1 * var(--s-4)); padding: var(--s-2) var(--s-4) 0 var(--s-5); background: var(--c-highlight); border-top: 1px solid var(--c-line); }
 .next-wrap::before, .tbl-real tr.me td:first-child::before, .stripe-edge::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: repeating-linear-gradient(120deg, var(--c-accent) 0 3px, var(--c-ink) 3px 6px); }
+/* Als erste oder letzte Zeile folgt die Markierung den runden Ecken der Karte (innen, also ohne deren 1 px Rand). */
+.next-wrap:first-child, .next-wrap:last-child { overflow: hidden; }
+.next-wrap:first-child { border-top-left-radius: calc(var(--r-card) - 1px); border-top-right-radius: calc(var(--r-card) - 1px); }
+.next-wrap:last-child { border-bottom-left-radius: calc(var(--r-card) - 1px); border-bottom-right-radius: calc(var(--r-card) - 1px); }
 .next-wrap .rl { border-top: 0; }
 /* Der Pfeil steht in der Mitte des ganzen Blocks (Etikett und Zeile), nicht nur der Zeile. */
 .next-wrap .rl > .icon:last-child { position: absolute; right: var(--s-4); top: 50%; transform: translateY(-50%); }
