@@ -963,3 +963,15 @@ test('Teamvergleich: rote Karte aus den Spielerwerten des SHV zählt als Disqual
   assert.ok(row, 'Zeile erscheint, sobald eine rote Karte gemeldet ist');
   assert.deepEqual([row.home, row.away], [0, 1]);
 });
+
+test('Nächstes Spiel als erste oder letzte Zeile: Markierung folgt den runden Ecken der Karte', () => {
+  const views = read('src/kadetten/css/views.css');
+  assert.match(views, /\.next-wrap:first-child, \.next-wrap:last-child \{ overflow: hidden; \}/);
+  for (const [zeile, ecken] of [
+    ['first', ['top-left', 'top-right']],
+    ['last', ['bottom-left', 'bottom-right']]
+  ]) {
+    const rule = views.match(new RegExp(`\\.next-wrap:${zeile}-child \\{ (border-[^}]+) \\}`))?.[1] || '';
+    for (const ecke of ecken) assert.ok(rule.includes(`border-${ecke}-radius: calc(var(--r-card) - 1px)`), `${zeile}: ${ecke}`);
+  }
+});
