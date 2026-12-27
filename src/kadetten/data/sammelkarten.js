@@ -8,7 +8,7 @@
 
 const WALL = 'https://kadettensh.ch/wp-content/uploads/2025/12/';
 
-// Titeljahre laut Matchprogramm 2026/27 (wie data/club.js). Archivbilder nur, wo der Dateiname Jahr und Titel nennt.
+// Titeljahre laut Matchprogramm 2026/27 (wie data/club.js); Cupsieg 2027 (Saison 2026/27) laut SHV-Resultat vom 27.12.2026. Archivbilder nur, wo der Dateiname Jahr und Titel nennt.
 const MEISTER_BILDER = {
   2005: 'Meister_2005_B_DL.jpg',
   2006: 'Meister_2006_B_DL.jpg',
@@ -30,10 +30,11 @@ const MEISTER_TEXT = {
 const CUP_TEXT = {
   1999: 'Der erste nationale Pokal. Trainer war Matjaž Tominec.',
   2004: 'Cupsieg in der ersten Saison von Trainer Goran Perkovac.',
-  2026: 'Der elfte Cupsieg, Saison 2025/26, Final im Dezember 2025. Rekord im Schweizer Cup.'
+  2026: 'Der elfte Cupsieg, Saison 2025/26, Final im Dezember 2025.',
+  2027: 'Der zwölfte Cupsieg, Saison 2026/27: 42:26 im Final gegen Handball Stäfa am 27. Dezember 2026 in Kriens. Rekord im Schweizer Cup.'
 };
 const MEISTER = [2005, 2006, 2007, 2010, 2011, 2012, 2014, 2015, 2016, 2017, 2019, 2022, 2023, 2024, 2025];
-const CUP = [1999, 2004, 2005, 2007, 2008, 2011, 2014, 2016, 2021, 2024, 2026];
+const CUP = [1999, 2004, 2005, 2007, 2008, 2011, 2014, 2016, 2021, 2024, 2026, 2027];
 
 const titel = [
   ...MEISTER.map((year, i) => ({
@@ -54,7 +55,7 @@ const titel = [
     big: String(year),
     text: CUP_TEXT[year] || `Cupsieger ${year}, Cupsieg Nummer ${i + 1}.`,
     image: CUP_BILDER[year] ? WALL + CUP_BILDER[year] : null,
-    src: 'mp'
+    src: year === 2027 ? 'shv' : 'mp'
   })),
   {
     id: 's-16',
@@ -619,6 +620,7 @@ export const SOURCES = {
   ks: 'kadettensh.ch, Geschichte',
   kader: 'kadettensh.ch, Spielerprofile',
   mp: 'Matchprogramm 2026/27',
+  shv: 'Schweizerischer Handball-Verband',
   wp: 'Wikipedia',
   ehf: 'EHF-Archiv',
   ki: 'Illustration, KI-generiert'

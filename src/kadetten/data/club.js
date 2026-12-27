@@ -37,7 +37,8 @@ export const TROPHIES = [
    2016,
    2021,
    2024,
-   2026
+   2026,
+   2027
   ]
  },
  {
@@ -131,12 +132,12 @@ export const HISTORY = [
  },
  {
   "id": "today",
-  "year": "2022–2026",
+  "year": "2022–2027",
   "nav": "Heute",
   "title": "Die Geschichte geht weiter.",
-  "text": "Vier Meisterschaften in Folge von 2022 bis 2025. Der elfte Cupsieg in der Saison 2025/26. Eine neue Generation trägt Orange weiter.",
+  "text": "Vier Meisterschaften in Folge von 2022 bis 2025. Cupsiege elf und zwölf in den Saisons 2025/26 und 2026/27. Eine neue Generation trägt Orange weiter.",
   "trophy": "cup",
-  "trophyYear": 2026,
+  "trophyYear": 2027,
   "image": "assets/team.webp",
   "caption": "Das aktuelle Team · kein historisches Titelbild"
  }

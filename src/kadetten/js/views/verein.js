@@ -46,7 +46,7 @@ function titel() {
         <p class="years num">${t.years.join(' · ')}</p>
         </details>`
       )}
-      <p class="fine pad-top">Quelle: offizielles Matchprogramm ${SEASON} der ersten Männermannschaft.</p>
+      <p class="fine pad-top">Quelle: offizielles Matchprogramm ${SEASON} der ersten Männermannschaft; Cupsieg 2027 (Saison 2026/27): Resultat des SHV vom 27. Dezember 2026.</p>
     </section>`;
 }
 
