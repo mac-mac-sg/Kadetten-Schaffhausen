@@ -3,6 +3,7 @@
 
 import {zurichParts} from './logic.js';
 import {cleanTeam} from './match.js';
+import {withCupStages} from './cup.js';
 import {storage as safeStorage} from './storage.js';
 
 export const SNAPSHOT_KEY = 'v2:app-snapshot';
@@ -11,12 +12,14 @@ export function validSnapshot(data) {
   return Boolean(data && Array.isArray(data.games) && data.games.length > 0 && data.tables && typeof data.tables === 'object');
 }
 
+const prepared = data => ({...data, games: withCupStages(data.games)});
+
 export function createStore({api, storage = safeStorage(), now = () => Date.now()}) {
   const listeners = new Set();
   const state = {data: null, savedAt: null, dataError: null, live: null, liveAt: null, liveError: null};
   try {
     const saved = JSON.parse(storage?.getItem(SNAPSHOT_KEY) || 'null');
-    if (validSnapshot(saved?.data)) Object.assign(state, {data: saved.data, savedAt: saved.savedAt || null});
+    if (validSnapshot(saved?.data)) Object.assign(state, {data: prepared(saved.data), savedAt: saved.savedAt || null});
   } catch {}
   const emit = () => listeners.forEach(fn => fn(state));
   const extras = new Map();
@@ -59,7 +62,7 @@ export function createStore({api, storage = safeStorage(), now = () => Date.now(
       try {
         const data = await api.data();
         if (!validSnapshot(data)) throw Error('Unvollständiger Datenstand');
-        Object.assign(state, {data, savedAt: now(), dataError: null});
+        Object.assign(state, {data: prepared(data), savedAt: now(), dataError: null});
         try {
           storage?.setItem(SNAPSHOT_KEY, JSON.stringify({savedAt: state.savedAt, data}));
         } catch {}

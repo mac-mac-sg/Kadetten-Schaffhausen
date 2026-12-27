@@ -1,5 +1,6 @@
 // Kalenderdatei (iCalendar, RFC 5545) mit den kommenden Kadetten-Spielen. Entsteht auf dem Gerät, ohne Dienst.
 import {OWN_TEAM, ownGames, hasScore, kickoff, GAME_DURATION} from './logic.js';
+import {competitionName} from './cup.js';
 
 const stamp = epoch =>
   new Date(epoch)
@@ -33,9 +34,9 @@ export function buildCalendar(games, now) {
       `DTSTAMP:${stamp(now)}`,
       `DTSTART:${stamp(start)}`,
       `DTEND:${stamp(start + GAME_DURATION)}`,
-      `SUMMARY:${escape(`${g.home} – ${g.away} (${g.league})`)}`,
+      `SUMMARY:${escape(`${g.home} – ${g.away} (${competitionName(g)})`)}`,
       `LOCATION:${escape(g.venue || '')}`,
-      `DESCRIPTION:${escape(home ? 'Heimspiel' : 'Auswärtsspiel')}`,
+      `DESCRIPTION:${escape(g.cupStage ? competitionName(g) : home ? 'Heimspiel' : 'Auswärtsspiel')}`,
       'END:VEVENT'
     );
   }

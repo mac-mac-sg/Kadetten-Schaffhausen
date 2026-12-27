@@ -59,12 +59,13 @@ export function gewinnscore({game, own, opp, ownForm = [], oppForm = []}) {
   if (sOwn === null || sOpp === null) return null;
   const cup = isSwissCup(game);
   const base = cup ? MODEL.cupHome : MODEL.home;
-  const home = isOwn(game.home) ? base : -base;
+  // Final4 im Cup: neutraler Ort, kein Heimvorteil.
+  const home = game.cupStage ? 0 : isOwn(game.home) ? base : -base;
   const fOwn = formValue(ownForm),
     fOpp = formValue(oppForm);
   const margin = (sOwn - sOpp) / 2 + home + MODEL.form * (fOwn - fOpp);
   const result = cup ? advance(chances(margin)) : chances(margin);
-  return {...result, cup, margin, home, strength: [sOwn, sOpp], form: [fOwn, fOpp]};
+  return {...result, cup, stage: game.cupStage || null, margin, home, strength: [sOwn, sOpp], form: [fOwn, fOpp]};
 }
 
 /** Pause zwischen den Halbzeiten: die Phase heisst «Halbzeit» oder «Pause», nicht «1. Halbzeit» oder «2. Halbzeit». */
@@ -90,7 +91,7 @@ export function liveScore(pre, match, game) {
   const lead = ownHome ? match.score[0] - match.score[1] : match.score[1] - match.score[0];
   const rest = Math.max(0, MODEL.length - minute) / MODEL.length;
   const live = chances(lead + pre.margin * rest, MODEL.sigma * Math.sqrt(rest));
-  return {...(pre.cup ? advance(live) : live), cup: Boolean(pre.cup), lead, minute};
+  return {...(pre.cup ? advance(live) : live), cup: Boolean(pre.cup), stage: pre.stage || null, lead, minute};
 }
 
 /**

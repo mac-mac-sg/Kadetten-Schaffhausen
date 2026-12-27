@@ -6,6 +6,7 @@ import {href} from '../router.js';
 import {outcome, shortTeam, hasScore} from '../logic.js';
 import {isOwn} from '../match.js';
 import {venueInfo} from './parts.js';
+import {competitionName, winStamp} from '../cup.js';
 
 const THEMES = ['or', 'bk', 'cr'];
 
@@ -54,7 +55,8 @@ export function storyHeadlineParts(game) {
   const v = venueInfo(game?.venue);
   const opp = shortTeam(isOwn(game.home) ? game.away : game.home);
   if (result === 'U') return ['Das', 'Remis', 'gegen', opp];
-  const what = result === 'S' ? ['Der', 'Sieg'] : ['Die', 'Niederlage'];
+  if (game.cupStage === 'final' && result === 'N') return ['Die', 'Niederlage', 'im', 'Cupfinal'];
+  const what = result === 'S' && game.cupStage === 'final' ? ['Der', 'Cupsieg'] : result === 'S' ? ['Der', 'Sieg'] : ['Die', 'Niederlage'];
   if (v?.home) return [...what, 'in der', 'BBC Arena'];
   if (v?.place || v?.name) return [...what, 'in', v.place || v.name];
   return [...what, 'gegen', opp];
@@ -68,7 +70,7 @@ export function storyHeadline(game) {
 /** Kurzer Wettbewerb (QHL, EHL) steht als Marke im Satz; lange Namen wie «Mobiliar-Cup M» stehen stattdessen in der Kopfzeile. */
 const inlineLeague = game => (game?.league || '').length <= 4;
 /** Wettbewerb für die Kopfzeile der ersten Karte, nur wenn er nicht als Marke im Satz steht («Mobiliar-Cup M» → «Mobiliar-Cup»). */
-export const competitionKicker = game => (game?.league && !inlineLeague(game) ? game.league.replace(/\s+[MF]$/, '') : '');
+export const competitionKicker = game => (game?.league && !inlineLeague(game) ? competitionName(game).replace(/\s+[MF]$/, '') : '');
 
 /** Dieselbe Schlagzeile gesetzt: leicht und fett gemischt, ein kurzer Wettbewerb als schräge Marke im Satz. */
 export function storyHeadlineMixed(game) {
@@ -76,10 +78,9 @@ export function storyHeadlineMixed(game) {
   return html`<p class="rb-head">${art} <b>${word}</b> ${game.league && inlineLeague(game) ? html`<span class="rb-tag">${game.league}</span> ` : ''}${join} <b>${where}</b></p>`;
 }
 
-/** Siegerkarte: Strahlen, Konfetti und Stempel («Weiter im Cup!» bei einem Cup-Sieg). Reiner Schmuck, für Screenreader verborgen. */
+/** Siegerkarte: Strahlen, Konfetti und Stempel («Weiter im Cup!», nach dem Final «Cupsieger!»). Reiner Schmuck, für Screenreader verborgen. */
 export function storyWinDecor(game) {
-  const cup = /cup/i.test(game?.league || '');
-  return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${cup ? 'Weiter im Cup!' : 'Sieg!'}</span><i class="rb-stripe" aria-hidden="true"></i>`;
+  return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${winStamp(game)}</span><i class="rb-stripe" aria-hidden="true"></i>`;
 }
 
 /** Kachel «Spiel-Story» (Spielseite und Titelseite nach dem Spiel), gestaltet wie der Hinweis zum Saisonrückblick. */

@@ -11,13 +11,31 @@ export function leadBlock(story) {
     ${story.facts.length ? html`<ul class="lead-facts" aria-label="Fakten">${story.facts.map(f => html`<li class="lead-fact${f.hot ? ' hot' : ''}">${f.text}</li>`)}</ul>` : ''}</section>`;
 }
 
-/** «Worum geht es?» im Schweizer Cup: Weiter oder Aus, kein Remis. */
-export function cupStakes() {
+/** Einsatz je Final4-Stufe (game.cupStage). */
+const STAKES = {
+  halbfinal: [
+    ['Weiter', 'Sieg', 'in den Cupfinal'],
+    ['Platz 3', 'Niederlage', 'Spiel um Platz 3']
+  ],
+  final: [
+    ['Cupsieg', 'Sieg', 'der Pokal'],
+    ['Platz 2', 'Niederlage', 'Final verloren']
+  ],
+  platz3: [
+    ['Platz 3', 'Sieg', 'im Cup'],
+    ['Platz 4', 'Niederlage', 'im Cup']
+  ]
+};
+/** «Worum geht es?» im Schweizer Cup: Weiter oder Aus, im Final4 Final, Pokal oder Platz 3, kein Remis. */
+export function cupStakes(game) {
+  if (game?.cupStage === 'final4') return '';
   return html`<section class="sec" aria-labelledby="g-stake">${sectionHead('Worum geht es?', '', '', 'g-stake')}
-    ${kpis([
-      ['Weiter', 'Sieg', 'in die nächste Runde'],
-      ['Aus', 'Niederlage', 'Cup beendet']
-    ])}
+    ${kpis(
+      STAKES[game?.cupStage] || [
+        ['Weiter', 'Sieg', 'in die nächste Runde'],
+        ['Aus', 'Niederlage', 'Cup beendet']
+      ]
+    )}
     <p class="fine pad-top">Kein Remis: Gleichstand nach 60 Minuten geht in die Verlängerung.</p></section>`;
 }
 

@@ -1,10 +1,18 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {final4FollowUp, isCup, cupRun} from '../src/kadetten/js/cup.js';
+import {final4FollowUp, isCup, cupRun, withCupStages} from '../src/kadetten/js/cup.js';
 import {winterBreak, recap} from '../src/kadetten/js/rueckblick.js';
 import {renderRueckblick, recapTiles} from '../src/kadetten/js/views/rueckblick.js';
 import {renderJetzt} from '../src/kadetten/js/views/jetzt.js';
+
+import {createStore} from '../src/kadetten/js/store.js';
+import {storyHeadline, storyWinDecor} from '../src/kadetten/js/views/story.js';
+import {matchImageModel} from '../src/kadetten/js/share-image.js';
+import {gameRow} from '../src/kadetten/js/views/parts.js';
+import {leadStory} from '../src/kadetten/js/vorschau.js';
+import {cupStakes} from '../src/kadetten/js/views/vorschau.js';
+import {gewinnscore} from '../src/kadetten/js/gewinnscore.js';
 
 const OWN = 'Kadetten Schaffhausen';
 const memory = () => {
@@ -162,4 +170,76 @@ test('Cupweg in «Deine Halbzeit»: Pokal-Moment nur beim Cupsieg, Stufen bei je
   assert.equal(weg.querySelectorAll('.rb-steps em').length, 1);
   const lost = page(cupSeason([28, 31], [30, 27]), 2);
   assert.equal(lost.querySelector('h2').textContent, 'Platz 4.');
+});
+
+// Echte Spiele vom Final4 2026: Der SHV nennt beide Tage nur «Mobiliar-Cup M».
+const final4 = (semi, second) => [
+  g('q0', '2026-12-12', '18:00', OWN, 'Wacker Thun', [30, 25]),
+  g('v', '2026-11-21', '20:00', 'HC Kriens-Luzern', OWN, [26, 33], CUP, KRIENS),
+  g('c1', '2026-12-26', '16:00', OWN, 'TSV St. Otmar St. Gallen', semi, CUP, KRIENS),
+  g('c2', '2026-12-27', '19:00', OWN, 'Handball Stäfa', second, CUP, KRIENS)
+];
+const stage = (games, id) => withCupStages(games).find(x => x.id === id).cupStage;
+
+test('Final4: Halbfinal, Final und Spiel um Platz 3 werden am Spiel vermerkt', () => {
+  assert.equal(stage(final4([34, 23], [42, 26]), 'c1'), 'halbfinal');
+  assert.equal(stage(final4([34, 23], null), 'c2'), 'final', 'auch vor dem Anpfiff');
+  assert.equal(stage(final4([23, 34], null), 'c2'), 'platz3');
+  assert.equal(stage(final4(null, null), 'c2'), 'final4', 'Halbfinal noch ohne Resultat');
+  assert.equal(stage(final4([34, 23], null), 'v'), undefined, 'Viertelfinal bleibt ein normales Cupspiel');
+  assert.equal(stage(final4([34, 23], null), 'q0'), undefined);
+});
+
+test('Datenstand: die Stufe steht nach dem Laden und aus dem Gerätespeicher bereit', async () => {
+  const storage = memory();
+  const api = {data: async () => ({games: final4([34, 23], [42, 26]), tables: {}})};
+  const a = createStore({api, storage});
+  await a.refresh();
+  const b = createStore({api, storage});
+  for (const s of [a, b]) assert.equal(s.state.data.games.find(x => x.id === 'c2').cupStage, 'final');
+});
+
+test('Cupfinal: Titelseite, Spiel-Story, Teilen-Bild und Spielplan nennen den Cupsieg', () => {
+  const games = withCupStages(final4([34, 23], [42, 26]));
+  const final = games.find(x => x.id === 'c2');
+  const now = at('2026-12-27T21:30:00+01:00');
+  const d = parseHTML(
+    `<html><body>${renderJetzt({state: {data: {games, tables: {}, stories: []}, live: {finished: {...final}}}, now, load: () => ({status: 'loading'}), api: {}, ui: {}})}</body></html>`
+  ).document;
+  assert.match(d.querySelector('.match-score').textContent, /Cupfinal/);
+  assert.doesNotMatch(d.body.textContent, /Mobiliar-Cup M/);
+  assert.equal(storyHeadline(final), 'Der Cupsieg in Kriens');
+  assert.equal(storyHeadline({...final, score: [26, 42]}), 'Die Niederlage im Cupfinal');
+  assert.match(String(storyWinDecor(final)), /Cupsieger!/);
+  assert.match(String(storyWinDecor(games.find(x => x.id === 'c1'))), /Im Cupfinal!/);
+  const image = matchImageModel({kind: 'end', game: final, outcome: 'S'});
+  assert.equal(image.stamp, 'Cupsieger!');
+  assert.match(image.tag, /^Cupfinal · /);
+  const row = String(gameRow(final, now));
+  assert.match(row, /Cupfinal/);
+  assert.doesNotMatch(row, /Heim/, 'neutraler Ort');
+});
+
+test('Cupfinal: Vorschau spricht vom Pokal, ohne Heimspiel und Heimvorteil', () => {
+  const final = withCupStages(final4([34, 23], null)).find(x => x.id === 'c2');
+  const lead = leadStory({game: final});
+  assert.equal(lead.headline, 'Wer gewinnt, holt den Cup.');
+  assert.ok(!lead.facts.some(f => /Heim/.test(f.text)));
+  const stakes = String(cupStakes(final));
+  assert.match(stakes, /Cupsieg/);
+  assert.doesNotMatch(stakes, /nächste Runde/);
+  const row = {played: 18, goalsFor: 600, goalsAgainst: 540, points: 30};
+  const score = game => gewinnscore({game, own: {...row, team: OWN}, opp: {...row, team: 'Handball Stäfa'}});
+  assert.equal(score(final).home, 0);
+  assert.ok(score({...final, cupStage: undefined}).home > 0);
+});
+
+test('Final4-Spiele zählen in «Deine Halbzeit» nicht als Heimspiele', () => {
+  const games = withCupStages(final4([34, 23], [42, 26]));
+  const slides = recap({data: {games, tables: {}}, now: at('2026-12-28T10:00:00+01:00'), visited: ['q0', 'c2'], s: memory()}).slides;
+  assert.deepEqual([slides.find(x => x.id === 'halle').visits, slides.find(x => x.id === 'halle').home], [1, 1]);
+  assert.ok(
+    slides.find(x => x.id === 'pokal'),
+    'Pokal-Moment bleibt'
+  );
 });

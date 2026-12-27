@@ -8,6 +8,7 @@ import {OWN_TEAM, hasScore, shortTeam, shortDate} from './logic.js';
 import {tipPoints} from './moments.js';
 import {weekResult} from './quiz.js';
 import {storage} from './storage.js';
+import {competitionName} from './cup.js';
 
 export const CARDS_KEY = 'v2:app-cards';
 export const LIVE_KEY = 'v2:app-live-seen';
@@ -70,7 +71,7 @@ export function momentCard(game) {
     id: 'mo-' + game.id,
     art: 'moment',
     title: `${shortTeam(game.home)} – ${shortTeam(game.away)}`,
-    kicker: `${game.league || ''} · ${home ? 'Heim' : 'auswärts'}`.replace(/^ · /, ''),
+    kicker: [competitionName(game), game.cupStage ? '' : home ? 'Heim' : 'auswärts'].filter(Boolean).join(' · '),
     big: `${game.score[0]}:${game.score[1]}`,
     text: `Du warst am ${shortDate(game.date)} in der Halle.`,
     image: 'assets/team.webp',

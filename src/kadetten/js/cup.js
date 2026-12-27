@@ -101,3 +101,31 @@ export function cupRun(games, now, visited = []) {
   const final4 = rows.filter(r => r.id === String(semi.id) || r.id === String(second?.id));
   return {rows, result, place: city(semi.venue), seenFinal4: final4.some(r => r.seen)};
 }
+
+/**
+ * Final4-Stufe an die Kadetten-Spiele schreiben (`cupStage`): 'halbfinal', 'final', 'platz3' oder 'final4' (Resultat des
+ * Halbfinals offen). Der SHV führt alle Cupspiele nur als «Mobiliar-Cup M». Alle Final4-Spiele sind an einem neutralen Ort.
+ * Läuft einmal beim Laden des Datenstands (store.js), damit alle Ansichten dieselbe Stufe kennen.
+ */
+export function withCupStages(games) {
+  if (!Array.isArray(games)) return games;
+  const cup = ownGames(games).filter(g => isCup(g));
+  const stages = new Map();
+  for (const semi of cup) {
+    if (![12, 1].includes(Number(String(semi.date).slice(5, 7))) || !neutralVenue(semi, games)) continue;
+    if (cup.some(g => g.date === shiftDay(semi.date, -1))) continue;
+    stages.set(semi, 'halbfinal');
+    const second = cup.find(g => g.date === shiftDay(semi.date, 1));
+    if (second) stages.set(second, {S: 'final', N: 'platz3'}[hasScore(semi) ? outcome(semi) : ''] || 'final4');
+  }
+  return stages.size ? games.map(g => (stages.has(g) ? {...g, cupStage: stages.get(g)} : g)) : games;
+}
+
+const STAGE_NAME = {halbfinal: 'Cup-Halbfinal', final: 'Cupfinal', platz3: 'Cup, Spiel um Platz 3', final4: 'Cup Final4'};
+/** Wettbewerb für die Anzeige: «Cupfinal» statt «Mobiliar-Cup M», sonst die Liga aus dem Spielplan. */
+export const competitionName = game => STAGE_NAME[game?.cupStage] || game?.league || '';
+
+/** Stempel bei einem Kadetten-Sieg (Spiel-Story und Teilen-Bild). */
+export const winStamp = game =>
+  ({final: 'Cupsieger!', platz3: 'Platz 3!', halbfinal: 'Im Cupfinal!', final4: 'Sieg!'})[game?.cupStage] ||
+  (/cup/i.test(game?.league || '') ? 'Weiter im Cup!' : 'Sieg!');

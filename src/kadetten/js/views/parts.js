@@ -6,6 +6,7 @@ import {hallImage} from '../../data/hallen.js';
 import {OWN_TEAM, initials, shortTeam, outcome, dayLabel, hasScore} from '../logic.js';
 import {SQUAD} from '../../data/squad.js';
 import {SEASON} from '../season.js';
+import {competitionName} from '../cup.js';
 
 // Nur der Schild (orange Fläche mit K), ohne Sterne und Rahmenlinie: assets/kadetten-wappen.png
 export const LOGO = 'assets/kadetten-wappen.png';
@@ -208,9 +209,9 @@ export function gameRow(game, now, {showDate = true, cls = '', crests = false} =
   const own = game.home === OWN_TEAM || game.away === OWN_TEAM;
   const opponent = game.home === OWN_TEAM ? game.away : game.away === OWN_TEAM ? game.home : null;
   const title = own ? shortTeam(opponent) : `${shortTeam(game.home)} – ${shortTeam(game.away)}`;
-  const place = own ? (game.home === OWN_TEAM ? 'Heim' : 'auswärts') : '';
+  const place = own && !game.cupStage ? (game.home === OWN_TEAM ? 'Heim' : 'auswärts') : '';
   const block = showDate ? dateBlock(game.date) : '';
-  const sub = [block ? '' : showDate ? dayLabel(game, now) : '', game.league, place, hasScore(game) ? '' : game.time]
+  const sub = [block ? '' : showDate ? dayLabel(game, now) : '', competitionName(game), place, hasScore(game) ? '' : game.time]
     .filter(Boolean)
     .join(' · ');
   const end = hasScore(game)
