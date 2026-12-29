@@ -47,7 +47,8 @@
 .btn, .chip, .seg > a, .seg > button, .pill, .f, .tag-ink, .rb-tag, .sk-tag { position: relative; isolation: isolate; border: 0; background: none; }
 .btn::before, .chip::before, .seg > a::before, .seg > button::before, .pill::before, .f::before, .tag-ink::before, .rb-tag::before, .sk-tag::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill, var(--c-chip-soft)); box-shadow: var(--edge, none); transform: skewX(var(--skew)); transition: background var(--t-fast) var(--ease); }
 .tag-ink { display: inline-block; padding: 4px 12px; font: 600 var(--fs-meta)/1.3 var(--f-text); margin: 0 5px; }
-.tag-ink { --fill: var(--c-ink); color: var(--c-on-ink); }
+.tag-ink { --fill: var(--c-accent-20); color: var(--c-accent-text); }
+.band .tag-ink { --fill: var(--c-sheen); color: var(--c-ink); }
 
 /* Spielkarte: der Moment der App. Zeit oder Spielstand gross, kursiv, wie eine Rückennummer. */
 .hero { position: relative; overflow: hidden; border-radius: var(--r-hero); padding: var(--s-4) var(--s-5) var(--s-5); background: var(--c-surface); border: 1px solid transparent; box-shadow: var(--card-shadow); color: var(--c-text); }

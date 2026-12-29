@@ -66,6 +66,9 @@
   --band-bg: radial-gradient(circle at 10% 0%, #ffffff40, #ffffff00 48%), linear-gradient(165deg, #ff7d26 0%, #ff5d00 48%, #f05600 100%);
   --stripes-band: repeating-linear-gradient(120deg, #141415c7 0 5px, transparent 5px 13px);
   --band-glow: #ff5d0024;
+  /* Orangeschein: Licht von oben rechts auf Hinweis-Kacheln; Text steht links davon oder auf dem auslaufenden Teil. */
+  --tile-glow: radial-gradient(120% 150% at 100% 0%, #ff5d0061 0%, #ff5d002b 38%, transparent 70%);
+  --tile-glow-soft: radial-gradient(90% 130% at 100% 0%, #ff5d0033 0%, transparent 75%);
   --c-chip-soft: #1414150f;
   --card-shadow: 0 1px 2px #1414150d, 0 6px 18px #1414150f;
   --glass-bg: #ffffff9e;

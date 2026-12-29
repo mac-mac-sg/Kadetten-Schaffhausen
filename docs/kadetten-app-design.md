@@ -81,7 +81,7 @@ Alle Zahlen mit Tabellenziffern.
 - **Schriftgrössen** stehen als Token in `css/tokens.css`: `--fs-micro` 11, `--fs-caption` 12, `--fs-meta` und `--fs-small` 13 (meta für Angaben und Beschriftungen, small für Nebentext), `--fs-body` 15, `--fs-lead` 17, `--fs-title` 20, `--fs-h2` 22, `--fs-h3` 26, `--fs-figure` 28, `--fs-h1` 34, `--fs-xl` 40, `--fs-kick` 56, `--fs-score` 88. Fest geschrieben bleiben nur layoutspezifische Zahlen (Spielstand im Kopfband, Diagramm-Beschriftungen, grosse Zahlen der Geschichten mit `clamp()`); `tests/designsystem.test.mjs` hält das fest.
 - **Farben** nur über Tokens. Überlagerungen der Sammelkarten (Tinte und Akzent mit Alpha) stehen als `--c-ink-*`, `--c-accent-*`, `--c-sheen*` in `tokens.css`; Geschichten nutzen `--band-bg` und `--c-cream`. Erlaubt als Literal sind nur Schwarz und Weiss mit Alpha für Schatten und Masken.
 - **Marken** (`.pill`, `.tag-ink`, `.rb-tag` der Geschichten, `.sk-tag` der Sammelkarten) teilen eine Basis: Die Form steht schräg in `::before` (Farbe über `--fill`), der Text bleibt gerade, wie bei Knöpfen und Chips.
-- **Hinweis-Kachel `.teaser`**: dunkle Kachel mit orangem Streifen, grosser kursiver Schlagzeile und Pfeil. Sie führt in Saisonrückblick und Spiel-Story (`views/story.js`, `views/rueckblick.js`); `.rowcard` bleibt die ruhige Listenkachel.
+- **Hinweis-Kachel `.teaser`** (seit 29.12.2026 «Orangeschein» statt schwarz): Kartenfläche mit orangem Licht von oben rechts (`--tile-glow`), auslaufenden Streifen, grosser kursiver Schlagzeile und Pfeil im schrägen orangen Feld. Fanshop, «Neue Karten» und der Bestellhinweis im Shop nutzen das schwächere `--tile-glow-soft`, weil dort Text über dem Schein steht. Das Etikett `.tag-ink` ist hell getönt mit oranger Schrift, im Kopfband durchscheinend hell mit Tinte. Sie führt in Saisonrückblick und Spiel-Story (`views/story.js`, `views/rueckblick.js`); `.rowcard` bleibt die ruhige Listenkachel.
 
 ## Kennzahl-Kacheln, Formkurve und Story-Fotokarte (Stand 20. November 2026)
 
@@ -112,7 +112,7 @@ Stand: 11. November 2026. Entscheid des Eigentümers: alle Stufen, dezent, für 
 | Streifen im Band | feiner (5 px auf 13 px, 78 % Tinte) und nach links auslaufend (`--stripes-band` mit Maske). Marker und Ränder behalten die harten Streifen (`--stripes`) |
 | Schein | schwaches Orange läuft unter dem Schnitt in den Hintergrund aus (`--band-glow`, am ersten Element nach dem Band) |
 | Karten | Hell: kein sichtbarer Rahmen, weicher Schatten. Dunkel: hellere Fläche (`--c-card`) mit feinem 1-px-Rand und heller Oberkante; Karten aus Zeilen (Spieleliste, Tabelle) mit kräftigerem Rand, ohne Schatten (Entscheid 14.11.2026) |
-| Datum auf Foto-Aufmachern | schräger Tintenchip wie «Tradition seit 1791», helle Schrift (16:1), bei jedem Foto lesbar (Entscheid 14.11.2026) |
+| Datum auf Foto-Aufmachern | schräger Tintenchip, helle Schrift (16:1), bei jedem Foto lesbar (Entscheid 14.11.2026) |
 | Wahlknöpfe, Chips | nicht gewählte halbdurchsichtig (`--c-chip-soft`), gewählte wie bisher |
 | Glas | Spielkarte der Titelseite (ragt in allen Zuständen um den ganzen Schnitt plus 6 px ins Band; Selektor `.band-home + .match-score`), Reiterleiste, runde Knöpfe und «Zurück» im Band, News-Aufmacher (weicher Verlauf für die Lesbarkeit, Glas nur im unteren Teil und zum Foto hin auslaufend, damit das Foto auch bei langen Titeln sichtbar bleibt), «?»-Blatt mit unscharfem Hintergrund |
 
