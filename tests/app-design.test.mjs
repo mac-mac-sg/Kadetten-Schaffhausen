@@ -86,7 +86,28 @@ test('Kontraste (WCAG AA): Text, Orange als Schrift und Schrift auf Orange in He
     assert.ok(contrast(t['c-on-accent'], t['c-accent']) >= 4.5, `${name}: Tinte auf Orange`);
     assert.ok(contrast(t['c-text'], t['c-chip']) >= 4.5, `${name}: Text auf Chip`);
   }
-  assert.ok(contrast('#fafafa', light['c-ink']) >= 7, 'weisse Schrift auf Tinte (Etikett im Kopfband)');
+  assert.ok(contrast('#fafafa', light['c-ink']) >= 7, 'weisse Schrift auf Tinte');
+});
+
+test('Orangeschein: Schrift bleibt auf getönten Kacheln und Etiketten lesbar, Hinweis-Kacheln sind nicht mehr schwarz', () => {
+  // Orange mit Deckkraft über einer Fläche
+  const tint = (base, alpha) =>
+    '#' +
+    [1, 3, 5]
+      .map(i => Math.round(parseInt('ff5d00'.slice(i - 1, i + 1), 16) * alpha + parseInt(base.slice(i, i + 2), 16) * (1 - alpha)))
+      .map(v => v.toString(16).padStart(2, '0'))
+      .join('');
+  for (const [name, t] of [
+    ['hell', light],
+    ['dunkel', dark]
+  ]) {
+    const card = t['c-card']?.startsWith('#') ? t['c-card'] : t['c-surface'];
+    for (const token of ['c-text', 'c-accent-text', 'c-text-muted'])
+      assert.ok(contrast(t[token], tint(card, 0x33 / 255)) >= 4.5, `${name}: ${token} auf der stärksten Stelle von --tile-glow-soft`);
+  }
+  const css = ['views', 'shop'].map(f => readFileSync(new URL(`../src/kadetten/css/${f}.css`, import.meta.url), 'utf8')).join('');
+  for (const cls of ['teaser', 'shop-tile', 'claim', 'shop-stop'])
+    assert.match(css, new RegExp(`\\n\\.${cls} \\{[^}]*var\\(--tile-glow`), cls);
 });
 
 test('Kontraste: graue Schrift im dunklen Thema mindestens 7:1, Bilanz-Grau (Unentschieden, Niederlage) mindestens 3:1', () => {
