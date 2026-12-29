@@ -128,6 +128,7 @@ test('Schmale Handys (320 px): keine Seite lässt sich seitlich schieben', async
     'statistik/spieler',
     'team',
     'team/10',
+    'verein/geschichte',
     'ich',
     'ich/einstellungen',
     'sammlung',
@@ -226,6 +227,33 @@ test('Zurück: Direktaufruf einer Unteransicht (Mitteilung) führt über die Men
   assert.deepEqual(page.errors, []);
   await page.close();
   await einstellungen.close();
+});
+
+test('Geschichte: Jahresstrahl springt zum Kapitel, bleibt stehen und wandert beim Scrollen mit', async () => {
+  for (const height of [844, 600]) {
+    const page = await open('/verein/geschichte', {reduced: true});
+    await page.setViewportSize({width: 390, height});
+    const current = () => page.locator('.rail [aria-current]').textContent();
+    assert.equal(await current(), '1791');
+    await page.locator('.rail [data-chapter="2011-cl"]').click();
+    await page.waitForFunction(() => document.querySelector('.rail [aria-current]').textContent === '2011');
+    const box = await page.evaluate(() => {
+      const top = s => Math.round(document.querySelector(s).getBoundingClientRect().top);
+      return {chapter: top('[data-chapter-at="2011-cl"]'), rail: top('.rail'), focus: document.activeElement.dataset.chapterTitle};
+    });
+    assert.ok(box.chapter >= 0 && box.chapter < 40, `Kapitel oben: ${box.chapter}`);
+    assert.ok(box.rail >= 0 && box.rail < 40, `Strahl bleibt stehen: ${box.rail}`);
+    assert.equal(box.focus, '2011-cl');
+    await page.evaluate(() => document.querySelector('[data-chapter-at="today"]').scrollIntoView());
+    await page.waitForFunction(() => document.querySelector('.rail [aria-current]').textContent === '2027');
+    const seen = await page.evaluate(() => {
+      const b = document.querySelector('.rail [aria-current]').getBoundingClientRect();
+      return b.top >= 0 && b.bottom <= document.querySelector('.nav').getBoundingClientRect().top;
+    });
+    assert.ok(seen, 'aktuelles Jahr ist im Strahl sichtbar');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
 });
 
 test('Darstellung und Filter-Chips', async () => {

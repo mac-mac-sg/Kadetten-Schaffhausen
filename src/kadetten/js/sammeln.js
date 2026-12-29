@@ -41,18 +41,24 @@ const squadCards = () =>
     facts: p.facts,
     src: 'kader'
   }));
-const historyCards = () =>
-  HISTORY.map((h, i) => ({
-    id: 'g-' + h.id,
-    art: 'geschichte',
-    title: h.title,
-    kicker: `Kapitel ${i + 1} von ${HISTORY.length}`,
-    big: h.nav || h.year,
-    text: [h.text, h.detail].filter(Boolean).join(' '),
-    // Das Vereinswappen ist kein Archivbild: Die Karte zeigt dann die Jahreszahl.
-    image: /^https:|team\.webp$/.test(h.image || '') ? h.image : null,
-    src: 'ks'
-  }));
+/** Kapitel mit Sammelkarte; Kapitel mit `card: false` erscheinen nur in der Zeitreise. */
+const historyCards = () => {
+  const chapters = HISTORY.filter(h => h.card !== false);
+  return chapters.map((h, i) => {
+    const image = h.card?.image || h.image || '';
+    return {
+      id: 'g-' + h.id,
+      art: 'geschichte',
+      title: h.card?.title || h.title,
+      kicker: `Kapitel ${i + 1} von ${chapters.length}`,
+      big: h.card?.big || h.nav || h.year,
+      text: h.card?.text || [h.text, h.detail].filter(Boolean).join(' '),
+      // Das Vereinswappen ist kein Archivbild: Die Karte zeigt dann die Jahreszahl.
+      image: /^https:|team\.webp$/.test(image) ? image : null,
+      src: 'ks'
+    };
+  });
+};
 
 /** Alle festen Karten (ohne Momente), in Sammelreihenfolge. */
 export const DECK = [

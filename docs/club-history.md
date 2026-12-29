@@ -11,6 +11,10 @@
 
 Die öffentlich erreichbaren Originalbilder werden direkt vom Vereinsarchiv geladen. Sie benötigen beim ersten Abruf Internet. Bei Bildfehlern wird keine andere Aufnahme als historisches Foto ausgegeben; der Quellenhinweis bleibt sichtbar. Rechte verbleiben bei den Urhebern. Quellen stehen gesammelt in einem aufklappbaren Nachweis.
 
+### Kapitel der Kadetten-App (29.12.2026)
+
+`src/kadetten/data/club.js` führt 18 Kapitel in fünf Epochen (`EPOCHS`). Quellen der zehn ergänzten Kapitel: kadettensh.ch/geschichte (nach 1945, 1966, 1980er, 1992), die Belege der Sammelkarten in `docs/sammelkarten.md` (1993, 2008, 2011, 2016) und die Titeljahre (2022–2025). Die Vereinsseite nennt für Abstieg und Wiederaufstieg in den 1980er-Jahren kein Jahr. Archivbilder nur, wo der Dateiname das Jahr nennt; andere Kapitel bleiben ohne Bild. Der Jahresstrahl links bleibt beim Scrollen stehen, zeigt das aktuelle Kapitel und springt per Antippen. Die Sammelkarten bleiben unverändert (`card`).
+
 ## Interaktion
 
 Titelkategorien und Titeljahre sind native Buttons mit gedrücktem Zustand; Ereignisdelegation funktioniert auch nach dem Austausch der Jahresauswahl. Historische Titel führen direkt in den Trophäenschrank und zurück ins passende Kapitel. Der feine vertikale Jahresstrahl links folgt der aktuell sichtbaren Station und scrollt bei Bedarf innerhalb seiner eigenen Leiste mit. Die gesamte Zeitreise ist frei scrollbar, ohne Einrastpunkte oder Scroll-Lock. Direkte Sprünge über die Jahresbuttons setzen den Tastaturfokus auf die Überschrift. Animationen sind bei reduzierter Bewegung deaktiviert. Ohne IntersectionObserver bleiben alle Inhalte und Sprungbuttons zugänglich.
