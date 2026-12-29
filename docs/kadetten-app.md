@@ -180,7 +180,7 @@ Alle Bereiche sind aufgebaut (`src/kadetten/js/views/`):
 | Spielseite | Umschalter Vorschau · Live · Bericht (folgt automatisch dem Spiel, einzeln wählbar); Vorschau: Ausgangslage mit Form beider Teams, Vorschau-Text, direkte Duelle, Matchprogramm; Live: Live-Tabelle; Bericht: Torschützen (verlinkt aufs Spielerprofil), Paraden, Gegner aufklappbar, Teamvergleich, Zuschauer, Artikel zum Spiel; «Ich war in der Halle» bei Heimspielen | `/api/reports` (Rückfall `data/game-reports.json`), `/api/ehf-reports`, `/api/head-to-head`, `/api/recent-games`, `/api/programmes` |
 | Saison | Spielplan nach Monat mit Filter Alle/QHL/EHL/Cup/Test und markiertem nächstem Spiel; Tabellen QHL und European League mit Bilanz und Tordifferenz; Statistik: Torschützen QHL | `/api/data` (`playerSeason` vom SHV) |
 | Team | Kader nach Position mit Fotos; Spielerprofil mit Saisonwerten, Steckbrief, Lieblingsspieler | `data/squad.js`, `playerSeason` |
-| Verein | Titelzahlen mit Jahren, Geschichte mit Archivbildern, Heimhalle | `data/club.js` |
+| Verein | Titelzahlen mit Jahren, Geschichte (18 Kapitel in fünf Epochen, Jahresstrahl als Navigation: `views/verein.js`, `controllers/history.js`), Heimhalle | `data/club.js` |
 | Ich | Push (30 Min. vorher, Anpfiff, Halbzeit, Endresultat) über den bestehenden Dienst, Meine Spiele, Lieblingsspieler, Kalenderdatei (.ics, auf dem Gerät erzeugt), Darstellung, App installieren | `/api/push/*` (bestehend), lokal |
 | News | Newscenter mit Filtern und Artikel mit Volltext; Artikel-HTML wird von `sanitize.js` bereinigt (nur erlaubte Elemente, nur HTTPS) | `/api/data` (stories), `/api/articles` |
 

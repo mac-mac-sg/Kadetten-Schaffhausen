@@ -17,7 +17,7 @@ Stand 14. November 2026. Konzept und Skizzen: Design-Canvas, Bretter «Mein Bere
 | Art | Anzahl | Seltenheit | Inhalt |
 |---|---|---|---|
 | Kader | 21 | Standard | Aktueller Kader aus `data/squad.js`, Rückseite mit Steckbrief und QHL-Saisonwerten |
-| Geschichte | 8 | Standard | Kapitel aus `data/club.js` |
+| Geschichte | 8 | Standard | Kapitel aus `data/club.js` ohne `card: false`; eigene Kartentexte unter `card` |
 | Orte | 4 | Standard | BBC Arena, Zelt der Messe Frauenfeld, Kleinfeld im Freien, Kadetten-Hütte |
 | Titel | 28 | Spezial | 15 Meistertitel, 12 Cupsiege, Supercup-Rekord |
 | Spiele | 13 | Spezial | Legendäre Spiele 1974 bis 2017 |
