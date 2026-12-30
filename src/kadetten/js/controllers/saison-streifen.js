@@ -3,6 +3,7 @@
 // Dazu: «Tippen» auf der Startseite öffnet das Spiel direkt bei «Mein Tipp».
 import {seasonModel, seasonFoot, stripeAt, stripeText, markerX} from '../views/saison-streifen.js';
 import {startModel} from '../views/jetzt.js';
+import {recapEvent} from '../rueckblick.js';
 
 const DRAG_MIN = 6; // Pixel, bis eine Berührung als Streichen zählt
 
@@ -25,7 +26,9 @@ export function createSaisonStreifen({app, ui, store}) {
     root.setAttribute('aria-valuenow', String(at + 1));
     root.setAttribute('aria-valuetext', stripeText(season.list[at], now));
     root.querySelector('[data-season-mark]').setAttribute('transform', `translate(${markerX(at, count)} 0)`);
-    root.parentElement.querySelector('[data-season-foot]').innerHTML = String(seasonFoot(season, picked, now));
+    root.parentElement.querySelector('[data-season-foot]').innerHTML = String(
+      seasonFoot(season, picked, now, recapEvent(store.state.data?.games, now))
+    );
   }
 
   function chooseAt(root, clientX) {

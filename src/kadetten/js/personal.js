@@ -84,3 +84,11 @@ export function needsWelcome(s) {
   return favourite(s) === null && !Object.keys(tips(s)).length && !myGames(s).length;
 }
 export const markWelcome = s => write(WELCOME_KEY, 1, s);
+
+/** Rückblick auf der Startseite: für welchen Rückblick der Auftakt schon erschien (intro) und welcher angesehen ist (seen). */
+export const RECAP_KEY = 'v2:app-rueckblick';
+export function recapMarks(s) {
+  const v = read(RECAP_KEY, {}, s);
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
+export const markRecap = (marks, s) => write(RECAP_KEY, {...recapMarks(s), ...marks}, s);
