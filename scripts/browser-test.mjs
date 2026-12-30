@@ -66,18 +66,18 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
 
 /** Neue Seite mit festem Datum, nachgebildetem Datendienst und gesperrtem Netz; storage füllt den Gerätespeicher. */
-async function open(hash, {storage = {}, reduced = false, live = null, extraGames = []} = {}) {
+async function open(hash, {storage = {}, reduced = false, live = null, extraGames = [], games = null, now = NOW} = {}) {
   const context = await browser.newContext({
     viewport: {width: 390, height: 844},
     serviceWorkers: 'block',
     reducedMotion: reduced ? 'reduce' : 'no-preference'
   });
-  await context.clock.setFixedTime(NOW);
+  await context.clock.setFixedTime(now);
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
   await context.route('**/api/**', route => {
     const json = route.request().url().includes('/api/data')
-      ? extraGames.length
-        ? {...data, games: [...data.games, ...extraGames]}
+      ? games || extraGames.length
+        ? {...data, games: [...(games || data.games), ...extraGames]}
         : data
       : {};
     return route.fulfill({json, headers: {'access-control-allow-origin': '*'}});
@@ -445,6 +445,75 @@ const BERICHT = Object.values(JSON.parse(fs.readFileSync('src/kadetten/data/game
   r => String(r.gameId) === '508363'
 );
 BERICHT.teams[0].players.find(p => p.name.startsWith('RÍKHARÐSSON')).number = 6;
+
+test('Rückblick auf der Startseite: Auftakt einmal, «Später», leuchtender Platz gleich hoch, nach dem Ansehen kurzer Link', async () => {
+  const spiel = (id, date, away, score) => ({
+    id,
+    date,
+    time: '18:00',
+    home: 'Kadetten Schaffhausen',
+    away,
+    league: 'QHL',
+    ...(score && {score})
+  });
+  const page = await open('/', {
+    now: new Date('2026-12-28T10:00:00+01:00'),
+    games: [
+      spiel('p1', '2026-12-12', 'BSV Bern', [33, 27]),
+      spiel('p2', '2026-12-19', 'Pfadi Winterthur', [31, 32]),
+      spiel('p3', '2027-02-06', 'Wacker Thun')
+    ],
+    storage: {'v2:app-my-games': ['p1']}
+  });
+  await page.waitForSelector('.au');
+  assert.equal(await page.evaluate(() => document.querySelector('nav.nav').inert), true, 'dahinter ist gesperrt');
+  await page.waitForFunction(() => document.activeElement?.matches('.au'));
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [390, 844]
+  ]) {
+    await page.setViewportSize({width, height});
+    assert.ok(
+      await page.locator('.au').evaluate(el => el.scrollHeight <= el.clientHeight),
+      `Auftakt ohne Scrollen bei ${width} × ${height}`
+    );
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.au').count(), 0);
+  assert.equal(await page.evaluate(() => document.querySelector('nav.nav').inert), false);
+  const hoehe = async selector => {
+    const list = [];
+    for (const width of [320, 390, 430, 700]) {
+      await page.setViewportSize({width, height: 844});
+      if (selector !== '.ev')
+        assert.ok(await page.locator('[data-season-foot]').evaluate(el => el.scrollWidth <= el.clientWidth), `Zeile passt bei ${width} px`);
+      list.push(await page.locator(selector).evaluate(el => Math.round(el.getBoundingClientRect().height)));
+      assert.ok(
+        (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0,
+        `${selector} bei ${width} px zu breit`
+      );
+    }
+    await page.setViewportSize({width: 390, height: 844});
+    return list;
+  };
+  const vorher = await hoehe('.ev');
+  await page.click('nav.nav a >> nth=1');
+  await page.click('nav.nav a >> nth=0');
+  await page.waitForSelector('.ev');
+  assert.equal(await page.locator('.au').count(), 0, 'der Auftakt kommt nur einmal');
+  await page.click('.ev');
+  await page.waitForSelector('.rb');
+  await page.click('.rb-close');
+  await page.waitForSelector('[data-season]');
+  assert.equal(await hash(page), '#/', 'zurück zur Startseite');
+  assert.equal(await page.locator('.ev').count(), 0);
+  assert.match(await page.locator('[data-season-foot]').textContent(), /Rückblick/);
+  const nachher = await hoehe('.hs-c:has([data-season])');
+  vorher.forEach((h, i) => assert.ok(Math.abs(h - nachher[i]) <= 2, `gleiche Höhe: ${vorher} / ${nachher}`));
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
 
 // Zeichnet auf, welche Karten einer Geschichte nacheinander erscheinen und welche davon neu eingeblendet werden.
 const recordCards = page =>
