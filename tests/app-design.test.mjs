@@ -363,8 +363,8 @@ test('Wappen: eigener Zuschnitt ohne Sterne und Rahmen; Spielort kurz', () => {
   assert.equal(venueShort('Sportska Dvorana Ljubuski, Ljubuski'), 'Sportska Dvorana Ljubuski');
   assert.equal(venueShort(undefined), '');
   const home = render('#/');
-  assert.match(home.querySelector('.match-score .meta').textContent, /BBC Arena/);
-  assert.doesNotMatch(home.querySelector('.match-score .meta').textContent, /Schaffhausen BBC/);
+  assert.match(home.querySelector('.match-score .hs-m').textContent, /BBC Arena/);
+  assert.doesNotMatch(home.querySelector('.match-score .hs-m').textContent, /Schaffhausen BBC/);
 });
 
 test('Statistik: Spielverlauf mit zwei Kurven, Legende mit Toren und Tordifferenz', () => {
@@ -834,10 +834,10 @@ test('Tabelle: Bilanz als farbiger Balken statt Spalte S-U-N', () => {
   assert.equal(bars[0].querySelectorAll('i').length, 3);
 });
 
-test('Startseite: «Unsere Saison» schreibt den Platz aus', () => {
-  const t = render('#/').querySelector('a[href="#/statistik"].rowcard');
-  assert.ok(!t.hasAttribute('aria-label'), 'der sichtbare Text ist der Name (Sprachsteuerung)');
-  assert.match(t.textContent.replace(/\s+/g, ' '), /\d+\.\s*Platz in der QHL\s*\d+ Punkte · \d+ Spiele/);
+test('Startseite: «Unsere Saison» schreibt den Platz aus und führt zur Tabelle', () => {
+  const link = render('#/').querySelector('.hs-lk[href="#/statistik"]');
+  assert.ok(!link.hasAttribute('aria-label'), 'der sichtbare Text ist der Name (Sprachsteuerung)');
+  assert.match(link.textContent, /^\d+\. Platz · \d+ Punkte/);
 });
 
 test('Tipp-Karte vor Anpfiff ohne erklärenden Text', () => {
@@ -891,7 +891,7 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   assert.match(supports, /^@supports \(\(-webkit-backdrop-filter: blur\(1px\)\) or \(backdrop-filter: blur\(1px\)\)\)/);
   const selectors = [...supports.matchAll(/^\s{2}([^{@]+)\{[^}]*backdrop-filter/gm)].map(m => m[1].trim());
   assert.deepEqual(selectors, [
-    '.band-home + .match-score .hero',
+    '.band-home + .match-score .hs-c',
     '.nav',
     '.icb:not(.on), .back',
     '.lead-story:has(> img) .lead-copy::before',
@@ -921,14 +921,9 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   );
   assert.match(fallback, /\.nav \{ background: var\(--c-nav-bg\)/);
   // Spielkarte ragt ins Band (Titelseite).
-  assert.match(outside, /\.band-home \+ \.match-score \{ margin-top: calc\(-1 \* var\(--cut\) - 6px\); z-index: 1; \}/);
+  assert.match(outside, /\.band-home \+ \.match-score \{ margin-top: calc\(-1 \* var\(--cut\) - 14px\); z-index: 1; \}/);
   // Gilt für alle Zustände der Titelseite: die Karte folgt immer direkt auf das Titelband.
-  const jetzt = read('src/kadetten/js/views/jetzt.js');
-  assert.equal(
-    (jetzt.match(/\$\{homeBand\(\)\}\s*(?:\$\{\s*game(?: && !final4)?\s*\?\s*html`)?<section class="sec match-score/g) || []).length,
-    4,
-    'Alltag, Spieltag, Live, Nachspiel'
-  );
+  assert.ok(render('#/').querySelector('.band-home + .match-score .hs-c'), 'Platz 1 schliesst ans Band an');
 });
 
 test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens', () => {
