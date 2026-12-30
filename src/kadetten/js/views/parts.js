@@ -80,8 +80,7 @@ export const homeBand = () =>
   html`<header class="band band-home">
     <span class="band-crest"><img src="${LOGO}" alt="" width="44" height="51"></span>
     <h1 class="band-t">Kadetten</h1>
-    <p class="band-s">Schaffhausen</p>
-    <p class="band-tag"><span class="tag-ink">Tradition seit 1791</span></p>
+    <p class="band-s">Schaffhausen <span class="band-tag">· Tradition seit 1791</span></p>
     </header>`;
 /** Schmales Kopfband mit Zurück-Knopf und optionaler Aktion (Unterseiten). */
 export const backBar = (label, target, action = '', returnToOrigin = false) =>
