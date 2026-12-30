@@ -107,11 +107,11 @@ const test = (name, fn) => (!only || name.includes(only)) && tests.push({name, f
 test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link', async () => {
   const page = await open('/');
   assert.deepEqual(await page.locator('nav.nav a').allTextContents(), ['Start', 'Spiele', 'Tabelle', 'Kader', 'Ich']);
-  const marke = page.locator('.hero a.pill.tk');
+  const marke = page.locator('.match-score a.pill.tk');
   assert.equal(await marke.getAttribute('href'), TICKET);
   assert.equal(await marke.getAttribute('target'), '_blank');
-  assert.equal(await page.locator('.hero a a').count(), 0, 'kein Link im Link');
-  await page.locator('.hero-link.cover').click({position: {x: 20, y: 20}});
+  assert.equal(await page.locator('.match-score a a').count(), 0, 'kein Link im Link');
+  await page.locator('.match-score .hs-g').click();
   assert.equal(await hash(page), '#/spiel/' + CHAMBERY, 'die Karte führt zur Vorschau');
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -207,7 +207,7 @@ test('Zurück: von jedem Hauptreiter zum Start, aus Unteransichten zur übergeor
 
 test('Zurück: Spiel von der Titelseite, dann Hauptreiter «Kader» führt zum Start, nicht zurück ins Spiel', async () => {
   const page = await open('/');
-  await page.locator('.hero-link.cover').click({position: {x: 20, y: 20}});
+  await page.locator('.match-score .hs-g').click();
   await page.waitForFunction(() => location.hash.startsWith('#/spiel/'));
   await page.click('nav.nav a[href="#/team"]');
   await settled(page, '#/team');
@@ -227,6 +227,37 @@ test('Zurück: Direktaufruf einer Unteransicht (Mitteilung) führt über die Men
   assert.deepEqual(page.errors, []);
   await page.close();
   await einstellungen.close();
+});
+
+test('Startseite: Saisonstreifen mit Finger und Pfeiltasten, «Tippen» springt zum Tipp', async () => {
+  const page = await open('/');
+  const strip = page.locator('[data-season]'),
+    foot = page.locator('[data-season-foot]'),
+    value = () => strip.getAttribute('aria-valuenow').then(Number);
+  assert.match(await foot.textContent(), /Siege/);
+  const start = await value(),
+    box = await strip.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.4, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 12, box.y + 34, {steps: 8});
+  await page.mouse.up();
+  assert.equal(await value(), 1, 'nach links gestrichen: erstes Spiel');
+  const first = await foot.locator('a').getAttribute('href');
+  await strip.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await value(), 2);
+  assert.notEqual(await foot.locator('a').getAttribute('href'), first);
+  assert.equal(await strip.evaluate(el => el === document.activeElement), true, 'Fokus bleibt auf dem Streifen');
+  await page.keyboard.press('Escape');
+  assert.equal(await value(), start);
+  assert.match(await foot.textContent(), /Siege/);
+  await page.click('[data-to-tip]');
+  await page.waitForFunction(() => {
+    const box = document.querySelector('[id^="tip-"]')?.getBoundingClientRect();
+    return box && box.top > 0 && box.bottom < innerHeight - 84;
+  });
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
 
 test('Geschichte: Jahresstrahl springt zum Kapitel, bleibt stehen und wandert beim Scrollen mit', async () => {

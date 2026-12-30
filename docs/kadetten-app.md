@@ -413,7 +413,7 @@ Konzept: Design-Canvas «Weniger Kachelarten». Jede Kachel der Titelseite und v
 
 Umgesetzt: Quiz-Bilanz in «Ich» als drei Kennzahl-Kacheln, Sammelkarten als Zeile mit dünnem Fortschrittsbalken (`.sub-bar`; die Legende steht in der Zeile, die Seltenheiten auf der Sammlungsseite), Zeilen der Titelseite mit gleicher Zahlengrösse. Neue Funktionen wählen eine der drei Arten und bauen keine eigene Kachel. Nicht angepasst (Inhalte, keine Kacheln): Sammelkarten, Kader, Tabelle, Spiel-Story, Spielkarte im Band.
 
-## Start je Spielzustand (26. November 2026)
+## Start je Spielzustand (26. November 2026, abgelöst durch «Vier feste Plätze»)
 
 Konzept: Design-Canvas «Start je Spielzustand». Die Titelseite kannte die vier Zustände schon (`jetztState`: Alltag, Spieltag, Live, Nach dem Spiel); neu ist, dass jeder Zustand nur einen Fokus zeigt.
 
@@ -460,3 +460,14 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - `scripts/lib/youtube.mjs` holt den Feed im Actions-Lauf (`cloudflare-update.mjs`) und legt `youtube` im Snapshot ab: `videos` (letzte 15, Shorts markiert) und `highlights` (Spiel-ID → Video). Zuordnung über den Titel «Highlights Heim 🆚️ Gast | Wettbewerb»: Kadetten auf derselben Seite, Gegner mit gemeinsamem Namenswort (z. B. «RK Izvidac» und «HC Izvidac»), Spiel mit Resultat bis 7 Tage vor dem Video. Zugeordnete Highlights bleiben erhalten (höchstens 80), auch wenn sie aus dem Feed fallen. Bei einem Fehler bleibt der letzte Stand mit `ok: false`.
 - Spielseite: Block «Highlights» (`views/highlights.js`) direkt nach der Spiel-Story. Zuerst nur das Vorschaubild (`i.ytimg.com`, 16:9) als Knopf; erst nach dem Antippen lädt der Player von `youtube-nocookie.com` an derselben Stelle (Autoplay, `playsinline`, `rel=0`) und spielt in der App (`controllers/video.js`, `ui.hlPlaying`, beim Ansichtswechsel zurückgesetzt). Die CSP erlaubt dafür nur `frame-src https://www.youtube-nocookie.com`. Solange der Player sichtbar ist, überspringt `shell.js` das Neuzeichnen durch Daten und Zeitgeber, damit das Video nicht neu startet. Darunter der Link «Auf YouTube ansehen». Der Datenschutz nennt Vorschaubild und Player.
 - Die Videos erscheinen meist 1 bis 2 Tage nach dem Spiel; die Kachel kommt mit dem nächsten Aktualisierungslauf danach.
+
+## Startseite: vier feste Plätze mit Saisonstreifen (30. Dezember 2026)
+
+Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand (Alltag, Spieltag, Live, nach dem Spiel) dieselben vier Plätze in derselben Reihenfolge und Höhe; nur der Inhalt wechselt (`startModel` und `renderJetzt` in `js/views/jetzt.js`).
+
+1. **Nächster Match** (live: «Match live»): Wappen, Anpfiff oder Stand, eine Zeile Angaben und immer zwei Knöpfe. Vor Anpfiff «Vorschau» und «Tippen» bzw. «Dein Tipp» (öffnet das Spiel bei «Mein Tipp»), live «Live-Ticker» und der Tipp oder «Statistik». Die Marke «Tickets» bleibt. Ohne bekannten Gegner (Final4, Saisonende) steht «offen», mit den Knöpfen «Spielplan» und «Tabelle».
+2. **Letzter Match**: Resultat mit Spielbericht, Spiel-Story und Teilen. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
+3. **Unsere Saison**: der Saisonstreifen (`js/views/saison-streifen.js`, `js/controllers/saison-streifen.js`). Ein schräger Streifen je Pflichtspiel ab 1. Juli (QHL, Mobiliar-Cup, EHL; ohne Testspiele und Falkencup): Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz bis 16 Tore. Streichen, Tippen oder Pfeiltasten wählen ein Spiel, Escape führt zur Bilanz zurück. Rang und Punkte führen zur Tabelle; während eines QHL-Spiels gilt der Rang bei diesem Stand («Live: …»).
+4. **News**: eine grosse und zwei kleine Meldungen.
+
+Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).

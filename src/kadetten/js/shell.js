@@ -77,7 +77,7 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     ui.enterHash = location.hash;
     for (const id of open) document.getElementById(id)?.setAttribute('open', '');
     // Siegmoment nur beim ersten Anzeigen eines Resultats.
-    for (const hero of app.querySelectorAll('.hero.celebrate')) {
+    for (const hero of app.querySelectorAll('.celebrate[data-celebrate]')) {
       const key = hero.dataset.celebrate;
       if (!celebrated.has(key)) celebrated.set(key, performance.now());
       if (performance.now() - celebrated.get(key) > 2500 || matchMedia('(prefers-reduced-motion: reduce)').matches) {

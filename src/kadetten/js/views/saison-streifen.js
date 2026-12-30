@@ -1,0 +1,119 @@
+// Saisonstreifen der Startseite («Unsere Saison»): ein schräger Streifen je Pflichtspiel. Siege stehen über der Linie,
+// Niederlagen darunter, die Höhe zeigt die Tordifferenz. Die Bedienung liegt in controllers/saison-streifen.js.
+import {html} from '../text.js';
+import {href} from '../router.js';
+import {competitionName, isCup} from '../cup.js';
+import {ownGames, competitionOf, hasScore, kickoff, outcome, dayLabel, standings, shortTeam, GAME_DURATION, OWN_TEAM} from '../logic.js';
+import {liveTable, sameTeam} from '../match.js';
+
+const W = 326,
+  H = 74,
+  BASE = 52,
+  EDGE = 8, // Rand links und rechts, damit die schrägen Streifen nicht abgeschnitten werden
+  MAX_DIFF = 16;
+const WORD = {S: 'Sieg', U: 'Remis', N: 'Niederlage'};
+const near = n => Number(n.toFixed(1));
+
+/** Liga, Mobiliar-Cup und Europacup; Testspiele und Vorbereitungsturniere (Falkencup) zählen nicht. */
+const counts = g => isCup(g) || ['QHL', 'EHL'].includes(competitionOf(g));
+
+/** Pflichtspiele der laufenden Saison (ab 1. Juli) in zeitlicher Reihenfolge. */
+export function seasonGames(games, now) {
+  const today = new Date(now),
+    start = `${today.getUTCMonth() >= 6 ? today.getUTCFullYear() : today.getUTCFullYear() - 1}-07-01`;
+  return ownGames(games).filter(g => g.date >= start && counts(g));
+}
+
+/** Zustand eines Streifens: 'S', 'U', 'N', 'live' oder 'offen'. */
+const kindOf = (game, liveId) => (liveId !== null && String(game.id) === liveId ? 'live' : outcome(game) || 'offen');
+
+export function seasonModel({games, now, liveId = null}) {
+  const live = liveId === null || liveId === undefined ? null : String(liveId);
+  const list = seasonGames(games, now).map(game => ({game, kind: kindOf(game, live)}));
+  const count = kind => list.filter(x => x.kind === kind).length;
+  const current = list.findIndex(x => x.kind === 'live');
+  const played = list.findLastIndex(x => WORD[x.kind]);
+  return {
+    list,
+    wins: count('S'),
+    draws: count('U'),
+    losses: count('N'),
+    left: list.filter(x => x.kind === 'offen' && kickoff(x.game) + GAME_DURATION > now).length,
+    current: current >= 0 ? current : Math.max(0, played)
+  };
+}
+
+/** Index des Streifens an der waagrechten Stelle (0 bis 1) der Zeichnung. */
+export const stripeAt = (part, count) => Math.min(count - 1, Math.max(0, Math.floor(((part * (W + 2 * EDGE) - EDGE) / W) * count)));
+
+/** Mitte des Streifens, für die Marke. */
+export const markerX = (index, count) => near((W / count) * (index + 0.5));
+
+function bar({game, kind}, i, count) {
+  const step = W / count,
+    x = near(i * step + step * 0.19),
+    diff = hasScore(game) ? Math.min(MAX_DIFF, Math.abs(game.score[0] - game.score[1])) : 0;
+  const [cls, y, h] = {
+    S: ['wi', BASE - 9 - diff * 2.3, 9 + diff * 2.3],
+    N: ['lo', BASE + 2, 7 + diff * 0.8],
+    U: ['dr', BASE - 3.5, 7],
+    live: ['lv', BASE - 24, 24]
+  }[kind] || ['fu', BASE - 8, 8];
+  return html`<rect class="${cls}" x="${x}" y="${near(y)}" width="${near(step * 0.62)}" height="${near(h)}"/>`;
+}
+
+const opponent = game => shortTeam(sameTeam(game.home, OWN_TEAM) ? game.away : game.home);
+const place = game => (game.cupStage ? '' : sameTeam(game.home, OWN_TEAM) ? 'Heim' : 'auswärts');
+
+/** Angaben zu einem Streifen als Text (Screenreader). */
+export function stripeText({game, kind}, now) {
+  const result = kind === 'live' ? 'läuft gerade' : hasScore(game) ? `${WORD[kind]} ${game.score[0]}:${game.score[1]}` : `${game.time} Uhr`;
+  return [dayLabel(game, now), `gegen ${opponent(game)}`, competitionName(game).replace(/ [MF]$/, ''), place(game), result]
+    .filter(Boolean)
+    .join(', ');
+}
+
+const word = (n, one, many) => html`<span><b class="num">${n}</b> ${n === 1 ? one : many}</span>`;
+/** Zeile unter den Streifen: die Bilanz oder das gewählte Spiel. */
+export function seasonFoot(model, index, now) {
+  const picked = Number.isInteger(index) ? model.list[index] : null;
+  if (!picked)
+    return html`${word(model.wins, 'Sieg', 'Siege')}${word(model.draws, 'Remis', 'Remis')}${word(model.losses, 'Niederlage', 'Niederlagen')}${
+      model.left ? html`<span class="ss-left">noch ${model.left} ${model.left === 1 ? 'Spiel' : 'Spiele'}</span>` : ''
+    }`;
+  const {game, kind} = picked;
+  const value = kind === 'live' ? 'Live' : hasScore(game) ? `${game.score[0]}:${game.score[1]}` : game.time;
+  return html`<a class="ss-pick" href="${href.spiel(game.id)}"><b class="num">${value}</b><span class="grow"><span class="ss-opp">${shortTeam(game.home)} – ${shortTeam(game.away)}</span><span class="ss-sub">${[
+    dayLabel(game, now),
+    competitionName(game).replace(/ [MF]$/, ''),
+    WORD[kind] || (kind === 'live' ? '' : place(game))
+  ]
+    .filter(Boolean)
+    .join(' · ')}</span></span><span class="ss-go" aria-hidden="true">›</span><span class="sr">Zum Spiel</span></a>`;
+}
+
+/** Rang und Punkte in der QHL; während eines QHL-Spiels so, wie die Tabelle bei diesem Stand aussähe. */
+function rankText(tables, match) {
+  const live = match ? liveTable(tables?.QHL, match) : null;
+  const own = (live || standings(tables?.QHL)).find(r => sameTeam(r.team, OWN_TEAM));
+  if (!own) return '';
+  return `${live ? 'Live: ' : ''}${own.rank}. Platz${own.points === null ? '' : ` · ${own.points} Punkte`}`;
+}
+
+export function seasonStrip({games, tables, now, liveId = null, match = null, pick = null}) {
+  const model = seasonModel({games, now, liveId});
+  const rank = rankText(tables, match),
+    count = model.list.length;
+  if (!count && !rank) return '';
+  const chosen = model.list.findIndex(x => String(x.game.id) === String(pick));
+  const at = chosen >= 0 ? chosen : model.current;
+  return html`<section class="sec hs" aria-labelledby="j-saison"><div class="card hs-c">
+    <div class="hs-h"><h2 class="hs-k" id="j-saison">Unsere Saison</h2>${rank ? html`<a class="hs-lk" href="#/statistik">${rank} ›</a>` : ''}</div>
+    ${
+      count
+        ? html`<div class="ss" role="slider" tabindex="0" data-season aria-label="Saison, Match für Match" aria-valuemin="1" aria-valuemax="${count}" aria-valuenow="${at + 1}" aria-valuetext="${stripeText(model.list[at], now)}">
+      <svg viewBox="${-EDGE} 0 ${W + 2 * EDGE} ${H}" aria-hidden="true" focusable="false"><g transform="translate(0 ${BASE}) skewX(-8) translate(0 -${BASE})">${model.list.map((x, i) => bar(x, i, count))}</g><path class="ax" d="M${-EDGE} ${BASE + 1}H${W + EDGE}"/><path class="ss-mk" data-season-mark transform="translate(${markerX(at, count)} 0)" d="M-5 ${H - 1}h10l-5 -7z"/></svg></div>
+    <div class="ss-f" data-season-foot>${seasonFoot(model, chosen >= 0 ? chosen : null, now)}</div>`
+        : html`<p class="fine pad-top">Der Spielplan der neuen Saison folgt.</p>`
+    }</div></section>`;
+}

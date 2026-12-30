@@ -79,18 +79,17 @@ test('Final4: Startseite zeigt den zweiten Turniertag statt des nächsten Spiels
         String(renderJetzt({state: {data: {games, tables: {}}}, now, load: () => ({status: 'loading'}), api: {}, ui: {}})) +
         '</body></html>'
     ).document;
+  const card = d => d.querySelector('.match-score').textContent.replace(/\s+/g, ' ');
   const nach = page(season([30, 28]), evening);
-  assert.equal(nach.querySelector('#j-final4').textContent, 'Morgen: Cupfinal');
-  assert.match(nach.querySelector('.final4 .teaser-s').textContent, /^Kriens Pilatus Arena\. Gegner und Anspielzeit folgen\./);
-  assert.equal(nach.querySelector('#j-next'), null, 'kein Hinweis auf Elverum');
+  assert.match(card(nach), /Nächster Match ?Morgen.*Gegner folgt.*Cupfinal · Kriens Pilatus Arena/);
+  assert.doesNotMatch(card(nach), /Elverum/, 'kein Hinweis auf Elverum');
   const heute = page(season([28, 30]), at('2026-12-27T13:00:00+01:00'));
-  assert.equal(heute.querySelector('#j-final4').textContent, 'Heute: Spiel um Platz 3');
-  assert.ok(!heute.body.textContent.includes('Elverum'), 'Elverum erst nach dem Turnier');
+  assert.match(card(heute), /Heute.*Spiel um Platz 3/);
+  assert.doesNotMatch(card(heute), /Elverum/, 'Elverum erst nach dem Turnier');
   const listed = [...season([30, 28]), g('c2', '2026-12-27', '15:00', OWN, 'HC Kriens-Luzern', null, CUP, KRIENS)];
-  const normal = page(listed, evening);
-  assert.equal(normal.querySelector('#j-final4'), null);
-  assert.match(normal.querySelector('#j-next').closest('section').textContent, /Kriens/);
-  assert.equal(page(season([30, 28]), at('2026-12-28T10:00:00+01:00')).querySelector('#j-final4'), null);
+  assert.match(card(page(listed, evening)), /Kriens/);
+  assert.doesNotMatch(card(page(listed, evening)), /Gegner folgt/);
+  assert.doesNotMatch(card(page(season([30, 28]), at('2026-12-28T10:00:00+01:00'))), /Gegner folgt/);
 });
 
 // Cupweg im Rückblick: zwei echte Runden der Saison 2026/27, Final4 als Testfall.
@@ -206,7 +205,7 @@ test('Cupfinal: Titelseite, Spiel-Story, Teilen-Bild und Spielplan nennen den Cu
   const d = parseHTML(
     `<html><body>${renderJetzt({state: {data: {games, tables: {}, stories: []}, live: {finished: {...final}}}, now, load: () => ({status: 'loading'}), api: {}, ui: {}})}</body></html>`
   ).document;
-  assert.match(d.querySelector('.match-score').textContent, /Cupfinal/);
+  assert.match(d.querySelector('#j-last').closest('section').textContent, /Eben beendet · Sieg[\s\S]*42:26[\s\S]*Cupfinal/);
   assert.doesNotMatch(d.body.textContent, /Mobiliar-Cup M/);
   assert.equal(storyHeadline(final), 'Der Cupsieg in Kriens');
   assert.equal(storyHeadline({...final, score: [26, 42]}), 'Die Niederlage im Cupfinal');

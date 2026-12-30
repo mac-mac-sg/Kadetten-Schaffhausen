@@ -1,9 +1,7 @@
-// «Jetzt»: richtet sich nach dem Spieltag (Alltag, Spieltag, Live, Nachspiel).
-import {recapTeaser} from './rueckblick.js';
+// «Jetzt» (Startseite): vier feste Plätze, deren Inhalt sich nach dem Spieltag richtet. Dazu die Spielkarten der Spielseite und die News.
 import {final4FollowUp, competitionName} from '../cup.js';
-import {storyTeaser} from './story.js';
+import {seasonStrip} from './saison-streifen.js';
 import {html} from '../text.js';
-import {quizTeaser} from './quiz.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {NEWS_TEAMS, NEWS_COMPS, newsTeam, hasTopics, filterStories, topicLabel, searchText, matchesQuery, readNewsFilter} from '../news.js';
@@ -12,23 +10,18 @@ import {
   countdown,
   dayLabel,
   kickoff,
-  form,
-  standings,
   OWN_TEAM,
   outcome,
   lastResult,
   nextGame,
   hasScore,
   shortTeam,
-  competitionOf,
   ticketUrl
 } from '../logic.js';
-import {findGame, liveTable, sameTeam, withFinished, isOwn, displayName} from '../match.js';
+import {findGame, withFinished, isOwn} from '../match.js';
 import {liveNotice, liveScoreTime, waitingForLive} from '../live.js';
-import {liveReport, liveVoteCard} from './bericht.js';
 import {tipPoints} from '../moments.js';
 import {tips} from '../personal.js';
-import {myVotes} from '../fan-vote.js';
 import {
   homeBand,
   topBar,
@@ -38,12 +31,9 @@ import {
   crest,
   kickoffTime,
   scoreLine,
-  formRow,
   notice,
   loading,
-  stats,
   listRow,
-  gameRow,
   storyRow,
   storyImage,
   RESULT_TEXT,
@@ -122,39 +112,6 @@ export function previewHero(game, now, {link = true, actions = '', status = null
   });
 }
 
-/** Kleine Spielkarte «Nächstes Spiel» nach dem Spiel: dasselbe Muster wie die grosse Karte oben (Wappen, Anpfiff, Wappen). */
-export function nextGameCard(game, now) {
-  const own = isOwn(game.home) || isOwn(game.away);
-  const place = own && !game.cupStage ? (isOwn(game.home) ? 'Heim' : 'auswärts') : '';
-  const meta = [dayLabel(game, now), competitionName(game), place].filter(Boolean).join(' · ');
-  const label = `Nächstes Spiel: ${shortTeam(game.home)} – ${shortTeam(game.away)}, ${meta}, ${game.time || ''} Uhr`;
-  return html`<a class="card nextcard" href="${href.spiel(game.id)}" aria-label="${label}">
-    <span class="meta"><span>${meta}</span><span class="pill">${countdown(kickoff(game), now)}</span></span>
-    <span class="vs"><span class="team">${crest(game.home)}${shortTeam(game.home)}</span>${kickoffTime(game.time)}<span class="team">${crest(game.away)}${shortTeam(game.away)}</span></span></a>`;
-}
-
-function liveScorers(match, game) {
-  const report = liveReport(match);
-  const team = report?.teams.find(t => isOwn(t.name));
-  const top = (team?.players || [])
-    .filter(p => Number.isInteger(p.goals) && p.goals > 0)
-    .sort((a, b) => b.goals - a.goals)
-    .slice(0, 3);
-  if (!top.length) return '';
-  return html`<section class="sec" aria-labelledby="j-werfer">
-    ${sectionHead('Kadetten-Werfer live', 'Alle Werte', game ? href.spiel(game.id, 'live') : '', 'j-werfer')}
-    <div class="card list">
-      ${top.map(p =>
-        listRow({
-          title: displayName(p.name),
-          sub: Number.isInteger(p.shots) ? `${p.goals} aus ${p.shots} Würfen` : '',
-          end: html`<span class="res num">${p.goals}</span>`,
-          cls: 'compact'
-        })
-      )}</div>
-      </section>`;
-}
-
 /** Tippspiel für ein Kadetten-Spiel: vor Anpfiff veränderbar, danach mit Punkten. */
 export function tipFor(game, now) {
   if (!game || (!isOwn(game.home) && !isOwn(game.away)) || kickoff(game) === null) return '';
@@ -164,200 +121,174 @@ export function tipFor(game, now) {
   return tipCard({game, tip, locked, points: hasScore(game) && tip ? tipPoints(tip, game.score) : null});
 }
 
-function newsBlock(data, count = 3) {
-  const stories = (data.stories || []).slice(0, count);
-  if (!stories.length) return '';
-  const [lead, ...rest] = stories,
-    image = storyImage(lead);
-  return html`<section class="sec editorial" aria-labelledby="j-news"><h2 class="sr" id="j-news">Neues aus dem Verein</h2>
-    <a class="lead-story${image ? '' : ' no-photo'}" href="${href.artikel(lead.id)}">${
-      image ? html`<img src="${image}" alt="" width="800" height="520" decoding="async" fetchpriority="high">` : ''
-    }<span class="lead-copy"><span class="story-date">${lead.date}</span><h3>${lead.title}</h3>
-      </span></a>
-    ${
-      rest.length
-        ? html`<div class="sh news-heading">
-      <h2 class="h2">Kurz aus dem Verein</h2>
-      <a class="more" href="${href.news()}">Alle News</a></div>
-      <div class="news-rows">
-      ${rest.map(storyRow)}</div>`
-        : html`<a class="more" href="${href.news()}">Alle News</a>`
-    }
-  </section>`;
-}
-
-/** Kompakter News-Zugang für Spieltag, Live und Nachspiel: die neueste Meldung und «Alle News», damit die News immer erreichbar bleiben. */
-function newsAccess(data) {
-  const story = (data.stories || [])[0];
-  return html`<section class="sec" aria-labelledby="j-news-kurz">
-    ${sectionHead('News', 'Alle News', href.news(), 'j-news-kurz')}
-    ${story ? html`<div class="news-rows">${storyRow(story)}</div>` : ''}</section>`;
-}
-
-function liveTableTeaser(data, match) {
-  const table = liveTable(data.tables?.QHL, match);
-  const own = table?.find(r => sameTeam(r.team, OWN_TEAM));
-  if (!own) return '';
-  const next = table[own.rank] || null,
-    prev = table[own.rank - 2] || null;
-  const text =
-    own.rank === 1 && next
-      ? `${own.points} Punkte, ${own.points - next.points} vor ${next.team.replace(/^HC |^BSV |^RTV 1879 /, '')}`
-      : prev
-        ? `${own.points} Punkte, ${prev.points - own.points} hinter Platz ${own.rank - 1}`
-        : `${own.points} Punkte`;
-  return html`<section class="sec" aria-labelledby="j-live-tab">
-    ${sectionHead('Live-Tabelle', 'Ganze Tabelle', href.saison('tabellen'), 'j-live-tab')}
-    <a class="card rowcard" href="${href.saison('tabellen')}"><span class="res big num">${own.rank}.</span><span class="grow"><span class="t">Bei diesem Stand ${own.rank === 1 ? 'Leader' : 'auf Platz ' + own.rank}</span><span class="s">${text}</span></span>${icon('go')}</a></section>`;
-}
-
-// Rundenkennungen aus dem Vereins-Spielplan für den Mobiliar Cup 2026/27.
-const CUP_ROUNDS_2026 = {84: 'Achtelfinal', 85: 'Viertelfinal'};
-
-// Ausgangslage am Spieltag; der Kopf verlinkt die ganze Vorschau auf der Spielseite (statt eines abgeschnittenen Textauszugs).
-function matchdayStats(game, data) {
-  const head = sectionHead('Ausgangslage', 'Vorschau lesen', href.spiel(game.id), 'j-lage');
-  const competition = competitionOf(game);
-  const league = competition === 'QHL' || competition === 'EHL';
-  const rows = league ? standings(data.tables?.[competition]) : [];
-  const own = rows.find(row => sameTeam(row.team, OWN_TEAM));
-  const homeIsOwn = isOwn(game.home);
-  const opponent = rows.find(row => sameTeam(row.team, homeIsOwn ? game.away : game.home));
-  const recent = form(data.games, OWN_TEAM, 3, league ? game.league : undefined);
-  const items = [];
-  const formLabel = `Form · letzte ${recent.length} ${league ? competition : 'Spiele'}`;
-  if (competition === 'Cup') {
-    const round = String(game.round || '').trim();
-    const cupSeason = game.date >= '2026-07-01' && game.date < '2027-07-01' && /^Mobiliar-Cup M$/i.test(game.league);
-    const label =
-      (game.cupStage && competitionName(game)) || (cupSeason && CUP_ROUNDS_2026[round]) || (/\p{L}/u.test(round) ? round : null);
-    return html`<section class="sec" aria-labelledby="j-lage">${head}
-      <div class="card list">${listRow({title: label || game.league, sub: label ? game.league : '', end: ''})}${
-        recent.length ? listRow({title: formLabel, end: formRow(recent, true)}) : ''
-      }</div></section>`;
+/**
+ * Grundlage der Startseite, in jedem Zustand gleich aufgebaut: `next` ist das laufende oder nächste Spiel, `last` das letzte
+ * mit Resultat. Nach dem Schlusspfiff rückt ein Spiel von `next` zu `last`, auch wenn nur der Live-Dienst das Resultat kennt.
+ * `games` enthält dieses Resultat ebenfalls, damit der Saisonstreifen denselben Stand zeigt.
+ */
+export function startModel({data, live}, now) {
+  const all = data?.games || [];
+  const {state: phase, game} = jetztState({games: all, live, now});
+  if (phase === 'live') {
+    const own = findGame(all, game, now);
+    const liveId = own ? String(own.id) : null;
+    const games = all.filter(g => g !== own);
+    return {phase, match: game, liveId, games: all, next: own, last: lastResult(games, now), final4: null};
   }
-  if (own) {
-    const ownRank = html`<span class="rank-own">${own.rank}.</span>`;
-    const opponentRank = opponent ? `${opponent.rank}.` : '';
-    const rank = opponent
-      ? html`<span class="rank-comparison">${homeIsOwn ? ownRank : opponentRank} <small>vs.</small> ${homeIsOwn ? opponentRank : ownRank}</span>`
-      : ownRank;
-    items.push([rank, competition === 'EHL' ? 'EHL-Gruppenrang' : 'QHL-Rang']);
-    if (competition === 'QHL' && own.points != null) items.push([own.points + 2, 'Punkte mit Sieg']);
+  if (phase !== 'nachspiel')
+    return {
+      phase,
+      match: null,
+      liveId: null,
+      games: all,
+      next: nextGame(all, now),
+      last: lastResult(all, now),
+      final4: final4FollowUp(all, now)
+    };
+  const result = withFinished(findGame(all, game, now) || game, live, now);
+  const last = hasScore(result) ? result : game;
+  const games = all.map(g => (String(g.id) === String(last.id) ? last : g));
+  const next = nextGame(
+    games.filter(g => g !== last),
+    now
+  );
+  return {phase, match: null, liveId: null, games, next, last, final4: final4FollowUp(all, now, last)};
+}
+
+const league = game => competitionName(game).replace(/ [MF]$/, '');
+const st = (id, title, tag, body, cls = '') =>
+  html`<section class="sec hs${cls}" aria-labelledby="${id}"><div class="card hs-c">
+    <div class="hs-h"><h2 class="hs-k" id="${id}">${title}</h2>${tag}</div>${body}</div></section>`;
+const side = team => html`<span class="team">${crest(team)}${shortTeam(team)}</span>`;
+const openSide = html`<span class="team"><span class="crest" aria-hidden="true">?</span>Gegner folgt</span>`;
+const twoButtons = (first, second) => html`<div class="hs-a">${first}${second}</div>`;
+const button = (text, link, main = false) => html`<a class="btn${main ? ' pri' : ''}" href="${link}">${text}</a>`;
+const PLAN_BUTTONS = twoButtons(button('Spielplan', href.saison(), true), button('Tabelle', '#/statistik'));
+
+/** Zweiter Knopf auf Platz 1: vor Anpfiff der Tipp, danach der abgegebene Tipp oder die Spielwerte. */
+function tipButton(game, now) {
+  const tip = tips()[game.id];
+  if (kickoff(game) > now)
+    return html`<a class="btn" href="${href.spiel(game.id)}" data-to-tip>${tip ? `Dein Tipp ${tip[0]}:${tip[1]}` : 'Tippen'}</a>`;
+  return tip ? button(`Dein Tipp ${tip[0]}:${tip[1]}`, href.ich()) : button('Statistik', href.spiel(game.id, 'bericht'));
+}
+
+/** Platz 1: der nächste Match, während des Spiels der Live-Stand. */
+function nextPlace({match, next, final4}, state, now) {
+  const cls = ' match-score' + (match ? ' match-live' : '');
+  if (match) {
+    const home = next?.home || match.home,
+      away = next?.away || match.away;
+    const scored = hasScore(match),
+      time = scored ? liveScoreTime(state, match) : null,
+      status = liveNotice(state, match) || (scored ? '' : 'Wartet auf Live-Daten');
+    const half = Array.isArray(match.half) && match.half.every(Number.isInteger) ? `Halbzeit ${match.half[0]}:${match.half[1]}` : '';
+    const body = html`<span class="vs">${side(home)}${scoreLine(match.score, scored ? `Spielstand ${match.score[0]} zu ${match.score[1]}` : 'Spielstand noch offen')}${side(away)}</span>
+      <span class="hs-m">${[league(next?.cupStage ? next : match), half, time ? `Stand von ${time} Uhr` : ''].filter(Boolean).join(' · ')}${
+        status ? html` <span role="status">${status}</span>` : ''
+      }</span>`;
+    return st(
+      'j-next',
+      'Match live',
+      html`<span class="pill live"><i class="dot"></i>${[match.phase, match.clock].filter(Boolean).join(' · ') || 'Live'}</span>`,
+      next
+        ? html`<a class="hs-g" href="${href.spiel(next.id)}">${body}<span class="sr">Zum Spiel</span></a>${twoButtons(button('Live-Ticker', href.spiel(next.id, 'live'), true), tipButton(next, now))}`
+        : html`<div class="hs-g">${body}</div>${PLAN_BUTTONS}`,
+      cls
+    );
   }
-  if (recent.length) items.push([formRow(recent, true), formLabel]);
-  return items.length ? html`<section class="sec" aria-labelledby="j-lage">${head}${stats(items)}</section>` : '';
+  if (final4) {
+    const today = final4.date === new Date(now).toLocaleDateString('sv-SE', {timeZone: 'Europe/Zurich'});
+    const title = {final: 'Cupfinal', platz3: 'Spiel um Platz 3'}[final4.kind] || 'Final oder Spiel um Platz 3';
+    return st(
+      'j-next',
+      'Nächster Match',
+      html`<span class="pill">${today ? 'Heute' : 'Morgen'}</span>`,
+      html`<div class="hs-g"><span class="vs">${side(OWN_TEAM)}<span class="kick">offen</span>${openSide}</span>
+        <span class="hs-m">${[title, venueShort(final4.semi.venue)].filter(Boolean).join(' · ')}</span></div>${PLAN_BUTTONS}`,
+      cls
+    );
+  }
+  if (!next)
+    return st(
+      'j-next',
+      'Nächster Match',
+      '',
+      html`<div class="hs-g"><span class="vs">${side(OWN_TEAM)}<span class="kick">offen</span>${openSide}</span>
+        <span class="hs-m">Der nächste Match steht noch nicht im Spielplan.</span></div>${PLAN_BUTTONS}`,
+      cls
+    );
+  const tickets = ticketUrl(next, now),
+    status = waitingForLive(next, state, now);
+  return st(
+    'j-next',
+    'Nächster Match',
+    html`<span class="pills${tickets ? ' has-tk' : ''}"><span class="pill">${countdown(kickoff(next), now)}</span>${
+      tickets
+        ? html`<a class="pill tk" href="${tickets}" target="_blank" rel="noopener noreferrer" aria-label="${`Tickets für ${shortTeam(next.home)} – ${shortTeam(next.away)} kaufen (externe Seite)`}">Tickets</a>`
+        : ''
+    }</span>`,
+    html`<a class="hs-g" href="${href.spiel(next.id)}"><span class="vs">${side(next.home)}<span class="kick num">${next.time}</span>${side(next.away)}</span>
+      <span class="hs-m">${status ? html`<span role="status">${status}</span>` : [dayLabel(next, now) || 'Heute', league(next), venueName(next)].filter(Boolean).join(' · ')}</span><span class="sr">Zur Spielvorschau</span></a>
+      ${twoButtons(button(status ? 'Zum Spiel' : 'Vorschau', href.spiel(next.id), true), tipButton(next, now))}`,
+    cls
+  );
 }
 
-const FINAL4_TITLE = {final: 'Cupfinal', platz3: 'Spiel um Platz 3'};
-/** Hinweis auf den zweiten Final4-Tag, solange der SHV das Spiel noch nicht eingetragen hat. */
-function final4Card(f, now, after = false) {
-  const when = f.date === new Date(now).toLocaleDateString('sv-SE', {timeZone: 'Europe/Zurich'}) ? 'Heute' : 'Morgen';
-  const place = venueShort(f.semi.venue);
-  return html`<section class="sec${after ? ' after-band' : ''}" aria-labelledby="j-final4"><div class="card teaser final4">
-    <span class="teaser-k">Mobiliar-Cup Final4</span><h2 class="teaser-t" id="j-final4">${when}: ${FINAL4_TITLE[f.kind] || 'Final oder Spiel um Platz 3'}</h2>
-    <span class="teaser-s">${place ? `${place}. ` : ''}Gegner und Anspielzeit folgen.</span></div></section>`;
+const JUST_ENDED = 4 * 3600000; // «Eben beendet» bis vier Stunden nach Anpfiff
+const RESULT_WORD = {S: 'Sieg', U: 'Remis', N: 'Niederlage'};
+/** Platz 2: der letzte Match mit Resultat, immer mit denselben drei Wegen. */
+function lastPlace({phase, last}, now) {
+  if (!last) return st('j-last', 'Letzter Match', '', html`<p class="hs-none">In dieser Saison ist noch kein Match gespielt.</p>`);
+  const result = outcome(last),
+    fresh = phase === 'nachspiel' && now - kickoff(last) < JUST_ENDED;
+  const place = last.cupStage ? '' : isOwn(last.home) ? 'Heim' : 'auswärts';
+  const body = html`<a class="hs-r" href="${href.spiel(last.id, 'bericht')}">${crest(last.home, 'sm')}${html`<span class="hs-sc num" aria-label="${`Endresultat ${last.score[0]} zu ${last.score[1]}`}">${last.score[0]}:${last.score[1]}</span>`}${crest(last.away, 'sm')}<span class="grow"><b>${shortTeam(isOwn(last.home) ? last.away : last.home)}</b><small>${[
+    dayLabel(last, now),
+    league(last),
+    place
+  ]
+    .filter(Boolean)
+    .join(' · ')}</small></span></a>
+    <div class="hs-l"><a href="${href.spiel(last.id, 'bericht')}">Spielbericht</a><a href="${href.spiel(last.id, 'kurz')}">Spiel-Story</a><button type="button" data-share-image="${last.id}">Teilen</button></div>`;
+  const card = st(
+    'j-last',
+    'Letzter Match',
+    result ? html`<span class="tag-ink sm">${fresh ? 'Eben beendet · ' : ''}${RESULT_WORD[result]}</span>` : '',
+    body
+  );
+  return fresh && result === 'S' ? html`<div class="hs-win celebrate" data-celebrate="${'start:' + last.id}">${card}</div>` : card;
 }
 
-export function renderJetzt({state, now, load, api, ui}) {
-  const {data, live} = state;
+/** Platz 4: immer eine grosse und zwei kleine Meldungen. */
+function newsPlace(data) {
+  const [lead, ...rest] = (data.stories || []).slice(0, 3);
+  if (!lead) return '';
+  const image = storyImage(lead);
+  return html`<section class="sec" aria-labelledby="j-news">${sectionHead('News', 'Alle News', href.news(), 'j-news')}
+    <a class="lead-story hs-lead${image ? '' : ' no-photo'}" href="${href.artikel(lead.id)}">${
+      image ? html`<img src="${image}" alt="" width="800" height="457" decoding="async" fetchpriority="high">` : ''
+    }<span class="lead-copy"><span class="story-date">${lead.date}</span><h3>${lead.title}</h3></span></a>
+    ${rest.length ? html`<div class="news-rows">${rest.map(s => storyRow(s))}</div>` : ''}</section>`;
+}
+
+/** Startseite: vier feste Plätze in jedem Zustand (nächster Match, letzter Match, Saison, News); nur der Inhalt wechselt. */
+export function renderJetzt({state, now, ui}) {
+  const {data} = state;
   if (!data)
     return html`${homeBand()}<section class="sec">
       ${state.dataError ? notice('Der Datenstand konnte nicht geladen werden. Bitte später erneut versuchen.') : loading('Datenstand wird geladen …')}</section>`;
-  const {state: phase, game} = jetztState({games: data.games, live, now});
-  const offline = state.dataError
-    ? html`<section class="sec">${notice('Keine Verbindung zum Datendienst. Angezeigt wird der zuletzt gespeicherte Stand.')}</section>`
-    : '';
-
-  if (phase === 'live') {
-    const own = findGame(data.games, game, now);
-    return html`${homeBand()}
-      <section class="sec match-score match-live" aria-labelledby="j-live">
-        <h2 class="sr" id="j-live">Live</h2>
-        ${liveHero(game, own, state)}</section>
-      ${own && ui?.votes ? liveVoteCard({game: own, vote: load('votes:' + own.id, () => ui.votes.status(own.id), 30000), mine: myVotes()[own.id]}) : ''}
-      ${newsAccess(data)}
-      ${liveTableTeaser(data, {...game, league: game.league || own?.league})}
-      ${liveScorers(game, own)}
-      ${offline}`;
-  }
-
-  if (phase === 'spieltag') {
-    return html`${homeBand()}
-      <section class="sec match-score" aria-labelledby="j-heute">
-        <h2 class="sr" id="j-heute">Heute</h2>
-        ${previewHero(game, now, {status: waitingForLive(game, state, now)})}</section>
-      ${matchdayStats(game, data)}
-      ${tipFor(game, now)}
-      ${newsAccess(data)}
-      ${offline}`;
-  }
-
-  if (phase === 'nachspiel') {
-    const result = withFinished(findGame(data.games, game, now) || game, live, now);
-    const shown = hasScore(result) ? result : game;
-    const next = nextGame(
-      data.games.filter(candidate => String(candidate.id) !== String(shown.id)),
-      now
-    );
-    const actions = html`<div class="acts">
-      <a class="btn pri" href="${href.spiel(shown.id)}">${icon('doc')}Spielbericht</a><button class="btn" type="button" data-share-image="${shown.id}">${icon('share')}Teilen</button></div>`;
-    const kurzLink = hasScore(shown) ? storyTeaser(shown) : '';
-    const table = standings(data.tables?.QHL).find(r => r.team === OWN_TEAM);
-    const final4 = final4FollowUp(data.games, now, shown);
-    return html`${homeBand()}
-      <section class="sec match-score" aria-labelledby="j-end">
-        <h2 class="sr" id="j-end">Endresultat</h2>
-        ${resultHero(shown, now, {actions, celebrate: outcome(shown) === 'S'})}</section>
-      ${kurzLink}
-      ${tipFor(shown, now)}
-      ${
-        table && shown.league === 'QHL'
-          ? html`<section class="sec" aria-labelledby="j-nach">
-        ${sectionHead('Tabelle danach', '', '', 'j-nach')}<a class="card rowcard tile" href="${href.saison('tabellen')}"><span class="res big num">${table.rank}.</span><span class="grow"><span class="t">QHL · ${table.points} Punkte</span><span class="s">nach ${table.played} Spielen</span></span>${icon('go')}</a></section>`
-          : ''
-      }
-      ${final4 ? final4Card(final4, now) : ''}
-      ${
-        !final4 && next && next.id !== shown.id
-          ? html`<section class="sec" aria-labelledby="j-next">
-        ${sectionHead('Nächstes Spiel', '', '', 'j-next')}${nextGameCard(next, now)}
-        </section>`
-          : ''
-      }
-      ${newsAccess(data)}
-      ${offline}`;
-  }
-
-  const last = lastResult(data.games, now);
-  const own = standings(data.tables?.QHL).find(row => row.team === OWN_TEAM);
-  const final4 = final4FollowUp(data.games, now);
-  return html`${homeBand()}${
-    game && !final4
-      ? html`<section class="sec match-score after-band" aria-labelledby="j-next">
-      <h2 class="sr" id="j-next">Nächstes Spiel</h2>
-      ${previewHero(game, now)}</section>`
-      : ''
-  }
-    ${final4 ? final4Card(final4, now, true) : ''}
-    ${recapTeaser(data.games, now, !game)}
-    ${newsBlock(data, 3)}
+  const model = startModel(state, now);
+  return html`${homeBand()}
+    ${nextPlace(model, state, now)}
+    ${lastPlace(model, now)}
+    ${seasonStrip({games: model.games, tables: data.tables, now, liveId: model.liveId, match: model.match && {...model.match, league: model.match.league || model.next?.league}, pick: ui?.seasonPick})}
+    ${newsPlace(data)}
     ${
-      own
-        ? html`<section class="sec" aria-labelledby="j-saison">
-      ${sectionHead('Unsere Saison', '', '', 'j-saison')}<a class="card rowcard tile" href="#/statistik"><span class="res big num">${own.rank}.</span><span class="grow"><span class="t">Platz in der QHL</span><span class="s">${own.points ?? '–'} Punkte · ${own.played ?? '–'} Spiele</span></span>${icon('go')}</a></section>`
+      state.dataError
+        ? html`<section class="sec">${notice('Keine Verbindung zum Datendienst. Angezeigt wird der zuletzt gespeicherte Stand.')}</section>`
         : ''
-    }
-    ${
-      last
-        ? html`<section class="sec" aria-labelledby="j-last">
-      ${sectionHead('Letztes Resultat', '', '', 'j-last')}<div class="card list tile">
-      ${gameRow(last, now, {crests: true})}</div>
-      </section>`
-        : ''
-    }
-    ${quizTeaser(now)}
-    ${offline}`;
+    }`;
 }
 
 export function renderNews({state, route, ui}) {
