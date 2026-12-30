@@ -22,6 +22,7 @@ import {createShop} from './controllers/shop.js';
 import {createVideo} from './controllers/video.js';
 import {createNews} from './controllers/news.js';
 import {createHistory} from './controllers/history.js';
+import {createZeitleiste} from './controllers/zeitleiste.js';
 import {createSaisonStreifen} from './controllers/saison-streifen.js';
 import {renderJetzt, renderNews} from './views/jetzt.js';
 import {renderSpiel} from './views/spiel.js';
@@ -84,6 +85,7 @@ const controllers = [
   createVideo(ctx),
   createNews(ctx),
   createHistory(ctx),
+  createZeitleiste(ctx),
   createSaisonStreifen(ctx),
   pushController
 ];
