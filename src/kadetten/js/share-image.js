@@ -2,6 +2,7 @@
 import {SEASON} from './season.js';
 import {shortDate} from './logic.js';
 import {isOwn} from './match.js';
+import {competitionName, winStamp} from './cup.js';
 const W = 1080,
   H = 1350;
 const load = src =>
@@ -68,22 +69,21 @@ const KIND_LABEL = {half: 'Halbzeit', live: 'Spielstand', end: 'Endstand'};
 
 /**
  * Inhalt des Story-Bilds (rein, getestet). kind: 'half' | 'live' | 'end'; game: {home, away, homeShort, awayShort, score, league, date};
- * minute: gespielte Minuten (nur 'live'); won/cup: für den Stempel beim Endstand.
+ * minute: gespielte Minuten (nur 'live'); outcome und game.cupStage: für den Stempel beim Endstand.
  * Gibt null zurück, wenn kein gültiger Spielstand vorliegt.
  */
 export function matchImageModel({kind, game, minute = null, outcome = null}) {
   const score = game?.score;
   if (!KIND_LABEL[kind] || !Array.isArray(score) || score.length !== 2 || !score.every(Number.isInteger)) return null;
   const side = (name, short, value) => ({name: short || name, score: value, own: isOwn(name)});
-  const cup = /cup/i.test(game.league || '');
   return {
     kind,
     label: KIND_LABEL[kind],
-    tag: [game.league, game.date ? shortDate(game.date) : ''].filter(Boolean).join(' · ') || 'Kadetten',
+    tag: [competitionName(game), game.date ? shortDate(game.date) : ''].filter(Boolean).join(' · ') || 'Kadetten',
     home: side(game.home, game.homeShort, score[0]),
     away: side(game.away, game.awayShort, score[1]),
     minute: kind === 'live' && Number.isFinite(minute) ? Math.floor(minute) : null,
-    stamp: kind === 'end' && outcome === 'S' ? (cup ? 'Weiter im Cup!' : 'Sieg!') : null,
+    stamp: kind === 'end' && outcome === 'S' ? winStamp(game) : null,
     result: kind === 'end' && outcome && outcome !== 'S' ? (outcome === 'U' ? 'Unentschieden' : 'Niederlage') : null
   };
 }
@@ -252,11 +252,11 @@ export async function matchImage(model, crests = []) {
   return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
 
-/** Saisonrückblick als Bild: Fan-Typ und bis zu vier Kennzahlen. tiles: [[Wert, Beschriftung], …]. */
-export function recapCard({fan, tiles}, season = SEASON) {
+/** Saison- oder Halbzeitrückblick als Bild: Fan-Typ und bis zu vier Kennzahlen. tiles: [[Wert, Beschriftung], …]. */
+export function recapCard({fan, tiles, title = 'Meine Saison', sub = ''}, season = SEASON) {
   return canvasWith(async ctx => {
-    text(ctx, 'Meine Saison', W / 2, 200, "600 120px 'Barlow Condensed', sans-serif");
-    text(ctx, `Kadetten Schaffhausen · ${season}`, W / 2, 275, '400 40px Inter, sans-serif', '#d4d4d8');
+    text(ctx, title, W / 2, 200, "600 120px 'Barlow Condensed', sans-serif");
+    text(ctx, `Kadetten Schaffhausen · ${sub ? `${sub} ` : ''}${season}`, W / 2, 275, '400 40px Inter, sans-serif', '#d4d4d8');
     pill(ctx, fan.toUpperCase(), W / 2, 395);
     const shown = tiles.slice(0, 4);
     shown.forEach(([value, label], i) => {
@@ -267,7 +267,8 @@ export function recapCard({fan, tiles}, season = SEASON) {
       ctx.beginPath();
       ctx.roundRect(x - 230, y - 160, 460, 280, 32);
       ctx.fill();
-      text(ctx, String(value), x, y + 20, "600 140px 'Barlow Condensed', sans-serif");
+      // Lange Werte wie «Cupsieger» passen mit kleinerer Schrift in die Kachel.
+      text(ctx, String(value), x, y + 20, `600 ${String(value).length > 6 ? 100 : 140}px 'Barlow Condensed', sans-serif`);
       text(ctx, label, x, y + 85, '400 32px Inter, sans-serif', '#d4d4d8');
     });
   });

@@ -5,6 +5,7 @@ const PATHS = {
   news: '<path d="M5 4h11a1 1 0 0 1 1 1v14H6a1 1 0 0 1-1-1z"/><path d="M17 8h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2"/><path d="M8 8h6M8 12h6M8 15h4"/>',
   pause: '<path d="M8 6v12M16 6v12"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   book: '<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13.5"/>',
   settings: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',

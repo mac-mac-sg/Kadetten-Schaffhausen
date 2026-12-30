@@ -19,7 +19,11 @@ import {createCards} from './controllers/cards.js';
 import {createSharing} from './controllers/sharing.js';
 import {createPushController} from './controllers/push.js';
 import {createShop} from './controllers/shop.js';
+import {createVideo} from './controllers/video.js';
+import {createNews} from './controllers/news.js';
+import {createHistory} from './controllers/history.js';
 import {createZeitleiste} from './controllers/zeitleiste.js';
+import {createSaisonStreifen} from './controllers/saison-streifen.js';
 import {renderJetzt, renderNews} from './views/jetzt.js';
 import {renderSpiel} from './views/spiel.js';
 import {renderSaison} from './views/saison.js';
@@ -28,6 +32,7 @@ import {renderVerein} from './views/verein.js';
 import {renderIch} from './views/ich.js';
 import {renderDatenschutz} from './views/datenschutz.js';
 import {renderArtikel} from './views/artikel.js';
+import {renderSpielerNews} from './views/spieler-news.js';
 import {renderQuiz} from './views/quiz.js';
 import {renderStart} from './views/start.js';
 import {renderRueckblick} from './views/rueckblick.js';
@@ -49,6 +54,9 @@ const ui = {
   voteSelections: {},
   voteGame: '',
   calendarUrl: '',
+  newsSearch: false,
+  newsQuery: '',
+  seasonPick: null,
   pushFavourite: false
 };
 
@@ -74,7 +82,11 @@ const controllers = [
   createCards(ctx, gestures),
   createSharing(ctx),
   createShop(ctx),
+  createVideo(ctx),
+  createNews(ctx),
+  createHistory(ctx),
   createZeitleiste(ctx),
+  createSaisonStreifen(ctx),
   pushController
 ];
 
@@ -88,6 +100,7 @@ const VIEWS = {
   statistik: renderSaison,
   team: renderTeam,
   spieler: renderSpieler,
+  spielernews: renderSpielerNews,
   vergleich: renderVergleich,
   verein: renderVerein,
   ich: renderIch,

@@ -68,7 +68,7 @@ test('Zurück aus Spiel und Spiellaschen erreicht Ursprung mit Scrollposition; B
   assert.notEqual(direct.current.id, plan.id, 'keine Kollision mit History-Einträgen früherer Sitzungen');
 });
 
-test('Vorschau zeigt QHL-Form und steht vor «Mein Tipp» auf der Spielseite; die Startseite verlinkt sie bei der Ausgangslage', () => {
+test('Vorschau zeigt QHL-Form und steht vor «Mein Tipp» auf der Spielseite; die Startseite verlinkt sie mit «Vorschau»', () => {
   const previewCtx = {
     ...ctx,
     now: Date.parse('2026-11-11T14:30:00Z'),
@@ -82,7 +82,8 @@ test('Vorschau zeigt QHL-Form und steht vor «Mein Tipp» auf der Spielseite; di
   const start = dom(renderJetzt(previewCtx));
   const startHeadings = [...start.querySelectorAll('h2')].map(h => h.textContent);
   assert.equal(startHeadings.indexOf('Vorschau'), -1, 'kein abgeschnittener Vorschautext auf der Startseite');
-  assert.equal(start.querySelector('#j-lage').closest('section').querySelector('a').getAttribute('href'), '#/spiel/next');
+  const vorschau = start.querySelector('.hs-a .btn.pri');
+  assert.deepEqual([vorschau.textContent, vorschau.getAttribute('href')], ['Vorschau', '#/spiel/next']);
   const form = out.querySelector('[aria-labelledby="g-lage"]');
   assert.equal(form.querySelector('[role="img"]').getAttribute('aria-label'), 'Form: Sieg');
   assert.doesNotMatch(form.textContent, /neuestes zuerst/, 'keine erklärenden Sätze');

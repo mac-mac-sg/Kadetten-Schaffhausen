@@ -129,26 +129,65 @@ for (const [name, moment] of Object.entries(MOMENTS)) {
   });
 }
 
-test('Jetzt zeigt je Zustand das Passende', () => {
-  assert.match(
-    render('#/', MOMENTS.alltag),
-    /band-home[\s\S]*Nächstes Spiel[\s\S]*Neues aus dem Verein[\s\S]*Unsere Saison[\s\S]*Letztes Resultat[\s\S]*Quiz der Woche/
-  );
+const FIXED = ['j-next', 'j-last', 'j-saison', 'j-news'];
+test('Startseite: in jedem Zustand dieselben vier Plätze in derselben Reihenfolge', () => {
+  for (const [name, moment] of Object.entries(MOMENTS)) {
+    const out = render('#/', moment);
+    assert.deepEqual(
+      [...out.matchAll(/<h2 [^>]*id="([^"]+)"/g)].map(m => m[1]),
+      FIXED,
+      name
+    );
+    assert.equal((out.match(/class="hs-a"/g) || []).length, 1, name + ': eine Knopfzeile');
+    assert.equal(
+      (
+        out
+          .split('class="hs-a"')[1]
+          .split('</div>')[0]
+          .match(/class="btn/g) || []
+      ).length,
+      2,
+      name + ': zwei Knöpfe'
+    );
+    assert.match(out, /Spielbericht<\/a>[\s\S]*Spiel-Story<\/a>[\s\S]*Teilen<\/button>/, name);
+    assert.match(out, /lead-story[\s\S]*news-rows[\s\S]*href="#\/news\//, name + ': grosse und kleine Meldungen');
+  }
+});
+
+test('Startseite: ein Spiel wandert nach dem Schlusspfiff von Platz 1 auf Platz 2', () => {
+  const place = (out, id) => out.split(`id="${id}"`)[1].split('</section>')[0];
   const spieltag = render('#/', MOMENTS.spieltag);
-  assert.match(spieltag, /noch 3:45 h[\s\S]*Ausgangslage/);
-  assert.doesNotMatch(
-    spieltag,
-    /Push zum Anpfiff|class="hero[^"]*"[^>]*>(?:(?!<\/section>)[\s\S])*class="acts/,
-    'Benachrichtigungen nur in den Einstellungen, Spielkarte ohne Knopfzeile'
-  );
+  assert.match(place(spieltag, 'j-next'), /Nächster Match[\s\S]*noch 3:45 h[\s\S]*Suhr Aarau[\s\S]*Vorschau[\s\S]*data-to-tip>Tippen/);
+  assert.doesNotMatch(place(spieltag, 'j-last'), /Suhr Aarau/);
   const live = render('#/', MOMENTS.live);
-  assert.match(live, /24:21[\s\S]*Halbzeit 13:11[\s\S]*Stand von 20:09 Uhr[\s\S]*Live-Tabelle[\s\S]*Bei diesem Stand Leader/);
-  assert.doesNotMatch(live, /Torschütze[^n]/, 'live keine Torschützen');
-  assert.match(render('#/', MOMENTS.nachspiel), /S · Sieg[\s\S]*33:27[\s\S]*Spielbericht[\s\S]*Teilen/);
+  assert.match(
+    place(live, 'j-next'),
+    /Match live[\s\S]*2\. Halbzeit · 47:12[\s\S]*24:21[\s\S]*Halbzeit 13:11[\s\S]*Stand von 20:09 Uhr[\s\S]*\/live">Live-Ticker/
+  );
+  assert.match(place(live, 'j-saison'), /Live: 1\. Platz/, 'Rang bei diesem Stand');
+  assert.match(place(live, 'j-saison'), /class="lv"/, 'laufendes Spiel im Saisonstreifen');
+  assert.doesNotMatch(render('#/', MOMENTS.nachspiel), /Eben beendet/, 'nur bis vier Stunden nach Anpfiff');
+  const nach = render('#/', {...MOMENTS.nachspiel, now: Date.parse('2026-11-11T20:30:00Z')});
+  assert.match(place(nach, 'j-last'), /Eben beendet · Sieg[\s\S]*33:27[\s\S]*Suhr Aarau/);
+  assert.doesNotMatch(place(nach, 'j-next'), /Suhr Aarau/);
+  assert.match(nach, /data-celebrate="start:508393"/, 'Siegmoment');
   assert.match(render('#/', MOMENTS.offline), /zuletzt gespeicherte Stand/);
-  // Je Zustand ein Fokus: Neuigkeiten nur im Alltag, nicht am Spieltag, live oder nach dem Spiel
-  for (const moment of ['spieltag', 'live', 'nachspiel'])
-    assert.doesNotMatch(render('#/', MOMENTS[moment]), /Neues aus dem Verein/, moment);
+  const wins = out => Number(place(out, 'j-saison').match(/num">(\d+)<\/b> Siege/)[1]);
+  assert.equal(wins(nach), wins(spieltag) + 1, 'der Streifen zählt das Resultat aus dem Live-Dienst sofort mit');
+});
+
+test('Startseite ohne nächsten Match und ohne Resultat: die Plätze bleiben', () => {
+  const now = MOMENTS.alltag.now;
+  const past = {...data, games: data.games.filter(g => Array.isArray(g.score))};
+  const end = render('#/', {now, state: {data: past}});
+  assert.match(end, /steht noch nicht im Spielplan[\s\S]*Spielplan<\/a>[\s\S]*Letzter Match/);
+  const start = render('#/', {
+    now,
+    state: {data: {...data, games: data.games.map(({score, ...g}) => g).filter(g => g.date > '2026-11-06')}}
+  });
+  assert.match(start, /noch kein Match gespielt/);
+  check(end, '#/');
+  check(start, '#/');
 });
 
 test('Spielseite wechselt Vorschau → Live → Bericht', () => {
@@ -179,7 +218,7 @@ test('Live-Status steht beim Resultat auf Startseite und in allen Spielreitern',
     assert.match(render(route, {now: after, live: ehfDown}), /Wartet auf Live-Daten/);
     assert.match(render(route, {now: after, state: {liveError: Error('timeout')}}), /Live-Daten derzeit nicht erreichbar/);
     assert.doesNotMatch(render(route, MOMENTS.spieltag), /Wartet auf Live-Daten/);
-    assert.match(render(route, MOMENTS.nachspiel), /33:27[\s\S]*Endresultat bestätigt/);
+    assert.match(render(route, MOMENTS.nachspiel), route === '#/' ? /Letzter Match[\s\S]*33:27/ : /33:27[\s\S]*Endresultat bestätigt/);
   }
   const checkedAt = '2026-11-11T19:09:10Z';
   const stale = {...MOMENTS.live.live, checkedAt, sources: {SHV: {ok: false, stale: true, since: '2026-11-11T18:42:00Z'}}};
@@ -200,7 +239,7 @@ test('Bestätigter Abpfiff hat Vorrang vor dem geplanten Spielfenster und dem n�
   const now = Date.parse('2026-11-11T19:45:00Z');
   const next = {id: 'next-game', date: '2026-11-12', time: '18:00', home: 'Kadetten Schaffhausen', away: 'HC Kriens-Luzern', league: 'QHL'};
   const out = render('#/', {...MOMENTS.nachspiel, now, state: {data: {...data, games: [...data.games, next]}}});
-  assert.match(out, /33:27[\s\S]*Endresultat bestätigt[\s\S]*Nächstes Spiel[\s\S]*#\/spiel\/next-game/);
+  assert.match(out, /Nächster Match[\s\S]*#\/spiel\/next-game[\s\S]*Letzter Match[\s\S]*33:27/);
 });
 
 test('QHL, Cup und EHL wechseln über den bestätigten Live-Stand zum Endresultat', () => {
@@ -225,44 +264,7 @@ test('QHL, Cup und EHL wechseln über den bestätigten Live-Stand zum Endresulta
   }
 });
 
-test('Die Spieltags-Ausgangslage nutzt den Wettbewerb der Partie', () => {
-  const now = Date.parse('2026-11-17T16:00:00Z');
-  const own = 'Kadetten Schaffhausen',
-    away = 'HC Izvidac';
-  const fixture = {id: 'test-matchday', date: '2026-11-17', time: '18:45', home: own, away};
-  const tables = {
-    QHL: [
-      [away, 13, 300, 290, 26],
-      [own, 13, 298, 290, 23]
-    ],
-    EHL: [
-      [own, 3, 110, 95, 6],
-      [away, 3, 99, 90, 4]
-    ]
-  };
-  const matchday = (league, round, isAway = false) => {
-    const teams = isAway ? {home: away, away: own} : {};
-    return render('#/', {now, state: {data: {...data, tables, games: [{...fixture, ...teams, league, round}]}}});
-  };
-  assert.match(matchday('EHL'), /<span class="rank-own">1\.<\/span> <small>vs\.<\/small> 2\.[\s\S]*EHL-Gruppenrang/);
-  assert.match(matchday('EHL', undefined, true), /2\. <small>vs\.<\/small> <span class="rank-own">1\.<\/span>/);
-  assert.match(matchday('QHL', undefined, true), /1\. <small>vs\.<\/small> <span class="rank-own">2\.<\/span>/);
-  assert.doesNotMatch(matchday('EHL'), /QHL|Punkte mit Sieg/);
-  assert.match(
-    matchday('QHL'),
-    /<span class="rank-own">2\.<\/span> <small>vs\.<\/small> 1\.[\s\S]*QHL-Rang[\s\S]*25[\s\S]*Punkte mit Sieg/
-  );
-  assert.match(matchday('Mobiliar-Cup M', '85'), /Viertelfinal/);
-  assert.match(matchday('Mobiliar-Cup M', '1\/2-Final'), /1\/2-Final/);
-  assert.doesNotMatch(matchday('Mobiliar-Cup M', '85'), /QHL-Rang|Punkte mit Sieg/);
-});
-
-test('Startseite priorisiert das letzte Resultat vor dem Quiz und Spielplan bietet einen Sprung', () => {
-  assert.match(render('#/', {now: Date.parse('2026-11-16T12:00:00Z')}), /Letztes Resultat[\s\S]*Quiz der Woche/);
-  const last = render('#/', {now: Date.parse('2026-11-16T12:00:00Z')})
-    .split('Letztes Resultat')[1]
-    .split('Quiz der Woche')[0];
-  assert.equal((last.match(/class="crest[^"]*xxs/g) || []).length, 2, 'beide Wappen klein beim letzten Resultat');
+test('Spielplan bietet einen Sprung zum nächsten Spiel', () => {
   const schedule = render('#/saison', MOMENTS.alltag);
   assert.match(schedule, /data-jump-next>Zum nächsten Spiel[\s\S]*data-next-game/);
   assert.doesNotMatch(render('#/saison', {now: Date.parse('2027-06-30T12:00:00Z')}), /data-jump-next/);
@@ -285,45 +287,6 @@ test('Mein Bereich zeigt vorhandene Hallenbesuche sowie offene und gewertete Tip
   assert.match(upcoming, /1 gespeicherte Tipps ohne Eintrag/);
   const done = render('#/ich', MOMENTS.nachspiel);
   assert.match(done, /33:27<\/b> · 3 Punkte/);
-});
-
-test('Spieltag auf der Startseite: Ausgangslage verlinkt die Vorschau, kein abgeschnittener Vorschautext', () => {
-  const html = render('#/', MOMENTS.spieltag);
-  assert.match(html, /Ausgangslage<\/h2>[\s\S]*?<a [^>]*href="#\/spiel\/[^"]+"[^>]*>Vorschau lesen/);
-  assert.doesNotMatch(html, /j-vor|class="clamp"/);
-  assert.ok(html.indexOf('Ausgangslage') < html.indexOf('Mein Tipp'), 'Tipp folgt direkt auf die Ausgangslage');
-});
-
-test('Startseite nach dem Spiel: «Nächstes Spiel» als kleine Spielkarte mit Wappen, Anpfiff und Countdown', () => {
-  const html = render('#/', MOMENTS.nachspiel);
-  assert.match(html, /<a class="card nextcard" href="#\/spiel\/[^"]+"[^>]*aria-label="Nächstes Spiel: /);
-  assert.match(html, /nextcard[\s\S]*class="pill"[\s\S]*class="vs"[\s\S]*class="kick num"/);
-  assert.doesNotMatch(html, /j-next[\s\S]{0,200}class="card list"/, 'keine Listenzeile mehr');
-});
-
-test('Titelseite im Alltag: Saison, letztes Resultat und Quiz sind gleich hohe Kacheln', () => {
-  const html = render('#/', MOMENTS.alltag);
-  assert.match(html, /class="card rowcard tile" href="#\/statistik"/);
-  assert.match(html, /<div class="card list tile">/);
-  assert.match(html, /class="card rowcard tile" href="#\/quiz"/);
-});
-
-test('Titelseite: die News bleiben an Spieltagen, live und nach dem Spiel erreichbar', () => {
-  for (const moment of ['spieltag', 'live', 'nachspiel']) {
-    const out = render('#/', MOMENTS[moment]);
-    assert.match(out, /id="j-news-kurz"[\s\S]*href="#\/news"[^>]*>Alle News/, moment + ': Zugang zu «Alle News»');
-    assert.match(out, /news-rows[\s\S]*href="#\/news\//, moment + ': neueste Meldung');
-  }
-  // Im Alltag gibt es weiter den grossen News-Block, nicht den kompakten.
-  assert.doesNotMatch(render('#/', MOMENTS.alltag), /j-news-kurz/);
-});
-
-test('Titelseite live: die News stehen vor den langen Listen (Tabelle, Werfer)', () => {
-  const out = render('#/', MOMENTS.live);
-  const news = out.indexOf('j-news-kurz');
-  assert.ok(news > 0);
-  for (const later of ['j-tab', 'j-werfer', 'Werfer live'])
-    if (out.includes(later)) assert.ok(out.indexOf(later) > news, later + ' folgt nach den News');
 });
 
 test('Live-Kachel: schwebt mit Abstand über der Navigationsleiste, nicht darauf', () => {

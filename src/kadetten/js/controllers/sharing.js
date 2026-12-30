@@ -2,7 +2,7 @@
 import {matchImage, matchImageModel, shareImage} from '../share-image.js';
 import {elapsed, isHalftime} from '../gewinnscore.js';
 import {outcome, shortTeam} from '../logic.js';
-import {withFinished} from '../match.js';
+import {withFinished, findGame} from '../match.js';
 import {crestSrc} from '../views/parts.js';
 import {shareText} from '../views/jetzt.js';
 import {buildCalendar} from '../calendar.js';
@@ -46,7 +46,13 @@ export function createSharing({ui, store, announce}) {
     if (!match) return;
     const model = matchImageModel({
       kind: isHalftime(match) ? 'half' : 'live',
-      game: {...match, homeShort: shortTeam(match.home), awayShort: shortTeam(match.away), date: match.date || ''},
+      game: {
+        ...match,
+        cupStage: findGame(store.state.data?.games || [], match, Date.now())?.cupStage,
+        homeShort: shortTeam(match.home),
+        awayShort: shortTeam(match.away),
+        date: match.date || ''
+      },
       minute: elapsed(match)
     });
     await shareModel(

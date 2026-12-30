@@ -1,5 +1,6 @@
 import {parsePlayerSeason, fetchPlayerSeason} from './shv.mjs';
 import {SEASON_YEARS, NEWS_FROM} from './season.mjs';
+import {playerMentions} from './player-news.mjs';
 import {fetchShop, parseShop} from './shop.mjs';
 const esc = s =>
   String(s ?? '')
@@ -111,7 +112,9 @@ export function parseTables(html) {
     tables[group].push([esc(name), played, gf, ga, pts]);
     if (group === 'QHL') records[esc(name)] = [w, d, l];
   }
-  if (tables.QHL.length !== 10 || tables.EHL.length !== 4) throw Error('Unexpected table size');
+  // Nach der Gruppenphase zeigt die Homepage nur noch die QHL-Tabelle; `refresh` behält dann den letzten Gruppenstand.
+  if (tables.QHL.length !== 10 || ![0, 4].includes(tables.EHL.length)) throw Error('Unexpected table size');
+  if (!tables.EHL.length) delete tables.EHL;
   return {tables, teamRecords: records};
 }
 // Small embedded batches avoid oversized WordPress responses; transient failures get bounded retries.
@@ -156,6 +159,25 @@ export async function fetchNewsPosts(fetchFn = fetch) {
   }
   throw Error('News pagination limit');
 }
+// Kategorien der Vereinshomepage (WordPress-IDs) → Bereiche des Newscenters der App. Unbekannte IDs (z. B. Polysport)
+// ergeben keinen Bereich; solche Beiträge erscheinen in der App nur unter «Alle».
+export const NEWS_CATEGORY_TOPICS = {
+  1: ['mannschaft'],
+  2: ['mannschaft', 'qhl'],
+  5: ['mannschaft', 'europacup'],
+  14: ['mannschaft', 'europacup'],
+  9: ['mannschaft', 'cup'],
+  8: ['mannschaft', 'cup'],
+  7: ['espoirs'],
+  97: ['frauen'],
+  113: ['frauen'],
+  4: ['nachwuchs'],
+  ...Object.fromEntries([10, 11, 12, 13, 86, 87, 92, 93, 96, 123].map(id => [id, ['nachwuchs']])),
+  6: ['nati']
+};
+export const newsTopics = categories => [
+  ...new Set((Array.isArray(categories) ? categories : []).flatMap(id => NEWS_CATEGORY_TOPICS[id] || []))
+];
 async function news(old, supplied, saveArticle) {
   const posts = supplied || (await fetchNewsPosts());
   if (posts.length < old.length / 2) throw Error('Incomplete news');
@@ -187,6 +209,12 @@ async function news(old, supplied, saveArticle) {
         title: esc(title),
         text: esc(plain(p.excerpt.rendered).split(' ').slice(0, limit).join(' ') + ' …'),
         date: p.date.slice(0, 10).split('-').reverse().join('.'),
+        topics: newsTopics(p.categories),
+        // Kaderspieler im Artikel (News zum Spieler); ohne Volltext bleibt der letzte Stand.
+        players:
+          typeof p.content?.rendered === 'string'
+            ? playerMentions({title: p.title.rendered, content: p.content.rendered}).map(m => ({...m, s: esc(m.s)}))
+            : prior?.players || [],
         image:
           (prior?.image && !/^https?:/.test(prior.image) ? prior.image : null) ||
           (/^https:\/\/kadettensh\.ch\//.test(image || '') ? image : prior?.image || 'team.jpg'),
@@ -257,7 +285,13 @@ export async function refresh(previous, supplied = {}, saveArticle) {
           }
       }
     ],
-    ['table', async () => Object.assign(next, parseTables(supplied.tableHtml || (await get('https://kadettensh.ch/'))))],
+    [
+      'table',
+      async () => {
+        const {tables, teamRecords} = parseTables(supplied.tableHtml || (await get('https://kadettensh.ch/')));
+        Object.assign(next, {tables: {...previous.tables, ...tables}, teamRecords});
+      }
+    ],
     [
       'news',
       async () => {

@@ -2,7 +2,7 @@
 
 **Seit 13. November 2026:** Die Kadetten-App ist die gültige App unter https://mac-mac-sg.github.io/Kadetten-Schaffhausen/ (Kopie unter `/v2/`); Matchday ist archiviert ([GitHub Pages](pages.md)).
 
-**Aktuell ab 7. November 2026:** Die App ist reine Kadetten-App in der [Designsprache «Schnitt»](kadetten-app-design.md) mit fünf Tabs (Start, Spiele, Tabelle, Kader, Ich); Den Verein erreicht man über das Wappen oben rechts im Kader (seit 19.11.2026 nur dort). Der Tab «Ich» öffnet «Mein Bereich» (Quiz-Bilanz, Wissen mit Regeln, Aufstellungen und Positionen, Sammelkarten, Einstellungen über das Zahnrad; seit 18. November 2026, vorher Symbol oben rechts). Das [Matchday-Layout](v2-matchday-layout.md) ist abgelöst. Gestaltung und Seitenaufbau stehen im Designdokument; die Abschnitte «Struktur» und «Seitenaufbau» unten beschreiben die frühere Gliederung (Jetzt, Saison, Team, Verein) und gelten für Inhalte und Zustände weiter, nicht für Navigation und Gestaltung.
+**Aktuell ab 7. November 2026:** Die App ist reine Kadetten-App in der [Designsprache «Schnitt»](kadetten-app-design.md) mit fünf Tabs (Start, Spiele, Tabelle, Kader, Ich); Den Verein erreicht man im Kader über die Hinweis-Kachel «Der Verein» unter den Filtern (seit 17.12.2026; vorher Wappen oben rechts im Kopfband). Der Tab «Ich» öffnet «Mein Bereich» (Quiz-Bilanz, Wissen mit Regeln, Aufstellungen und Positionen, Sammelkarten, Einstellungen über das Zahnrad; seit 18. November 2026, vorher Symbol oben rechts). Das [Matchday-Layout](v2-matchday-layout.md) ist abgelöst. Gestaltung und Seitenaufbau stehen im Designdokument; die Abschnitte «Struktur» und «Seitenaufbau» unten beschreiben die frühere Gliederung (Jetzt, Saison, Team, Verein) und gelten für Inhalte und Zustände weiter, nicht für Navigation und Gestaltung.
 
 Stand: 5. November 2026. Grundlage: [Recherche Vereins- und Fan-Apps](research/vereins-und-fan-apps.md) und [Designanalyse und Funktionskatalog](research/designanalyse-und-funktionen.md).
 
@@ -69,7 +69,7 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 |---|---|
 | Vorschau | Ausgangslage, Vorschau-Text, direkte Duelle, «Wo läuft das Spiel?», Matchprogramm |
 | Live | Spielstand, Phase und Spielzeit, Halbzeitstand, Live-Tabelle, «Stand vor x Sekunden» |
-| Bericht | Endresultat und Halbzeit, Torschützen, Paraden, 7-m, Zeitstrafen, Teamvergleich, Tabelle danach, Artikel zum Spiel |
+| Bericht | Endresultat und Halbzeit, Torschützen, Paraden, 7-m, Zeitstrafen, Teamvergleich, Artikel zum Spiel |
 
 ### Live-Kachel
 
@@ -88,7 +88,7 @@ Abgenommen anhand der Skizzen in Graustufen (5. November 2026). Reihenfolge von 
 | Spielseite | Kopf mit Datum, Wettbewerb, Halle und Paarung; Zustandsanzeige Vorschau · Live · Bericht (wechselt automatisch) |
 | Spielseite · Vorschau | Ausgangslage mit Form beider Teams · Vorschau-Text · Direkte Duelle · Sender ↗ · Matchprogramm ↗ |
 | Spielseite · Live | Grosser Spielstand mit Phase, Spielzeit, Halbzeit · «Stand vor x s» (Spielstand alle 5 s) · Live-Tabelle · Hinweis «Spielbericht folgt nach Abpfiff» · Stand teilen |
-| Spielseite · Bericht | Endresultat und Halbzeit · Torschützen (mit 7-m, verlinkt auf Spieler) · Teamvergleich Paraden, 7-m, Zeitstrafen · Tabelle danach · Artikel zum Spiel |
+| Spielseite · Bericht | Endresultat und Halbzeit · Torschützen (mit 7-m, verlinkt auf Spieler) · Teamvergleich Paraden, 7-m, Zeitstrafen · Artikel zum Spiel |
 | Saison | Umschalter Spielplan · Tabellen · Statistik |
 | Saison · Spielplan | Filter Alle/QHL/EHL/Cup/Test · Spiele nach Monat mit Resultat und S/U/N · springt zum nächsten Spiel |
 | Saison · Tabellen | QHL/EHL · Rang, Team, Spiele, Form, Punkte, Kadetten hervorgehoben · Live-Tabelle während eines Spiels · QHL-Vereinskarte |
@@ -180,13 +180,15 @@ Alle Bereiche sind aufgebaut (`src/kadetten/js/views/`):
 | Spielseite | Umschalter Vorschau · Live · Bericht (folgt automatisch dem Spiel, einzeln wählbar); Vorschau: Ausgangslage mit Form beider Teams, Vorschau-Text, direkte Duelle, Matchprogramm; Live: Live-Tabelle; Bericht: Torschützen (verlinkt aufs Spielerprofil), Paraden, Gegner aufklappbar, Teamvergleich, Zuschauer, Artikel zum Spiel; «Ich war in der Halle» bei Heimspielen | `/api/reports` (Rückfall `data/game-reports.json`), `/api/ehf-reports`, `/api/head-to-head`, `/api/recent-games`, `/api/programmes` |
 | Saison | Spielplan nach Monat mit Filter Alle/QHL/EHL/Cup/Test und markiertem nächstem Spiel; Tabellen QHL und European League mit Bilanz und Tordifferenz; Statistik: Torschützen QHL | `/api/data` (`playerSeason` vom SHV) |
 | Team | Kader nach Position mit Fotos; Spielerprofil mit Saisonwerten, Steckbrief, Lieblingsspieler | `data/squad.js`, `playerSeason` |
-| Verein | Titelzahlen mit Jahren, Geschichte mit Archivbildern, Heimhalle | `data/club.js` |
+| Verein | Titelzahlen mit Jahren, Geschichte (18 Kapitel in fünf Epochen, Jahresstrahl als Navigation: `views/verein.js`, `controllers/history.js`), Heimhalle | `data/club.js` |
 | Ich | Push (30 Min. vorher, Anpfiff, Halbzeit, Endresultat) über den bestehenden Dienst, Meine Spiele, Lieblingsspieler, Kalenderdatei (.ics, auf dem Gerät erzeugt), Darstellung, App installieren | `/api/push/*` (bestehend), lokal |
-| News | Liste und Artikel mit Volltext; Artikel-HTML wird von `sanitize.js` bereinigt (nur erlaubte Elemente, nur HTTPS) | `/api/articles` |
+| News | Newscenter mit Filtern und Artikel mit Volltext; Artikel-HTML wird von `sanitize.js` bereinigt (nur erlaubte Elemente, nur HTTPS) | `/api/data` (stories), `/api/articles` |
 
 Abweichungen vom Seitenaufbau, weil Daten fehlen (nichts wird erfunden):
 - **Ticket-Link** und **«Wo läuft das Spiel?»** erscheinen erst, wenn der Club die Angaben liefert (Offene Punkte).
 - **Kalender-Abo** ist vorerst eine Kalenderdatei zum Herunterladen; ein abonnierbarer Kalender braucht einen zusätzlichen Endpunkt.
+- **Newscenter** (`js/news.js`, `controllers/news.js`): Der Datendienst übernimmt die Kategorien der Vereinshomepage als `story.topics` (`server/update.mjs`, `NEWS_CATEGORY_TOPICS`): 1. Mannschaft (`mannschaft`) mit den Wettbewerben QHL (`qhl`), European League (`europacup`, auch Champions League) und Cup (`cup`, auch Supercup), Espoirs, Frauen (Frauen und Frauen SPL2), Nachwuchs (Junioren U5 bis U19, FU14, FU16) und Nati. Beiträge ohne Bereich (z. B. Polysport) erscheinen nur unter «Alle». Die Teams stehen als scrollbare Reihe, unter «1. Mannschaft» die Wettbewerbe; jeder Bereich hat seinen Aufmacher, die Zeilen nennen Wettbewerb oder Team vor dem Datum. Ohne Auswahl startet die Seite auf der 1. Mannschaft; die zuletzt gewählte bleibt gespeichert (`v2:newsFilter`). Adressen `#/news/<bereich>`; ein Filterwechsel ersetzt den Verlaufseintrag. Die Lupe im Kopfband öffnet die Suche über Titel und Anriss aller News im Gerät (ohne Umlaute, alle Wörter müssen vorkommen). Datenstände ohne `topics` zeigen die bisherige Liste ohne Filter und Suche.
+- **News zum Spieler** (`server/player-news.mjs`, `js/player-news.js`, `views/spieler-news.js`): Der Datendienst sucht die Kaderspieler (`data/squad.js`) im Volltext jedes Artikels und speichert je Spieler einen Satz als `story.players` `[{n, k, s}]` (Rückennummer, Art, höchstens 200 Zeichen, bei langen Sätzen um den Namen gekürzt). Arten: `about` (voller Name im Titel), `quote` (der Spieler spricht selbst: «…», sagte Leon Bergmann · Josip Peric ergänzte: «…» · Seravalli: «…»), `mention` (Name im Fliesstext). Aufstellungen und Torschützenlisten zählen nicht; ein Nachname allein zählt nur, wenn der volle Name im Artikel steht. Die Spielerseite zeigt vor dem Steckbrief den Abschnitt «In den News»: den neuesten Beitrag über ihn als Bild, die zwei neuesten übrigen Treffer mit dem Satz (drei Zeilen) und «Alle N News zu <Vorname>». Die Unterseite `#/team/<nr>/news` listet alle Treffer mit den Filtern Alle · Über ihn · Zitate (nur vorhandene Arten). Ohne Treffer fehlt der Abschnitt.
 - **Push «News»** gibt es im bestehenden Dienst nicht; angeboten werden die vier Spielhinweise.
 - **QHL-Vereinskarte** und **letzte Spiele je Spieler** sind nicht enthalten (Karte braucht Kartenkacheln eines Drittanbieters; Spielerwerte je Spiel nur aus einzelnen Berichten).
 - **Playoff-Linie** in der Tabelle entfällt, solange der Modus nicht in den Daten steht.
@@ -248,7 +250,7 @@ Nicht gegen die Quelle geprüft: die Bezeichnung der Playoff-Spiele (im November
 
 ### Sammelkarten und Mein Bereich (14. November 2026)
 
-`#/ich` ist «Mein Bereich» mit Quiz-Bilanz und Sammelkarten, die Einstellungen liegen unter `#/ich/einstellungen`. 113 Karten zu Kader, Geschichte, Orten, Titeln, legendären Spielen, Legenden (darunter das «Meister-Trikot»), Trainern und Machern, dazu Momentkarten für besuchte Heimspiele. Karten gibt es für Quiz, Tipps, Hallenbesuche und live verfolgte Spiele, ohne Konto und ohne Doppelte. Details, Regeln und Quellen: [sammelkarten.md](sammelkarten.md).
+`#/ich` ist «Mein Bereich» mit Quiz-Bilanz und Sammelkarten, die Einstellungen liegen unter `#/ich/einstellungen`. 114 Karten zu Kader, Geschichte, Orten, Titeln, legendären Spielen, Legenden (darunter das «Meister-Trikot»), Trainern und Machern, dazu Momentkarten für besuchte Heimspiele. Karten gibt es für Quiz, Tipps, Hallenbesuche und live verfolgte Spiele, ohne Konto und ohne Doppelte. Details, Regeln und Quellen: [sammelkarten.md](sammelkarten.md).
 
 ### Spielort (15. November 2026)
 
@@ -307,6 +309,11 @@ Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spieltagskarte (
 - Fan-Typ nach festen Regeln, die am deutlichsten erfüllte Schwelle gewinnt: Hallen-Stammgast (mind. die Hälfte der Heimspiele), Orakel (mind. 3 exakte Tipps), Live-Begleiter (mind. die Hälfte der Spiele live), Wissensdurst (mind. 20 Quiz-Wochen), Sammler (mind. drei Viertel der Karten); sonst «Treuer Fan» oder «Kadetten-Fan».
 - Saisonende: kein Kadetten-Spiel ohne Resultat mehr im Spielplan. Dann erscheint der Hinweis «Deine Saison ist da» auf der Titelseite (ohne nächstes Spiel) und oben in «Mein Bereich». Vorher führt in «Mein Bereich» unter «Für dich» die Zeile «Saisonrückblick» zu einem Zwischenstand (unten vermerkt).
 - Der frühere Block «Deine Saison» in den Einstellungen entfällt (19.11.2026).
+- **«Deine Halbzeit» (Winterpause, seit 18.12.2026):** Liegt das letzte gespielte Kadetten-Spiel im Dezember oder Januar und folgt das nächste frühestens drei Wochen später (oder steht noch nicht im Spielplan), zeigt `#/rueckblick` vom Tag nach diesem Spiel bis zum nächsten Anpfiff die Halbzeit (`winterBreak` in `js/rueckblick.js`). Eigener Auftakt («Hinrunde», «Deine Halbzeit»), Bilanz «in der Hinrunde», danach mit mindestens einem Hallenbesuch zwei Karten: «In der Halle» (Heimspiele als Kästchen) und «Jedes Heimtor zählt» (Tore je Heimspiel als Balken, orange bei Hallenbesuch; Summe der live gesehenen Kadetten-Tore). Fan-Typ als «Bis jetzt», Teilen-Bild «Meine Halbzeit» mit Hallenbesuchen, gesehenen Toren, Tipp-Punkten und Sammelkarten. Hinweis «Winterpause · Deine Halbzeit ist da» auf der Titelseite (unter dem nächsten Spiel) und in «Mein Bereich». Die Winterpause gilt nicht als Saisonende. Keine Vergleiche mit anderen Fans. Konzept: Design-Canvas, Zeile «Deine Halbzeit».
+- **Mobiliar-Cup Final4 (seit 18.12.2026):** Halbfinal, Final und Spiel um Platz 3 finden an zwei aufeinanderfolgenden Tagen statt; der SHV trägt das Spiel des zweiten Tages erst nach dem Halbfinal ein. `final4FollowUp` in `js/cup.js` erkennt den Halbfinal als letztes begonnenes Kadetten-Cupspiel im Dezember oder Januar an einem neutralen Ort (nicht die Heimhalle der Heimmannschaft laut übrigem Spielplan), ohne eigenes Cupspiel am Vortag und ohne eigenes Spiel am Folgetag. Bis Ende des Folgetags zeigt die Titelseite statt «Nächstes Spiel» die Karte «Morgen/Heute: Cupfinal» (nach Sieg), «Spiel um Platz 3» (nach Niederlage) oder «Final oder Spiel um Platz 3» (Resultat offen), mit Spielort und «Gegner und Anspielzeit folgen.». Sobald das Spiel im Spielplan steht, übernimmt die normale Anzeige. Die Winterpause («Deine Halbzeit») beginnt erst nach dem zweiten Turniertag. Ohne bekannte Heimhalle oder bei einem Final4 in der Halle eines Teilnehmers greift die Regel nicht (dann wie bisher).
+- **Final4-Spiele in allen Ansichten (seit 28.12.2026):** Der SHV führt jedes Cupspiel nur als «Mobiliar-Cup M». `withCupStages` in `js/cup.js` schreibt beim Laden des Datenstands (`js/store.js`) die Stufe als `cupStage` an die Final4-Spiele (Halbfinal, Final, Spiel um Platz 3; gleiche Erkennung wie `final4FollowUp`). `competitionName` liefert den Anzeigenamen («Cupfinal»), `winStamp` den Stempel in Spiel-Story und Teilen-Bild («Im Cupfinal!», «Cupsieger!», «Platz 3!»). Vorschau, Einsatz und Gewinnscore richten sich nach der Stufe. Final4-Spiele sind an einem neutralen Ort: kein «Heim», kein Heimvorteil im Gewinnscore und kein Heimspiel in «Deine Halbzeit».
+- **Cupweg im Rückblick (seit 18.12.2026):** `cupRun` in `js/cup.js` liefert alle gespielten Kadetten-Cupspiele und, sobald beide Final4-Tage Resultate haben, den Ausgang (Cupsieger, Final, Platz 3, Platz 4; bei Unentschieden keiner). «Deine Halbzeit» und «Deine Saison» zeigen dann nach der Bilanz die dunkle Karte «Der Cupweg» (Titel aus dem Ausgang, Spiele als Stufen, das letzte orange, «Du warst dabei» bei markierten Spielen). Nur beim Cupsieg zusätzlich davor der orange Pokal-Moment (Finalresultat, Cupweg als Balken, «Du warst in … dabei» bei einem besuchten Final4-Spiel), der Zusatz «Mit Pokal in die Pause.» bzw. «Cupsieger …» im Auftakt und die erste Kachel «Cupsieger» im Teilen-Bild. `storyShell` übernimmt dafür eine feste Farbe je Karte (`theme`). Konzept: Design-Canvas, Zeile «Cup-Final4».
+- Pflichtspiele im Rückblick: QHL, European League und Mobiliar-Cup; Testspiele und Vorbereitungsturniere (Falkencup) zählen nicht (seit 18.12.2026).
 
 ## Spieltag in Karten
 
@@ -406,7 +413,7 @@ Konzept: Design-Canvas «Weniger Kachelarten». Jede Kachel der Titelseite und v
 
 Umgesetzt: Quiz-Bilanz in «Ich» als drei Kennzahl-Kacheln, Sammelkarten als Zeile mit dünnem Fortschrittsbalken (`.sub-bar`; die Legende steht in der Zeile, die Seltenheiten auf der Sammlungsseite), Zeilen der Titelseite mit gleicher Zahlengrösse. Neue Funktionen wählen eine der drei Arten und bauen keine eigene Kachel. Nicht angepasst (Inhalte, keine Kacheln): Sammelkarten, Kader, Tabelle, Spiel-Story, Spielkarte im Band.
 
-## Start je Spielzustand (26. November 2026)
+## Start je Spielzustand (26. November 2026, abgelöst durch «Vier feste Plätze»)
 
 Konzept: Design-Canvas «Start je Spielzustand». Die Titelseite kannte die vier Zustände schon (`jetztState`: Alltag, Spieltag, Live, Nach dem Spiel); neu ist, dass jeder Zustand nur einen Fokus zeigt.
 
@@ -446,3 +453,21 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - Daten: `topScorers` im Datenstand, geschrieben vom Actions-Aktualisierungslauf (`scripts/lib/top-scorers.mjs`) für die nächsten vier QHL- und EHL-Spiele. QHL: SHV-Spielerliste je Team (`playerStaff`), für Gegner und Kadetten gleich; sie zählt QHL und Cup zusammen. Die Kadetten werden über die SHV-Spielernummer (`shvPlayerId` in `playerSeason`) dem Kader zugeordnet. EHL: Spielerliste der EHF je Club (`clubdetailsapi/Players`), für die Kadetten `ehlPlayerSeason`.
 - Ein Fehler je Team behält dessen letzten Eintrag; Teams, die nicht mehr anstehen, fallen weg. Fehlt eine Seite, fehlt die Kachel.
 - Ansicht: `views/fokus.js`, Stil `.fokus*` in `css/views.css`.
+
+## Highlights vom YouTube-Kanal (Dezember 2026)
+
+- Quelle: öffentlicher Atom-Feed des Kanals «Kadetten Schaffhausen» (`https://www.youtube.com/feeds/videos.xml?channel_id=UCqmO2THmiWJAn3IZu28z6nA`), ohne Schlüssel, letzte 15 Videos.
+- `scripts/lib/youtube.mjs` holt den Feed im Actions-Lauf (`cloudflare-update.mjs`) und legt `youtube` im Snapshot ab: `videos` (letzte 15, Shorts markiert) und `highlights` (Spiel-ID → Video). Zuordnung über den Titel «Highlights Heim 🆚️ Gast | Wettbewerb»: Kadetten auf derselben Seite, Gegner mit gemeinsamem Namenswort (z. B. «RK Izvidac» und «HC Izvidac»), Spiel mit Resultat bis 7 Tage vor dem Video. Zugeordnete Highlights bleiben erhalten (höchstens 80), auch wenn sie aus dem Feed fallen. Bei einem Fehler bleibt der letzte Stand mit `ok: false`.
+- Spielseite: Block «Highlights» (`views/highlights.js`) direkt nach der Spiel-Story. Zuerst nur das Vorschaubild (`i.ytimg.com`, 16:9) als Knopf; erst nach dem Antippen lädt der Player von `youtube-nocookie.com` an derselben Stelle (Autoplay, `playsinline`, `rel=0`) und spielt in der App (`controllers/video.js`, `ui.hlPlaying`, beim Ansichtswechsel zurückgesetzt). Die CSP erlaubt dafür nur `frame-src https://www.youtube-nocookie.com`. Solange der Player sichtbar ist, überspringt `shell.js` das Neuzeichnen durch Daten und Zeitgeber, damit das Video nicht neu startet. Darunter der Link «Auf YouTube ansehen». Der Datenschutz nennt Vorschaubild und Player.
+- Die Videos erscheinen meist 1 bis 2 Tage nach dem Spiel; die Kachel kommt mit dem nächsten Aktualisierungslauf danach.
+
+## Startseite: vier feste Plätze mit Saisonstreifen (30. Dezember 2026, Testversion)
+
+Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand (Alltag, Spieltag, Live, nach dem Spiel) dieselben vier Plätze in derselben Reihenfolge und Höhe; nur der Inhalt wechselt (`startModel` und `renderJetzt` in `js/views/jetzt.js`).
+
+1. **Nächster Match** (live: «Match live»): Wappen, Anpfiff oder Stand, eine Zeile Angaben und immer zwei Knöpfe. Vor Anpfiff «Vorschau» und «Tippen» bzw. «Dein Tipp» (öffnet das Spiel bei «Mein Tipp»), live «Live-Ticker» und der Tipp oder «Statistik». Die Marke «Tickets» bleibt. Ohne bekannten Gegner (Final4, Saisonende) steht «offen», mit den Knöpfen «Spielplan» und «Tabelle».
+2. **Letzter Match**: Resultat mit Spielbericht, Spiel-Story und Teilen. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
+3. **Unsere Saison**: der Saisonstreifen (`js/views/saison-streifen.js`, `js/controllers/saison-streifen.js`). Ein schräger Streifen je Pflichtspiel ab 1. Juli (QHL, Mobiliar-Cup, EHL; ohne Testspiele und Falkencup): Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz bis 16 Tore. Streichen, Tippen oder Pfeiltasten wählen ein Spiel, Escape führt zur Bilanz zurück. Rang und Punkte führen zur Tabelle; während eines QHL-Spiels gilt der Rang bei diesem Stand («Live: …»).
+4. **News**: eine grosse und zwei kleine Meldungen.
+
+Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).

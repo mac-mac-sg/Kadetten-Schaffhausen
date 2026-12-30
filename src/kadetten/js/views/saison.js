@@ -286,7 +286,7 @@ function scorerTable(season, label, shots = null) {
       ? html`<td class="n num">${t.shots}</td><td class="n num">${fmtPct(pct(t.goals, t.shots))}</td>`
       : html`<td class="n num muted">${shots?.pending ? '…' : '–'}</td><td class="n num muted">${shots?.pending ? '…' : '–'}</td>`;
   };
-  return html`<div class="card list"><table class="tbl-real">
+  return html`<div class="card list"><div class="tbl-scroll edge" role="region" aria-label="${label}" tabindex="0"><table class="tbl-real">
     <thead>
       <tr>
       <th scope="col">Spieler</th>
@@ -312,7 +312,7 @@ function scorerTable(season, label, shots = null) {
         ${showShots ? cells(p) : ''}${hasSeven ? html`<td class="n num">${p.sevenMeterGoals ?? '–'}</td>` : ''}<td class="n num">${p.twoMinutes ?? '–'}</td>
         </tr>`
       )}</tbody>
-  </table></div>`;
+  </table></div></div>`;
 }
 
 function statistik(ctx) {

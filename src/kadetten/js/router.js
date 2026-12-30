@@ -1,5 +1,6 @@
 // Hash-Routen: statisches Hosting unter /v2/ braucht keine Server-Weiterleitungen.
 
+import {isNewsFilter} from './news.js';
 export const AREAS = [
   {id: 'jetzt', label: 'Start', href: '#/', icon: 'news'},
   {id: 'saison', label: 'Spiele', href: '#/saison', icon: 'saison'},
@@ -47,6 +48,7 @@ export function parseRoute(hash = '') {
         const nr = v => (/^\d{1,3}$/.test(v || '') ? v : null);
         return {area: 'team', view: 'vergleich', a: nr(parts[2]), b: nr(parts[3])};
       }
+      if (safeId(second) && parts[2] === 'news') return {area: 'team', view: 'spielernews', id: second};
       return safeId(second) ? {area: 'team', view: 'spieler', id: second} : {area: 'team', view: 'team'};
     case 'verein':
       return {area: 'team', view: 'verein', ...(VEREIN_TABS.includes(second) ? {tab: second} : {})};
@@ -91,6 +93,8 @@ export function parseRoute(hash = '') {
     case 'match':
       return safeId(second) ? {area: 'saison', view: 'spiel', id: second} : {area: 'jetzt', view: 'jetzt'};
     case 'news':
+      // #/news/<filter> wählt einen Bereich des Newscenters; jede andere Kennung ist ein Artikel.
+      if (isNewsFilter(second)) return {area: 'jetzt', view: 'news', filter: second};
       return safeId(second) ? {area: 'jetzt', view: 'artikel', id: second} : {area: 'jetzt', view: 'news'};
     // Adressen der archivierten App Matchday (#season/…, #player/<Nummer>, #home), damit geteilte Links weiter passen.
     case 'season':
@@ -121,6 +125,7 @@ export const href = {
   saison: tab => '#/saison' + (tab && tab !== 'spielplan' ? '/' + tab : ''),
   team: () => '#/team',
   spieler: id => '#/team/' + encodeURIComponent(id),
+  spielerNews: id => '#/team/' + encodeURIComponent(id) + '/news',
   vergleich: (a, b) => '#/team/vergleich' + (a ? '/' + encodeURIComponent(a) + (b ? '/' + encodeURIComponent(b) : '') : ''),
   verein: tab => '#/verein' + (tab ? '/' + tab : ''),
   ich: () => '#/ich',
@@ -141,7 +146,7 @@ export const href = {
     (chapter && (chapter !== 'regeln' || id) ? '/' + chapter : '') +
     (id && id !== 'abwehr' ? '/' + encodeURIComponent(id) : ''),
   spiel: (id, tab) => '#/spiel/' + encodeURIComponent(id) + (tab ? '/' + tab : ''),
-  news: () => '#/news',
+  news: filter => '#/news' + (isNewsFilter(filter) ? '/' + filter : ''),
   artikel: id => '#/news/' + encodeURIComponent(id)
 };
 
@@ -177,6 +182,8 @@ export function parentHash(hash, origin = null) {
     case 'spieler':
     case 'vergleich':
       return href.team();
+    case 'spielernews':
+      return href.spieler(r.id);
     case 'verein':
       return r.tab ? href.verein() : href.team();
     case 'ich':
@@ -219,6 +226,7 @@ export function switchesSibling(from, to) {
     b = parseRoute(norm(to));
   if (a.view === 'jetzt') return false;
   if (isRootHash(from) && isRootHash(to)) return true;
+  if (a.view === 'news' && b.view === 'news') return true;
   return (
     a.view === 'spiel' && b.view === 'spiel' && a.id === b.id && !['wahl', 'kurz'].includes(a.tab) && !['wahl', 'kurz'].includes(b.tab)
   );

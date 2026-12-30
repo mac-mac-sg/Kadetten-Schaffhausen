@@ -4,6 +4,7 @@ import {parseHTML} from 'linkedom';
 import {parseRoute, AREAS} from '../src/kadetten/js/router.js';
 import {tickerEvents, renderTicker} from '../src/kadetten/js/ticker.js';
 import {renderJetzt} from '../src/kadetten/js/views/jetzt.js';
+import {renderMein} from '../src/kadetten/js/views/sammlung.js';
 import {renderSpiel} from '../src/kadetten/js/views/spiel.js';
 import {voteSection} from '../src/kadetten/js/views/bericht.js';
 import {nav} from '../src/kadetten/js/views/parts.js';
@@ -38,7 +39,7 @@ test('Titelseite im Stil «Schnitt»: Kopfband mit Wappen, Spielkarte, echte New
     '1791 ist die Gründung des Kadettencorps, nicht des Handballteams'
   );
   assert.doesNotMatch(d.body.textContent, /Handball seit 1791/);
-  assert.equal(d.querySelector('.match-score .hero-link').getAttribute('href'), '#/spiel/next', 'Nächstes Spiel als Karte');
+  assert.equal(d.querySelector('.match-score .hs-g').getAttribute('href'), '#/spiel/next', 'Nächster Match als Karte');
   assert.match(d.querySelector('.lead-story').textContent, /Aktuelle Geschichte/);
   assert.equal(d.querySelector('.lead-story img').getAttribute('src'), 'https://example.org/photo.webp');
   assert.ok(!d.querySelector('.moments'));
@@ -52,7 +53,11 @@ test('Fünf Tabs: Start, Spiele, Tabelle, Kader, Ich; Verein über das Wappen', 
   );
   const d = doc(nav('statistik'));
   assert.equal(d.querySelectorAll('a[aria-label]').length, 5);
-  assert.equal(d.querySelector('a[href="#/ich"]').getAttribute('aria-label'), 'Mein Bereich');
+  assert.equal(
+    d.querySelector('a[href="#/ich"]').getAttribute('aria-label'),
+    'Ich: Mein Bereich',
+    'sichtbarer Text steht im Namen (Sprachsteuerung)'
+  );
   assert.equal(d.querySelector('[aria-current="page"]').getAttribute('href'), '#/statistik');
   assert.equal(d.querySelectorAll('a svg').length, 5, 'jeder Tab hat ein Symbol und eine sichtbare Beschriftung');
   assert.equal(d.querySelectorAll('a span').length, 5);
@@ -180,10 +185,13 @@ test('Nach dem Schlusspfiff: Statistik zeigt vorläufige Live-Werte, bis der bes
   assert.doesNotMatch(other.body.textContent, /vorläufig/, 'nur für dasselbe Spiel');
 });
 
-test('Nach dem letzten Spiel der Saison erscheint der Saisonrückblick als Hinweis auf der Titelseite, vorher nicht', () => {
+test('Der Saisonrückblick steht in «Mein Bereich», nicht auf der Startseite; dort bleiben die vier Plätze', () => {
   const over = {...game, score: [30, 25]};
   const after = Date.parse('2026-11-14T10:00:00Z'); // zwei Tage nach dem letzten Spiel: kein Nachspiel-Zustand mehr
-  const end = doc(renderJetzt({...ctx, now: after, state: {data: {...data, games: [over]}}}));
-  assert.equal(end.querySelector('a.teaser[href="#/rueckblick"]')?.textContent.includes('Deine Saison ist da.'), true);
-  assert.equal(doc(renderJetzt(ctx)).querySelector('a.teaser[href="#/rueckblick"]'), null, 'vor Saisonende kein Hinweis');
+  const state = {data: {...data, games: [over]}};
+  const end = doc(renderJetzt({...ctx, now: after, state}));
+  assert.equal(end.querySelector('a.teaser'), null);
+  assert.match(end.querySelector('.match-score').textContent, /steht noch nicht im Spielplan/);
+  const mein = doc(renderMein({...ctx, now: after, state}));
+  assert.match(mein.querySelector('a.teaser[href="#/rueckblick"]').textContent, /Deine Saison ist da\./);
 });

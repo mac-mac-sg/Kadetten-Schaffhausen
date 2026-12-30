@@ -69,7 +69,13 @@ export function createStory({app, ui, store, render, announce}, gestures) {
     const r = recap(recapInput(store.state, Date.now()));
     const fan = r.slides.find(s => s.id === 'fan');
     announce('Bild wird erstellt …');
-    await shareImage(await recapCard({fan: fan.name, tiles: recapTiles(r)}), 'kadetten-saisonrueckblick.png', 'Meine Kadetten-Saison');
+    if (r.half)
+      await shareImage(
+        await recapCard({fan: `Bis jetzt: ${fan.name}`, tiles: recapTiles(r), title: 'Meine Halbzeit', sub: 'Hinrunde'}),
+        'kadetten-halbzeit.png',
+        'Meine Kadetten-Halbzeit'
+      );
+    else await shareImage(await recapCard({fan: fan.name, tiles: recapTiles(r)}), 'kadetten-saisonrueckblick.png', 'Meine Kadetten-Saison');
   }
 
   // Halten pausiert; wer länger als 300 ms hält, blättert beim Loslassen nicht weiter. Wischen blättert.

@@ -6,6 +6,7 @@ import {href} from '../router.js';
 import {outcome, shortTeam, hasScore} from '../logic.js';
 import {isOwn} from '../match.js';
 import {venueInfo} from './parts.js';
+import {competitionName, winStamp} from '../cup.js';
 
 const THEMES = ['or', 'bk', 'cr'];
 
@@ -19,7 +20,7 @@ export const storyState = ui => ({
 });
 
 /**
- * slides: [{id, body, photo?}]; step wird auf den gültigen Bereich begrenzt. photo: Spielerbild als verwischter Hintergrund mit Korn.
+ * slides: [{id, body, photo?, theme?}]; theme legt die Farbe fest ('or', 'bk', 'cr'), sonst wechseln sie sich ab. step wird auf den gültigen Bereich begrenzt. photo: Spielerbild als verwischter Hintergrund mit Korn.
  * auto: Karten laufen von selbst weiter (aus bei «Bewegung reduzieren»): dann füllt sich der Balken und es gibt einen Pause-Knopf.
  * manual: der letzte Wechsel kam vom Nutzer; nur dann liest ein Screenreader die neue Karte vor, nicht bei jedem automatischen Wechsel.
  */
@@ -29,7 +30,7 @@ export function storyShell({slides, step = 0, enter = false, close, closeLabel, 
     s = slides[at],
     last = at === n - 1,
     running = auto && !last;
-  const theme = s.photo ? 'ph' : THEMES[at % THEMES.length];
+  const theme = s.photo ? 'ph' : s.theme || THEMES[at % THEMES.length];
   return html`<div class="rb rb-${theme}${enter ? ' enter' : ''}${paused ? ' paused' : ''}" data-rb-step="${at}">
     ${s.photo ? html`<img class="rb-photo" src="${s.photo}" alt="" decoding="async"><i class="rb-grain" aria-hidden="true"></i>` : ''}
     <div class="rb-bars" aria-hidden="true">${slides.map(
@@ -54,7 +55,8 @@ export function storyHeadlineParts(game) {
   const v = venueInfo(game?.venue);
   const opp = shortTeam(isOwn(game.home) ? game.away : game.home);
   if (result === 'U') return ['Das', 'Remis', 'gegen', opp];
-  const what = result === 'S' ? ['Der', 'Sieg'] : ['Die', 'Niederlage'];
+  if (game.cupStage === 'final' && result === 'N') return ['Die', 'Niederlage', 'im', 'Cupfinal'];
+  const what = result === 'S' && game.cupStage === 'final' ? ['Der', 'Cupsieg'] : result === 'S' ? ['Der', 'Sieg'] : ['Die', 'Niederlage'];
   if (v?.home) return [...what, 'in der', 'BBC Arena'];
   if (v?.place || v?.name) return [...what, 'in', v.place || v.name];
   return [...what, 'gegen', opp];
@@ -68,7 +70,7 @@ export function storyHeadline(game) {
 /** Kurzer Wettbewerb (QHL, EHL) steht als Marke im Satz; lange Namen wie «Mobiliar-Cup M» stehen stattdessen in der Kopfzeile. */
 const inlineLeague = game => (game?.league || '').length <= 4;
 /** Wettbewerb für die Kopfzeile der ersten Karte, nur wenn er nicht als Marke im Satz steht («Mobiliar-Cup M» → «Mobiliar-Cup»). */
-export const competitionKicker = game => (game?.league && !inlineLeague(game) ? game.league.replace(/\s+[MF]$/, '') : '');
+export const competitionKicker = game => (game?.league && !inlineLeague(game) ? competitionName(game).replace(/\s+[MF]$/, '') : '');
 
 /** Dieselbe Schlagzeile gesetzt: leicht und fett gemischt, ein kurzer Wettbewerb als schräge Marke im Satz. */
 export function storyHeadlineMixed(game) {
@@ -76,10 +78,9 @@ export function storyHeadlineMixed(game) {
   return html`<p class="rb-head">${art} <b>${word}</b> ${game.league && inlineLeague(game) ? html`<span class="rb-tag">${game.league}</span> ` : ''}${join} <b>${where}</b></p>`;
 }
 
-/** Siegerkarte: Strahlen, Konfetti und Stempel («Weiter im Cup!» bei einem Cup-Sieg). Reiner Schmuck, für Screenreader verborgen. */
+/** Siegerkarte: Strahlen, Konfetti und Stempel («Weiter im Cup!», nach dem Final «Cupsieger!»). Reiner Schmuck, für Screenreader verborgen. */
 export function storyWinDecor(game) {
-  const cup = /cup/i.test(game?.league || '');
-  return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${cup ? 'Weiter im Cup!' : 'Sieg!'}</span><i class="rb-stripe" aria-hidden="true"></i>`;
+  return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${winStamp(game)}</span><i class="rb-stripe" aria-hidden="true"></i>`;
 }
 
 /** Kachel «Spiel-Story» (Spielseite und Titelseite nach dem Spiel), gestaltet wie der Hinweis zum Saisonrückblick. */

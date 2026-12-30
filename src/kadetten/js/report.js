@@ -97,10 +97,18 @@ export function incidents(archive, shv) {
   return out;
 }
 
+/** SHV meldet rote Karten nur pro Spieler. Gab es mindestens eine, zählen beide Teams als Disqualifikationen;
+ * sonst bleibt der Wert leer, damit der Teamvergleich keine Zeile «0 / 0» zeigt. */
+function withRedCards(report) {
+  const reds = report.teams.map(t => (t.disqualifications === null ? sum(t.players, 'redCards') : t.disqualifications));
+  if (reds.some(n => n === null) || !reds.some(n => n > 0)) return report;
+  return {...report, teams: report.teams.map((t, i) => ({...t, disqualifications: reds[i]}))};
+}
+
 /** Bericht des SHV oder EHF in ein Modell bringen: {score, half, spectators, teams:[{name, players, …}], source}. */
 export function normalizeReport(shv, ehf) {
   if (shv && Array.isArray(shv.teams) && shv.teams.length === 2) {
-    return {
+    return withRedCards({
       score: shv.score,
       half: Array.isArray(shv.half) ? shv.half : [null, null],
       spectators: int(shv.spectators),
@@ -139,7 +147,7 @@ export function normalizeReport(shv, ehf) {
           disqualifications: int(t.disqualifications)
         };
       })
-    };
+    });
   }
   if (ehf && Array.isArray(ehf.score) && Array.isArray(ehf.players) && ehf.teamStats) {
     const team = home => {

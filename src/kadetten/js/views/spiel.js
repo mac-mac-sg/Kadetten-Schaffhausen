@@ -39,6 +39,8 @@ import {routeFor} from '../reise.js';
 import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
 import {tieFor, aggregate, aggregateText} from '../duell.js';
 import {fokusBlock} from './fokus.js';
+import {highlightBlock} from './highlights.js';
+import {competitionName} from '../cup.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -147,19 +149,19 @@ function vorschau({game, data, load, api, now}) {
   return html`
     ${leadBlock(lead)}
     ${duellBlock(game, data.games)}
-    ${isSwissCup(game) ? cupStakes() : ''}
+    ${isSwissCup(game) ? cupStakes(game) : ''}
     ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game)}${anreiseBlock(travelInfo(game))}`}
     <section class="sec" aria-labelledby="g-lage">${sectionHead('Ausgangslage', '', '', 'g-lage')}
       <div class="card list">
         ${listRow({
           title: 'Kadetten',
-          sub: own ? `${own.rank}. · ${own.points} Punkte` : game.league,
+          sub: own ? `${own.rank}. · ${own.points} Punkte` : competitionName(game),
           end: formRow(ownForm),
           lead: crest(OWN_TEAM, 'xs')
         })}
         ${listRow({
           title: shortTeam(opponentOf(game)),
-          sub: opp ? `${opp.rank}. · ${opp.points} Punkte` : game.league,
+          sub: opp ? `${opp.rank}. · ${opp.points} Punkte` : competitionName(game),
           end: oppForm === undefined ? html`<span class="muted">…</span>` : formRow(oppForm || []),
           lead: crest(opponentOf(game), 'xs')
         })}
@@ -444,6 +446,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
   )}
     ${preOnly || twoTabs ? '' : segment(tabs, tab, 'Spielseite')}
     ${twoTabs && tab === 'bericht' ? storyTeaser(game) : ''}
+    ${!twoTabs || tab === 'bericht' ? highlightBlock(game, data, ui) : ''}
     ${twoTabs && tab === 'bericht' ? tipFor(game, now) : ''}
     ${twoTabs && tab === 'bericht' ? duellBlock(game, data.games) : ''}
     ${content}

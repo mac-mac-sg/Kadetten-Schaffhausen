@@ -4,6 +4,7 @@ import {isSwissCup} from './gewinnscore.js';
 import {venueInfo} from './views/parts.js';
 import {isOwn} from './match.js';
 import {shortTeam, hasScore} from './logic.js';
+import {competitionName} from './cup.js';
 
 /** Aktuelle Serie der Kadetten aus den letzten Resultaten (neueste zuerst): {kind: 'S'|'U'|'N', n}. */
 export function streak(list) {
@@ -33,6 +34,13 @@ export function duelRecord(games, own = isOwn) {
   return rec;
 }
 
+const CUP_LEAD = {
+  halbfinal: 'Wer gewinnt, steht im Cupfinal.',
+  final: 'Wer gewinnt, holt den Cup.',
+  platz3: 'Es geht um Platz 3.',
+  final4: 'Final oder Spiel um Platz 3: Der Halbfinal entscheidet.'
+};
+
 /**
  * Aufmacher der Vorschau oder null. Der erste passende Satz gewinnt: Einsatz, Serie, Direktduell, sonst nüchtern.
  * table: Tabellenzeilen der QHL (standings), own/opp: ihre Zeilen, ownForm: letzte Resultate der Kadetten (neueste zuerst),
@@ -47,7 +55,7 @@ export function leadStory({game, table = [], own, opp, ownForm = [], duels = []}
   const rec = duelRecord(duels);
   const leader = table[0];
   let headline = null;
-  if (cup) headline = 'Wer gewinnt, steht in der nächsten Runde.';
+  if (cup) headline = CUP_LEAD[game.cupStage] || 'Wer gewinnt, steht in der nächsten Runde.';
   else if (own && opp) {
     const top2 = [own.rank, opp.rank].sort((a, b) => a - b);
     if (top2[0] === 1 && top2[1] === 2) headline = `Spitzenspiel: Platz ${own.rank} gegen Platz ${opp.rank}.`;
@@ -66,9 +74,14 @@ export function leadStory({game, table = [], own, opp, ownForm = [], duels = []}
   const facts = [];
   if (run.kind === 'S' && run.n >= 2) facts.push({text: `${run.n} Siege in Folge`, hot: true});
   else if (run.kind === 'N' && run.n >= 2) facts.push({text: `${run.n} Niederlagen in Folge`});
-  if (cup) facts.push({text: isOwn(game.home) ? 'Heimspiel' : `Heim: ${shortTeam(game.home)}`});
+  if (game.cupStage) facts.push({text: 'Neutraler Ort'});
+  else if (cup) facts.push({text: isOwn(game.home) ? 'Heimspiel' : `Heim: ${shortTeam(game.home)}`});
   else if (rec.n >= 2) facts.push({text: `Duelle ${rec.w}:${rec.l}`});
-  return {kicker: cup ? 'Vorschau · Cup' : 'Vorschau', headline, facts: facts.slice(0, 3)};
+  return {
+    kicker: game.cupStage ? `Vorschau · ${competitionName(game)}` : cup ? 'Vorschau · Cup' : 'Vorschau',
+    headline,
+    facts: facts.slice(0, 3)
+  };
 }
 
 /** Anreise zu einem Auswärtsspiel in der Schweiz: Hallenname, Ort und Karten-Links (Route mit Auto, ÖV). Heimspiele und Europacup: null. */

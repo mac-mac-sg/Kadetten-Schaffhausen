@@ -43,6 +43,8 @@ data.playerSeason = {
   }
 };
 // Fanshop-Katalog (Auszug aus der Store-API der Kadetten-Seite).
+// Highlights-Video zum Heimspiel gegen Thun (YouTube selbst ist im Test gesperrt).
+data.youtube = {ok: true, videos: [], highlights: {508342: {id: 'UffmrhL8d3s', title: 'Highlights', published: '2026-08-30T12:00:00Z'}}};
 data.shop = JSON.parse(fs.readFileSync('tests/fixtures/shop.json', 'utf8'));
 data.checkedAt = NOW.toISOString();
 data.status = Object.fromEntries(['games', 'table', 'news', 'players'].map(k => [k, {ok: true, updatedAt: NOW.toISOString()}]));
@@ -107,13 +109,46 @@ const test = (name, fn) => (!only || name.includes(only)) && tests.push({name, f
 test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link', async () => {
   const page = await open('/');
   assert.deepEqual(await page.locator('nav.nav a').allTextContents(), ['Start', 'Spiele', 'Tabelle', 'Kader', 'Ich']);
-  const marke = page.locator('.hero a.pill.tk');
+  const marke = page.locator('.match-score a.pill.tk');
   assert.equal(await marke.getAttribute('href'), TICKET);
   assert.equal(await marke.getAttribute('target'), '_blank');
-  assert.equal(await page.locator('.hero a a').count(), 0, 'kein Link im Link');
-  await page.locator('.hero-link.cover').click({position: {x: 20, y: 20}});
+  assert.equal(await page.locator('.match-score a a').count(), 0, 'kein Link im Link');
+  await page.locator('.match-score .hs-g').click();
   assert.equal(await hash(page), '#/spiel/' + CHAMBERY, 'die Karte führt zur Vorschau');
   assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Schmale Handys (320 px): keine Seite lässt sich seitlich schieben', async () => {
+  const page = await open('/');
+  await page.setViewportSize({width: 320, height: 640});
+  for (const route of [
+    '',
+    'news',
+    'saison',
+    'statistik',
+    'statistik/spieler',
+    'team',
+    'team/10',
+    'verein/geschichte',
+    'ich',
+    'ich/einstellungen',
+    'sammlung',
+    'shop'
+  ]) {
+    await page.evaluate(h => (location.hash = '#/' + h), route);
+    await page.waitForTimeout(250);
+    if (route === 'statistik/spieler') await page.waitForSelector('.tbl-scroll.edge table');
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(over <= 0, `#/${route}: ${over} px zu breit`);
+    if (route === 'ich/einstellungen') {
+      const cut = await page.evaluate(() => {
+        const title = document.querySelector('h1.band-t');
+        return title.scrollWidth - title.clientWidth;
+      });
+      assert.ok(cut <= 0, `Titel «Einstellungen»: ${cut} px abgeschnitten`);
+    }
+  }
   await page.close();
 });
 
@@ -174,7 +209,7 @@ test('Zurück: von jedem Hauptreiter zum Start, aus Unteransichten zur übergeor
 
 test('Zurück: Spiel von der Titelseite, dann Hauptreiter «Kader» führt zum Start, nicht zurück ins Spiel', async () => {
   const page = await open('/');
-  await page.locator('.hero-link.cover').click({position: {x: 20, y: 20}});
+  await page.locator('.match-score .hs-g').click();
   await page.waitForFunction(() => location.hash.startsWith('#/spiel/'));
   await page.click('nav.nav a[href="#/team"]');
   await settled(page, '#/team');
@@ -194,6 +229,64 @@ test('Zurück: Direktaufruf einer Unteransicht (Mitteilung) führt über die Men
   assert.deepEqual(page.errors, []);
   await page.close();
   await einstellungen.close();
+});
+
+test('Startseite: Saisonstreifen mit Finger und Pfeiltasten, «Tippen» springt zum Tipp', async () => {
+  const page = await open('/');
+  const strip = page.locator('[data-season]'),
+    foot = page.locator('[data-season-foot]'),
+    value = () => strip.getAttribute('aria-valuenow').then(Number);
+  assert.match(await foot.textContent(), /Siege/);
+  const start = await value(),
+    box = await strip.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.4, box.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 12, box.y + 34, {steps: 8});
+  await page.mouse.up();
+  assert.equal(await value(), 1, 'nach links gestrichen: erstes Spiel');
+  const first = await foot.locator('a').getAttribute('href');
+  await strip.focus();
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await value(), 2);
+  assert.notEqual(await foot.locator('a').getAttribute('href'), first);
+  assert.equal(await strip.evaluate(el => el === document.activeElement), true, 'Fokus bleibt auf dem Streifen');
+  await page.keyboard.press('Escape');
+  assert.equal(await value(), start);
+  assert.match(await foot.textContent(), /Siege/);
+  await page.click('[data-to-tip]');
+  await page.waitForFunction(() => {
+    const box = document.querySelector('[id^="tip-"]')?.getBoundingClientRect();
+    return box && box.top > 0 && box.bottom < innerHeight - 84;
+  });
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Geschichte: Jahresstrahl springt zum Kapitel, bleibt stehen und wandert beim Scrollen mit', async () => {
+  for (const height of [844, 600]) {
+    const page = await open('/verein/geschichte', {reduced: true});
+    await page.setViewportSize({width: 390, height});
+    const current = () => page.locator('.rail [aria-current]').textContent();
+    assert.equal(await current(), '1791');
+    await page.locator('.rail [data-chapter="2011-cl"]').click();
+    await page.waitForFunction(() => document.querySelector('.rail [aria-current]').textContent === '2011');
+    const box = await page.evaluate(() => {
+      const top = s => Math.round(document.querySelector(s).getBoundingClientRect().top);
+      return {chapter: top('[data-chapter-at="2011-cl"]'), rail: top('.rail'), focus: document.activeElement.dataset.chapterTitle};
+    });
+    assert.ok(box.chapter >= 0 && box.chapter < 40, `Kapitel oben: ${box.chapter}`);
+    assert.ok(box.rail >= 0 && box.rail < 40, `Strahl bleibt stehen: ${box.rail}`);
+    assert.equal(box.focus, '2011-cl');
+    await page.evaluate(() => document.querySelector('[data-chapter-at="today"]').scrollIntoView());
+    await page.waitForFunction(() => document.querySelector('.rail [aria-current]').textContent === '2027');
+    const seen = await page.evaluate(() => {
+      const b = document.querySelector('.rail [aria-current]').getBoundingClientRect();
+      return b.top >= 0 && b.bottom <= document.querySelector('.nav').getBoundingClientRect().top;
+    });
+    assert.ok(seen, 'aktuelles Jahr ist im Strahl sichtbar');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
 });
 
 test('Zeitleiste im Spielbericht: Regler ändert Stand und letzte Tore', async () => {
@@ -518,6 +611,33 @@ test('Spielvorschau im Cup auswärts: Aufmacher, Weiter oder Aus, Anreise, Gewin
   assert.equal(await league.locator('#g-anreise, #g-reise').count(), 0);
   assert.equal(await league.locator('#g-stake').count(), 0);
   await league.close();
+});
+
+test('Highlights: Antippen spielt das Video in der App, Neuzeichnen startet es nicht neu, Ansichtswechsel nimmt es weg', async () => {
+  const page = await open('/spiel/508342/bericht');
+  // Statt des echten Players eine leere Seite (sonst landet der Rahmen auf einer Fehlerseite ohne Speicherzugriff).
+  await page.route(/^https:\/\/www\.youtube-nocookie\.com\//, route =>
+    route.fulfill({contentType: 'text/html', body: '<!doctype html><title>Player</title>'})
+  );
+  const start = page.locator('button.hl-start[data-hl-play="UffmrhL8d3s"]');
+  await start.waitFor();
+  assert.equal(await page.locator('iframe').count(), 0, 'vor dem Antippen kein Player');
+  assert.equal(await page.locator('a.hl-ext').getAttribute('href'), 'https://www.youtube.com/watch?v=UffmrhL8d3s');
+  await start.click();
+  const frame = page.locator('iframe[data-hl-player]');
+  await frame.waitFor({state: 'attached'});
+  assert.equal(await frame.getAttribute('src'), 'https://www.youtube-nocookie.com/embed/UffmrhL8d3s?autoplay=1&playsinline=1&rel=0');
+  // Datenabgleich (wie beim Zurückkehren in die App): Der Player bleibt dasselbe Element und lädt nicht neu.
+  await frame.evaluate(el => (el.dataset.mark = '1'));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('iframe[data-hl-player][data-mark="1"]').count(), 1);
+  await page.evaluate(() => (location.hash = '#/spielplan'));
+  await page.waitForFunction(() => !document.querySelector('iframe'));
+  await page.evaluate(() => (location.hash = '#/spiel/508342/bericht'));
+  await page.locator('button.hl-start').waitFor();
+  assert.deepEqual(page.errors, []);
+  await page.close();
 });
 
 test('Teilbilder: Endstand und Live-Stand als Story-Bild 1080 × 1920 (Download ohne Teilen-Dialog)', async () => {

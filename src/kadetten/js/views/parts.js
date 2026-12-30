@@ -6,6 +6,7 @@ import {hallImage} from '../../data/hallen.js';
 import {OWN_TEAM, initials, shortTeam, outcome, dayLabel, hasScore} from '../logic.js';
 import {SQUAD} from '../../data/squad.js';
 import {SEASON} from '../season.js';
+import {competitionName} from '../cup.js';
 
 // Nur der Schild (orange Fläche mit K), ohne Sterne und Rahmenlinie: assets/kadetten-wappen.png
 export const LOGO = 'assets/kadetten-wappen.png';
@@ -62,8 +63,10 @@ function logoFor(team) {
   return file ? `assets/clubs/club-${file}.webp` : null;
 }
 
-/** Zugang zum Verein (Geschichte, Titel): nur im Kopfband des Kaders. */
-export const clubLink = html`<a class="icb club" href="${href.verein()}" aria-label="Verein: Geschichte und Titel"><img src="${LOGO}" alt="" width="28" height="32"></a>`;
+/** Zugang zum Verein (Geschichte, Titel, Heimhalle): dunkle Hinweis-Kachel unter den Filtern des Kaders. */
+export const clubTeaser = html`<section class="sec"><a class="card teaser club-teaser" href="${href.verein()}">
+    <img class="teaser-crest" src="${LOGO}" alt="" width="40" height="46"><span class="teaser-k">Seit 1791</span><span class="teaser-t">Der Verein</span>
+    <span class="teaser-s">Geschichte, Titel, Heimhalle</span>${icon('go')}</a></section>`;
 
 /** Kopfband einer Hauptseite: Kicker, Titel, optional Symbolknöpfe oben rechts (Kader: Verein, Mein Bereich: Einstellungen). */
 export const topBar = (title, kicker = `Saison ${SEASON}`, action = '') =>
@@ -77,8 +80,7 @@ export const homeBand = () =>
   html`<header class="band band-home">
     <span class="band-crest"><img src="${LOGO}" alt="" width="44" height="51"></span>
     <h1 class="band-t">Kadetten</h1>
-    <p class="band-s">Schaffhausen</p>
-    <p class="band-tag"><span class="tag-ink">Tradition seit 1791</span></p>
+    <p class="band-s">Schaffhausen <span class="band-tag">· Tradition seit 1791</span></p>
     </header>`;
 /** Schmales Kopfband mit Zurück-Knopf und optionaler Aktion (Unterseiten). */
 export const backBar = (label, target, action = '', returnToOrigin = false) =>
@@ -101,7 +103,7 @@ export function nav(active) {
   return html`<nav class="nav" aria-label="Hauptnavigation">
     ${AREAS.map(
       a =>
-        html`<a href="${a.href}" aria-label="${a.title || a.label}"${a.id === active ? html` class="on" aria-current="page"` : ''}>${icon(a.icon || a.id)}<span>${a.label}</span></a>`
+        html`<a href="${a.href}" aria-label="${a.title ? `${a.label}: ${a.title}` : a.label}"${a.id === active ? html` class="on" aria-current="page"` : ''}>${icon(a.icon || a.id)}<span>${a.label}</span></a>`
     )}</nav>`;
 }
 
@@ -158,7 +160,7 @@ export function heroCard({
     link && ticket
       ? html`<a class="hero-link cover" href="${link}" aria-label="${label || ''}"></a>${body}`
       : link
-        ? html`<a class="hero-link" href="${link}" aria-label="${label || ''}">${body}</a>`
+        ? html`<a class="hero-link" href="${link}">${body}${label ? html`<span class="sr">${label}</span>` : ''}</a>`
         : body
   }${actions}</div>`;
 }
@@ -206,9 +208,9 @@ export function gameRow(game, now, {showDate = true, cls = '', crests = false} =
   const own = game.home === OWN_TEAM || game.away === OWN_TEAM;
   const opponent = game.home === OWN_TEAM ? game.away : game.away === OWN_TEAM ? game.home : null;
   const title = own ? shortTeam(opponent) : `${shortTeam(game.home)} – ${shortTeam(game.away)}`;
-  const place = own ? (game.home === OWN_TEAM ? 'Heim' : 'auswärts') : '';
+  const place = own && !game.cupStage ? (game.home === OWN_TEAM ? 'Heim' : 'auswärts') : '';
   const block = showDate ? dateBlock(game.date) : '';
-  const sub = [block ? '' : showDate ? dayLabel(game, now) : '', game.league, place, hasScore(game) ? '' : game.time]
+  const sub = [block ? '' : showDate ? dayLabel(game, now) : '', competitionName(game), place, hasScore(game) ? '' : game.time]
     .filter(Boolean)
     .join(' · ');
   const end = hasScore(game)
@@ -224,11 +226,12 @@ export const playerPhoto = number => (SQUAD.some(p => p.number === Number(number
 
 /** Nur Bilder über HTTPS; lokale Bildnamen der bisherigen App werden hier nicht mitgeliefert. */
 export const storyImage = story => (/^https:\/\//.test(story?.image || '') ? story.image : null);
-export function storyRow(story) {
+/** Newszeile; kicker: Team oder Wettbewerb vor dem Datum (Newscenter). */
+export function storyRow(story, kicker = '') {
   const image = storyImage(story);
   return listRow({
     title: story.title,
-    sub: story.date,
+    sub: kicker ? html`<b class="topic">${kicker}</b>${story.date}` : story.date,
     end: '',
     link: href.artikel(story.id),
     lead: image

@@ -8,6 +8,7 @@ import {OWN_TEAM, hasScore, shortTeam, shortDate} from './logic.js';
 import {tipPoints} from './moments.js';
 import {weekResult} from './quiz.js';
 import {storage} from './storage.js';
+import {competitionName} from './cup.js';
 
 export const CARDS_KEY = 'v2:app-cards';
 export const LIVE_KEY = 'v2:app-live-seen';
@@ -40,18 +41,24 @@ const squadCards = () =>
     facts: p.facts,
     src: 'kader'
   }));
-const historyCards = () =>
-  HISTORY.map((h, i) => ({
-    id: 'g-' + h.id,
-    art: 'geschichte',
-    title: h.title,
-    kicker: `Kapitel ${i + 1} von ${HISTORY.length}`,
-    big: h.nav || h.year,
-    text: [h.text, h.detail].filter(Boolean).join(' '),
-    // Das Vereinswappen ist kein Archivbild: Die Karte zeigt dann die Jahreszahl.
-    image: /^https:|team\.webp$/.test(h.image || '') ? h.image : null,
-    src: 'ks'
-  }));
+/** Kapitel mit Sammelkarte; Kapitel mit `card: false` erscheinen nur in der Zeitreise. */
+const historyCards = () => {
+  const chapters = HISTORY.filter(h => h.card !== false);
+  return chapters.map((h, i) => {
+    const image = h.card?.image || h.image || '';
+    return {
+      id: 'g-' + h.id,
+      art: 'geschichte',
+      title: h.card?.title || h.title,
+      kicker: `Kapitel ${i + 1} von ${chapters.length}`,
+      big: h.card?.big || h.nav || h.year,
+      text: h.card?.text || [h.text, h.detail].filter(Boolean).join(' '),
+      // Das Vereinswappen ist kein Archivbild: Die Karte zeigt dann die Jahreszahl.
+      image: /^https:|team\.webp$/.test(image) ? image : null,
+      src: 'ks'
+    };
+  });
+};
 
 /** Alle festen Karten (ohne Momente), in Sammelreihenfolge. */
 export const DECK = [
@@ -70,7 +77,7 @@ export function momentCard(game) {
     id: 'mo-' + game.id,
     art: 'moment',
     title: `${shortTeam(game.home)} – ${shortTeam(game.away)}`,
-    kicker: `${game.league || ''} · ${home ? 'Heim' : 'auswärts'}`.replace(/^ · /, ''),
+    kicker: [competitionName(game), game.cupStage ? '' : home ? 'Heim' : 'auswärts'].filter(Boolean).join(' · '),
     big: `${game.score[0]}:${game.score[1]}`,
     text: `Du warst am ${shortDate(game.date)} in der Halle.`,
     image: 'assets/team.webp',

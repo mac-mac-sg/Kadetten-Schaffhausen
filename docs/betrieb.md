@@ -37,7 +37,8 @@ Eine neue Saison ändert mehrere Werte an verschiedenen Orten. Vergisst man eine
 4. **Quiz** `src/kadetten/js/quiz.js`: nichts ändern; die Fragen laufen wochenweise weiter (`SHORT_FROM` ist nur die einmalige Umstellung auf drei Fragen).
 5. **Spielplan-Zuordnung** `server/update.mjs`: `ids` (Matchcenter-ID → App-ID für Spiele mit eigener Kennung) für die neue Saison prüfen.
 6. **Kader** `src/kadetten/data/squad.js`, Spielerfotos und `docs/sammelkarten.md` (Kaderkarten) nachführen.
-7. **Prüfen:** `npm run verify`, danach Datenaktualisierung auslösen und in der App Spielplan, Tabelle, Live-Kachel und Spielerwerte ansehen.
+7. **European-League-Tabelle:** Fehlt die Gruppentabelle auf der Homepage, behält der Datendienst den letzten Stand (`tables.EHL`). Zum Saisonstart prüfen, ob noch die Gruppe der Vorsaison erscheint.
+8. **Prüfen:** `npm run verify`, danach Datenaktualisierung auslösen und in der App Spielplan, Tabelle, Live-Kachel und Spielerwerte ansehen.
 
 Nicht archivierte Module für andere Vereine (FC St. Gallen, St. Otmar) werden nicht mehr aktualisiert und gehören nicht zur Liste.
 
@@ -46,7 +47,7 @@ Nicht archivierte Module für andere Vereine (FC St. Gallen, St. Otmar) werden n
 Der Produktkatalog kommt bei jedem Datenlauf aus der öffentlichen Store-API des Online-Shops (`server/shop.mjs`, Status `status.shop` in `GET /api/data`). Neue Produkte, Preise und Lagerstand erscheinen damit ohne Zutun in der App. Nach neuen Produktbildern einmal `NODE_USE_ENV_PROXY=1 node scripts/shop-bilder.mjs` (ohne Proxy einfach `node scripts/shop-bilder.mjs`) ausführen und die neuen Dateien unter `src/kadetten/assets/shop/` sowie `src/kadetten/data/shop-bilder.js` committen; bis dahin lädt die App die grossen Originalbilder. Versandregeln stehen in `src/kadetten/js/shop.js` (`SHIPPING`, `FREE_FROM`). Die App bestellt nichts.
 
 ## Regelbetrieb und Störungen
-- **Läuft die Aktualisierung?** Actions → «Cloudflare-Datenaktualisierung»: Läufe mit Auslöser «workflow_dispatch» (Akteur: Inhaber des Tokens) zu den Schweizer Zeiten 06:20, 09:20, 12:20, 15:20, 18:20, 21:20 und 22:20. Der GitHub-eigene Zeitplan wurde entfernt (er löste nicht zuverlässig aus); der Cron-Trigger des Workers ist der einzige automatische Auslöser. Fehlen Läufe: Worker-Protokoll in Cloudflare (Workers → kadetten-api → Logs) auf «Zeitplan: Aktualisierung nicht ausgelöst» prüfen (401/403: Token abgelaufen oder ohne Recht), sonst genügt «Run workflow» mit `schreiben`.
+- **Läuft die Aktualisierung?** Actions → «Cloudflare-Datenaktualisierung»: Läufe mit Auslöser «workflow_dispatch» (Akteur: Inhaber des Tokens) zu den Schweizer Zeiten 06:20, 09:20, 12:20, 15:20, 18:20, 21:20 und 22:20. Der GitHub-eigene Zeitplan wurde entfernt (er löste nicht zuverlässig aus); der Cron-Trigger des Workers ist der einzige automatische Auslöser. Fehlen Läufe: Worker-Protokoll in Cloudflare (Workers → kadetten-api → Logs) auf «Zeitplan: Aktualisierung nicht ausgelöst» prüfen; dort stehen nur die Fehlermeldungen des Dienstes, keine einzelnen Aufrufe (`[observability.logs]` in `cloudflare/api/wrangler.toml`) (401/403: Token abgelaufen oder ohne Recht), sonst genügt «Run workflow» mit `schreiben`.
 - **Wie frisch sind die Daten?** `checkedAt` in `GET /api/data` des Datendienstes. Die App kennzeichnet veraltete Stände.
 - **Die App zeigt keine Daten?** Rückweg auf den bisherigen Dienst: die Umschalt-Änderung (PR «Phase 3», Commit `af01a06`) per Revert-Commit auf `main` zurücknehmen; er liefert dann seinen letzten Stand (Aktualisierung steht dort still).
 - **Grenzen (Cloudflare Free, laut Dokumentation, nicht über längere Zeit gemessen):** 100'000 Worker-Anfragen und 100'000 KV-Lesezugriffe pro Tag, 1'000 KV-Schreibvorgänge pro Tag. Bei Überschreiten schlagen Aufrufe fehl.

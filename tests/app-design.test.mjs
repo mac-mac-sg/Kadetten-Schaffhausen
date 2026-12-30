@@ -86,7 +86,28 @@ test('Kontraste (WCAG AA): Text, Orange als Schrift und Schrift auf Orange in He
     assert.ok(contrast(t['c-on-accent'], t['c-accent']) >= 4.5, `${name}: Tinte auf Orange`);
     assert.ok(contrast(t['c-text'], t['c-chip']) >= 4.5, `${name}: Text auf Chip`);
   }
-  assert.ok(contrast('#fafafa', light['c-ink']) >= 7, 'weisse Schrift auf Tinte (Etikett im Kopfband)');
+  assert.ok(contrast('#fafafa', light['c-ink']) >= 7, 'weisse Schrift auf Tinte');
+});
+
+test('Orangeschein: Schrift bleibt auf getönten Kacheln und Etiketten lesbar, Hinweis-Kacheln sind nicht mehr schwarz', () => {
+  // Orange mit Deckkraft über einer Fläche
+  const tint = (base, alpha) =>
+    '#' +
+    [1, 3, 5]
+      .map(i => Math.round(parseInt('ff5d00'.slice(i - 1, i + 1), 16) * alpha + parseInt(base.slice(i, i + 2), 16) * (1 - alpha)))
+      .map(v => v.toString(16).padStart(2, '0'))
+      .join('');
+  for (const [name, t] of [
+    ['hell', light],
+    ['dunkel', dark]
+  ]) {
+    const card = t['c-card']?.startsWith('#') ? t['c-card'] : t['c-surface'];
+    for (const token of ['c-text', 'c-accent-text', 'c-text-muted'])
+      assert.ok(contrast(t[token], tint(card, 0x33 / 255)) >= 4.5, `${name}: ${token} auf der stärksten Stelle von --tile-glow-soft`);
+  }
+  const css = ['views', 'shop'].map(f => readFileSync(new URL(`../src/kadetten/css/${f}.css`, import.meta.url), 'utf8')).join('');
+  for (const cls of ['teaser', 'shop-tile', 'claim', 'shop-stop'])
+    assert.match(css, new RegExp(`\\n\\.${cls} \\{[^}]*var\\(--tile-glow`), cls);
 });
 
 test('Kontraste: graue Schrift im dunklen Thema mindestens 7:1, Bilanz-Grau (Unentschieden, Niederlage) mindestens 3:1', () => {
@@ -136,12 +157,28 @@ test('Jede Hauptseite hat ein Kopfband mit genau einer h1; Verein nur über den 
     assert.equal(d.querySelectorAll('h1').length, 1, hash);
     assert.ok(d.querySelector('header.band .band-t'), hash + ': Kopfband mit Titel');
     const links = [...d.querySelectorAll('.band-acts a')].map(a => a.getAttribute('href'));
-    assert.deepEqual(links, hash === '#/team' ? ['#/verein'] : [], hash);
+    assert.deepEqual(links, [], hash);
     for (const a of d.querySelectorAll('.band-acts a')) assert.ok(a.getAttribute('aria-label'), 'Symbolknopf braucht einen Namen');
   }
   assert.equal(render('#/saison').querySelector('.band-t').textContent, 'Spiele');
   assert.equal(render('#/statistik').querySelector('.band-t').textContent, 'Tabelle');
   assert.equal(render('#/team').querySelector('.band-t').textContent, 'Kader');
+});
+
+test('Kader: Zugang zum Verein als dunkle Hinweis-Kachel unter den Filtern, bei jedem Filter', () => {
+  const d = render('#/team');
+  const teaser = d.querySelector('a.teaser.club-teaser');
+  assert.equal(teaser.getAttribute('href'), '#/verein');
+  assert.equal(teaser.querySelector('.teaser-t').textContent, 'Der Verein');
+  assert.match(teaser.textContent, /Geschichte, Titel, Heimhalle/);
+  assert.equal(teaser.querySelector('img.teaser-crest').getAttribute('alt'), '');
+  const markup = d.body.innerHTML;
+  assert.ok(
+    markup.indexOf('class="chips"') < markup.indexOf('club-teaser') && markup.indexOf('club-teaser') < markup.indexOf('id="k-spieler"'),
+    'unter den Filtern, vor den Spielern'
+  );
+  assert.ok(render('#/team', {pos: 'Staff'}).querySelector('a.club-teaser'), 'auch beim Filter Staff');
+  assert.equal(d.querySelectorAll('a[href="#/verein"]').length, 1, 'nur ein Weg zum Verein');
 });
 
 test('Unterseiten: schmales Kopfband mit Zurück; Spielkarte der Spielseite liegt im Band', () => {
@@ -256,7 +293,7 @@ test('Verein nach Skizze: Titelzahlen, 1791-Karte, Hallenfoto und zwei Verweise;
   );
   assert.deepEqual(
     [...d.querySelectorAll('.stats.big .v')].map(v => v.textContent),
-    ['15', '11', '16']
+    ['15', '12', '16']
   );
   assert.equal(d.querySelector('.roots .yr').textContent, '1791');
   assert.match(d.querySelector('.roots p').textContent, /noch nicht die des Handballteams/);
@@ -326,8 +363,8 @@ test('Wappen: eigener Zuschnitt ohne Sterne und Rahmen; Spielort kurz', () => {
   assert.equal(venueShort('Sportska Dvorana Ljubuski, Ljubuski'), 'Sportska Dvorana Ljubuski');
   assert.equal(venueShort(undefined), '');
   const home = render('#/');
-  assert.match(home.querySelector('.match-score .meta').textContent, /BBC Arena/);
-  assert.doesNotMatch(home.querySelector('.match-score .meta').textContent, /Schaffhausen BBC/);
+  assert.match(home.querySelector('.match-score .hs-m').textContent, /BBC Arena/);
+  assert.doesNotMatch(home.querySelector('.match-score .hs-m').textContent, /Schaffhausen BBC/);
 });
 
 test('Statistik: Spielverlauf mit zwei Kurven, Legende mit Toren und Tordifferenz', () => {
@@ -798,10 +835,10 @@ test('Tabelle: Bilanz als farbiger Balken statt Spalte S-U-N', () => {
   assert.equal(bars[0].querySelectorAll('i').length, 3);
 });
 
-test('Startseite: «Unsere Saison» schreibt den Platz aus', () => {
-  const t = render('#/').querySelector('a[href="#/statistik"].rowcard');
-  assert.match(t.getAttribute('aria-label'), /^\d+\. Platz in der QHL, \d+ Punkte, \d+ Spiele$/);
-  assert.match(t.textContent, /Platz in der QHL/);
+test('Startseite: «Unsere Saison» schreibt den Platz aus und führt zur Tabelle', () => {
+  const link = render('#/').querySelector('.hs-lk[href="#/statistik"]');
+  assert.ok(!link.hasAttribute('aria-label'), 'der sichtbare Text ist der Name (Sprachsteuerung)');
+  assert.match(link.textContent, /^\d+\. Platz · \d+ Punkte/);
 });
 
 test('Tipp-Karte vor Anpfiff ohne erklärenden Text', () => {
@@ -855,7 +892,7 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   assert.match(supports, /^@supports \(\(-webkit-backdrop-filter: blur\(1px\)\) or \(backdrop-filter: blur\(1px\)\)\)/);
   const selectors = [...supports.matchAll(/^\s{2}([^{@]+)\{[^}]*backdrop-filter/gm)].map(m => m[1].trim());
   assert.deepEqual(selectors, [
-    '.band-home + .match-score .hero',
+    '.band-home + .match-score .hs-c',
     '.nav',
     '.icb:not(.on), .back',
     '.lead-story:has(> img) .lead-copy::before',
@@ -885,14 +922,9 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   );
   assert.match(fallback, /\.nav \{ background: var\(--c-nav-bg\)/);
   // Spielkarte ragt ins Band (Titelseite).
-  assert.match(outside, /\.band-home \+ \.match-score \{ margin-top: calc\(-1 \* var\(--cut\) - 6px\); z-index: 1; \}/);
+  assert.match(outside, /\.band-home \+ \.match-score \{ margin-top: calc\(-1 \* var\(--cut\) - 14px\); z-index: 1; \}/);
   // Gilt für alle Zustände der Titelseite: die Karte folgt immer direkt auf das Titelband.
-  const jetzt = read('src/kadetten/js/views/jetzt.js');
-  assert.equal(
-    (jetzt.match(/\$\{homeBand\(\)\}\s*(?:\$\{\s*game\s*\?\s*html`)?<section class="sec match-score/g) || []).length,
-    4,
-    'Alltag, Spieltag, Live, Nachspiel'
-  );
+  assert.ok(render('#/').querySelector('.band-home + .match-score .hs-c'), 'Platz 1 schliesst ans Band an');
 });
 
 test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens', () => {
@@ -937,4 +969,26 @@ test('Elverum: Kurzname und mitgeliefertes Wappen, auch ohne Eintrag im Datensta
   assert.equal(crestSrc('Unbekannt HC'), null);
   assert.ok(existsSync(new URL('../src/kadetten/assets/clubs/club-500404.webp', import.meta.url)));
   setLogos(data.clubLogos);
+});
+
+test('Teamvergleich: rote Karte aus den Spielerwerten des SHV zählt als Disqualifikation', () => {
+  const shv = structuredClone(
+    Object.values(JSON.parse(read('src/kadetten/data/game-reports.json')).reports).find(r => r.gameId === 508338)
+  );
+  shv.teams[1].players[0].redCards = 1;
+  const row = comparisonRows(normalizeReport(shv, null)).find(r => r.label === 'Disqualifikationen');
+  assert.ok(row, 'Zeile erscheint, sobald eine rote Karte gemeldet ist');
+  assert.deepEqual([row.home, row.away], [0, 1]);
+});
+
+test('Nächstes Spiel als erste oder letzte Zeile: Markierung folgt den runden Ecken der Karte', () => {
+  const views = read('src/kadetten/css/views.css');
+  assert.match(views, /\.next-wrap:first-child, \.next-wrap:last-child \{ overflow: hidden; \}/);
+  for (const [zeile, ecken] of [
+    ['first', ['top-left', 'top-right']],
+    ['last', ['bottom-left', 'bottom-right']]
+  ]) {
+    const rule = views.match(new RegExp(`\\.next-wrap:${zeile}-child \\{ (border-[^}]+) \\}`))?.[1] || '';
+    for (const ecke of ecken) assert.ok(rule.includes(`border-${ecke}-radius: calc(var(--r-card) - 1px)`), `${zeile}: ${ecke}`);
+  }
 });
