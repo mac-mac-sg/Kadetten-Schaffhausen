@@ -47,6 +47,19 @@ export function seasonOver(games, now) {
   return own.some(hasScore) && !own.some(g => !hasScore(g)) && !winterBreak(games, now);
 }
 
+/**
+ * Rückblick als Ereignis der Startseite: {key, half} oder null. Die Winterpause gilt wie bei «Deine Halbzeit». Das Saisonende
+ * gilt erst ab Mai und fünf Tage nach dem letzten Spiel: Zwischen zwei Playoff-Runden fehlt das nächste Spiel oft noch im Plan.
+ */
+export function recapEvent(games, now) {
+  if (!games?.length) return null;
+  if (winterBreak(games, now)) return {key: 'halbzeit-' + SEASON, half: true};
+  const last = Math.max(...played(games, now).map(kickoff));
+  const month = Number(swissDay(now).slice(5, 7));
+  if (!seasonOver(games, now) || !Number.isFinite(last) || month < 5 || month > 8 || now - last < 5 * DAY) return null;
+  return {key: 'saison-' + SEASON, half: false};
+}
+
 /** Fan-Typ aus festen Regeln. Jede Regel hat eine Schwelle; es gewinnt die am deutlichsten erfüllte. */
 export function fanType({visits, homePlayed, exact, tipped, live, ownPlayed, quizWeeks, cardShare}) {
   const rules = [
