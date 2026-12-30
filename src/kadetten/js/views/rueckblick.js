@@ -198,7 +198,7 @@ export function renderRueckblick({state, now, ui = {}}) {
   return storyShell({
     slides: r.slides.map(s => ({id: s.id, theme: s.theme, body: slide(s)})),
     ...storyState(ui),
-    close: href.ich(),
+    close: ui.recapFromStart ? href.jetzt() : href.ich(),
     closeLabel: 'Rückblick schliessen',
     note: r.over || r.half ? '' : 'Zwischenstand, die Saison läuft noch.'
   });

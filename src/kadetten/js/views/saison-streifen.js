@@ -62,6 +62,27 @@ function bar({game, kind}, i, count) {
   return html`<rect class="${cls}" x="${x}" y="${near(y)}" width="${near(step * 0.62)}" height="${near(h)}"/>`;
 }
 
+/** Gespielte Spiele als Zeichnung ohne Bedienung (Rückblick): Klasse «me» für Spiele, bei denen man in der Halle war. */
+export function stripeArt(list, visited = []) {
+  if (!list.length) return '';
+  const step = W / list.length,
+    skew = Math.tan((8 * Math.PI) / 180);
+  const rows = list.map(({game}, i) => {
+    const diff = hasScore(game) ? game.score[0] - game.score[1] : 0,
+      own = sameTeam(game.home, OWN_TEAM) ? diff : -diff,
+      size = Math.min(MAX_DIFF, Math.abs(own));
+    const [y, h] = own > 0 ? [BASE - 9 - size * 2.3, 9 + size * 2.3] : own < 0 ? [BASE + 2, 7 + size * 0.8] : [BASE - 3.5, 7];
+    return {x: near(i * step + step * 0.19), y: near(y), h: near(h), me: visited.includes(String(game.id))};
+  });
+  const top = Math.min(...rows.map(r => r.y)),
+    bottom = Math.max(...rows.map(r => r.y + r.h));
+  const left = near((BASE - bottom) * skew),
+    right = near(W + (BASE - top) * skew);
+  return html`<svg class="ss-art" viewBox="${left} ${near(top)} ${near(right - left)} ${near(bottom - top)}" aria-hidden="true" focusable="false"><g transform="translate(0 ${BASE}) skewX(-8) translate(0 -${BASE})">${rows.map(
+    r => html`<rect class="${r.me || !visited.length ? 'me' : 'ot'}" x="${r.x}" y="${r.y}" width="${near(step * 0.62)}" height="${r.h}"/>`
+  )}</g></svg>`;
+}
+
 const opponent = game => shortTeam(sameTeam(game.home, OWN_TEAM) ? game.away : game.home);
 const place = game => (game.cupStage ? '' : sameTeam(game.home, OWN_TEAM) ? 'Heim' : 'auswärts');
 
@@ -74,12 +95,16 @@ export function stripeText({game, kind}, now) {
 }
 
 const word = (n, one, many) => html`<span><b class="num">${n}</b> ${n === 1 ? one : many}</span>`;
-/** Zeile unter den Streifen: die Bilanz oder das gewählte Spiel. */
-export function seasonFoot(model, index, now) {
+/** Zeile unter den Streifen: die Bilanz oder das gewählte Spiel. recap: Rückblick, der schon angesehen ist (kurzer Link). */
+export function seasonFoot(model, index, now, recap = null) {
   const picked = Number.isInteger(index) ? model.list[index] : null;
   if (!picked)
     return html`${word(model.wins, 'Sieg', 'Siege')}${word(model.draws, 'Remis', 'Remis')}${word(model.losses, 'Niederlage', 'Niederlagen')}${
-      model.left ? html`<span class="ss-left">noch ${model.left} ${model.left === 1 ? 'Spiel' : 'Spiele'}</span>` : ''
+      recap
+        ? html`<a class="hs-lk ss-left" href="${href.rueckblick()}">Rückblick ›</a>`
+        : model.left
+          ? html`<span class="ss-left">noch ${model.left} ${model.left === 1 ? 'Spiel' : 'Spiele'}</span>`
+          : ''
     }`;
   const {game, kind} = picked;
   const value = kind === 'live' ? 'Live' : hasScore(game) ? `${game.score[0]}:${game.score[1]}` : game.time;
@@ -100,7 +125,7 @@ function rankText(tables, match) {
   return `${live ? 'Live: ' : ''}${own.rank}. Platz${own.points === null ? '' : ` · ${own.points} Punkte`}`;
 }
 
-export function seasonStrip({games, tables, now, liveId = null, match = null, pick = null}) {
+export function seasonStrip({games, tables, now, liveId = null, match = null, pick = null, recap = null}) {
   const model = seasonModel({games, now, liveId});
   const rank = rankText(tables, match),
     count = model.list.length;
@@ -113,7 +138,7 @@ export function seasonStrip({games, tables, now, liveId = null, match = null, pi
       count
         ? html`<div class="ss" role="slider" tabindex="0" data-season aria-label="Saison, Match für Match" aria-valuemin="1" aria-valuemax="${count}" aria-valuenow="${at + 1}" aria-valuetext="${stripeText(model.list[at], now)}">
       <svg viewBox="${-EDGE} 0 ${W + 2 * EDGE} ${H}" aria-hidden="true" focusable="false"><g transform="translate(0 ${BASE}) skewX(-8) translate(0 -${BASE})">${model.list.map((x, i) => bar(x, i, count))}</g><path class="ax" d="M${-EDGE} ${BASE + 1}H${W + EDGE}"/><path class="ss-mk" data-season-mark transform="translate(${markerX(at, count)} 0)" d="M-5 ${H - 1}h10l-5 -7z"/></svg></div>
-    <div class="ss-f" data-season-foot>${seasonFoot(model, chosen >= 0 ? chosen : null, now)}</div>`
+    <div class="ss-f" data-season-foot>${seasonFoot(model, chosen >= 0 ? chosen : null, now, recap)}</div>`
         : html`<p class="fine pad-top">Der Spielplan der neuen Saison folgt.</p>`
     }</div></section>`;
 }

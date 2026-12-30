@@ -21,7 +21,9 @@ import {
 import {findGame, withFinished, isOwn} from '../match.js';
 import {liveNotice, liveScoreTime, waitingForLive} from '../live.js';
 import {tipPoints} from '../moments.js';
-import {tips} from '../personal.js';
+import {tips, myGames, recapMarks} from '../personal.js';
+import {recapEvent} from '../rueckblick.js';
+import {recapPlace, recapIntro} from './rueckblick-start.js';
 import {
   homeBand,
   topBar,
@@ -279,16 +281,19 @@ export function renderJetzt({state, now, ui}) {
     return html`${homeBand()}<section class="sec">
       ${state.dataError ? notice('Der Datenstand konnte nicht geladen werden. Bitte später erneut versuchen.') : loading('Datenstand wird geladen …')}</section>`;
   const model = startModel(state, now);
+  const recap = recapEvent(data.games, now),
+    recapInfo = {event: recap, games: data.games, now, visited: myGames()};
   return html`${homeBand()}
     ${nextPlace(model, state, now)}
     ${lastPlace(model, now)}
-    ${seasonStrip({games: model.games, tables: data.tables, now, liveId: model.liveId, match: model.match && {...model.match, league: model.match.league || model.next?.league}, pick: ui?.seasonPick})}
+    ${recap && recapMarks().seen !== recap.key ? recapPlace(recapInfo) : seasonStrip({games: model.games, tables: data.tables, now, liveId: model.liveId, match: model.match && {...model.match, league: model.match.league || model.next?.league}, pick: ui?.seasonPick, recap})}
     ${newsPlace(data)}
     ${
       state.dataError
         ? html`<section class="sec">${notice('Keine Verbindung zum Datendienst. Angezeigt wird der zuletzt gespeicherte Stand.')}</section>`
         : ''
-    }`;
+    }
+    ${recap && ui?.recapIntro ? recapIntro({...recapInfo, enter: ui.recapIntro === 'neu'}) : ''}`;
 }
 
 export function renderNews({state, route, ui}) {

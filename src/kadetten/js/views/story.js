@@ -10,28 +10,32 @@ import {competitionName, winStamp} from '../cup.js';
 
 const THEMES = ['or', 'bk', 'cr'];
 
-/** Zustand der Geschichte aus ui: aktuelle Karte, Eingangsbewegung, Automatik, Pause, letzter Wechsel von Hand. */
+/** Zustand der Geschichte aus ui: aktuelle Karte, Automatik, Pause, letzter Wechsel von Hand. */
 export const storyState = ui => ({
   step: ui.rbStep,
-  enter: ui.enter,
   auto: ui.rbAuto !== false,
   paused: Boolean(ui.rbPaused),
   manual: Boolean(ui.rbManual)
 });
+
+/** Ruhiger Ladebildschirm, bis die erste Karte vollständig ist: So wechselt sie nicht kurz nach dem Erscheinen ihr Aussehen. */
+export const storyWait = ({close, closeLabel, text}) => html`<div class="rb rb-bk rb-wait">
+    <a class="rb-close" href="${close}" aria-label="${closeLabel}">${icon('close')}</a>
+    <p class="rb-hint" role="status">${text}</p></div>`;
 
 /**
  * slides: [{id, body, photo?, theme?}]; theme legt die Farbe fest ('or', 'bk', 'cr'), sonst wechseln sie sich ab. step wird auf den gültigen Bereich begrenzt. photo: Spielerbild als verwischter Hintergrund mit Korn.
  * auto: Karten laufen von selbst weiter (aus bei «Bewegung reduzieren»): dann füllt sich der Balken und es gibt einen Pause-Knopf.
  * manual: der letzte Wechsel kam vom Nutzer; nur dann liest ein Screenreader die neue Karte vor, nicht bei jedem automatischen Wechsel.
  */
-export function storyShell({slides, step = 0, enter = false, close, closeLabel, note = '', auto = true, paused = false, manual = false}) {
+export function storyShell({slides, step = 0, close, closeLabel, note = '', auto = true, paused = false, manual = false}) {
   const n = slides.length,
     at = Math.min(Math.max(0, Number(step) || 0), n - 1),
     s = slides[at],
     last = at === n - 1,
     running = auto && !last;
   const theme = s.photo ? 'ph' : s.theme || THEMES[at % THEMES.length];
-  return html`<div class="rb rb-${theme}${enter ? ' enter' : ''}${paused ? ' paused' : ''}" data-rb-step="${at}">
+  return html`<div class="rb rb-${theme}${paused ? ' paused' : ''}" data-rb-step="${at}">
     ${s.photo ? html`<img class="rb-photo" src="${s.photo}" alt="" decoding="async"><i class="rb-grain" aria-hidden="true"></i>` : ''}
     <div class="rb-bars" aria-hidden="true">${slides.map(
       (_, i) => html`<i class="${i < at || (i === at && !running) ? 'on' : i === at ? 'now' : ''}"></i>`

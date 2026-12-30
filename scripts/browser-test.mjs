@@ -66,20 +66,20 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage']});
 
 /** Neue Seite mit festem Datum, nachgebildetem Datendienst und gesperrtem Netz; storage füllt den Gerätespeicher. */
-async function open(hash, {storage = {}, reduced = false, live = null, extraGames = [], matchReport = null} = {}) {
+async function open(hash, {storage = {}, reduced = false, live = null, extraGames = [], games = null, now = NOW, matchReport = null} = {}) {
   const context = await browser.newContext({
     viewport: {width: 390, height: 844},
     serviceWorkers: 'block',
     reducedMotion: reduced ? 'reduce' : 'no-preference'
   });
-  await context.clock.setFixedTime(NOW);
+  await context.clock.setFixedTime(now);
   await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
   await context.route('**/api/**', route => {
     if (matchReport && route.request().url().includes('/api/match-reports/'))
       return route.fulfill({json: {report: matchReport}, headers: {'access-control-allow-origin': '*'}});
     const json = route.request().url().includes('/api/data')
-      ? extraGames.length
-        ? {...data, games: [...data.games, ...extraGames]}
+      ? games || extraGames.length
+        ? {...data, games: [...(games || data.games), ...extraGames]}
         : data
       : {};
     return route.fulfill({json, headers: {'access-control-allow-origin': '*'}});
@@ -468,6 +468,145 @@ test('Spiel-Story: 5 Sekunden je Karte, Pause per Knopf und Halten, von Hand wei
   assert.deepEqual(page.errors, []);
   await page.close();
 });
+
+// Spielbericht zum Spiel gegen Pfadi mit Rückennummer des besten Werfers (für sein Foto auf der ersten Karte).
+const BERICHT = Object.values(JSON.parse(fs.readFileSync('src/kadetten/data/game-reports.json', 'utf8')).reports).find(
+  r => String(r.gameId) === '508363'
+);
+BERICHT.teams[0].players.find(p => p.name.startsWith('RÍKHARÐSSON')).number = 6;
+
+test('Rückblick auf der Startseite: Auftakt einmal, «Später», leuchtender Platz gleich hoch, nach dem Ansehen kurzer Link', async () => {
+  const spiel = (id, date, away, score) => ({
+    id,
+    date,
+    time: '18:00',
+    home: 'Kadetten Schaffhausen',
+    away,
+    league: 'QHL',
+    ...(score && {score})
+  });
+  const page = await open('/', {
+    now: new Date('2026-12-28T10:00:00+01:00'),
+    games: [
+      spiel('p1', '2026-12-12', 'BSV Bern', [33, 27]),
+      spiel('p2', '2026-12-19', 'Pfadi Winterthur', [31, 32]),
+      spiel('p3', '2027-02-06', 'Wacker Thun')
+    ],
+    storage: {'v2:app-my-games': ['p1']}
+  });
+  await page.waitForSelector('.au');
+  assert.equal(await page.evaluate(() => document.querySelector('nav.nav').inert), true, 'dahinter ist gesperrt');
+  await page.waitForFunction(() => document.activeElement?.matches('.au'));
+  for (const [width, height] of [
+    [320, 568],
+    [375, 667],
+    [390, 844]
+  ]) {
+    await page.setViewportSize({width, height});
+    assert.ok(
+      await page.locator('.au').evaluate(el => el.scrollHeight <= el.clientHeight),
+      `Auftakt ohne Scrollen bei ${width} × ${height}`
+    );
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.au').count(), 0);
+  assert.equal(await page.evaluate(() => document.querySelector('nav.nav').inert), false);
+  const hoehe = async selector => {
+    const list = [];
+    for (const width of [320, 390, 430, 700]) {
+      await page.setViewportSize({width, height: 844});
+      if (selector !== '.ev')
+        assert.ok(await page.locator('[data-season-foot]').evaluate(el => el.scrollWidth <= el.clientWidth), `Zeile passt bei ${width} px`);
+      list.push(await page.locator(selector).evaluate(el => Math.round(el.getBoundingClientRect().height)));
+      assert.ok(
+        (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0,
+        `${selector} bei ${width} px zu breit`
+      );
+    }
+    await page.setViewportSize({width: 390, height: 844});
+    return list;
+  };
+  const vorher = await hoehe('.ev');
+  await page.click('nav.nav a >> nth=1');
+  await page.click('nav.nav a >> nth=0');
+  await page.waitForSelector('.ev');
+  assert.equal(await page.locator('.au').count(), 0, 'der Auftakt kommt nur einmal');
+  await page.click('.ev');
+  await page.waitForSelector('.rb');
+  await page.click('.rb-close');
+  await page.waitForSelector('[data-season]');
+  assert.equal(await hash(page), '#/', 'zurück zur Startseite');
+  assert.equal(await page.locator('.ev').count(), 0);
+  assert.match(await page.locator('[data-season-foot]').textContent(), /Rückblick/);
+  const nachher = await hoehe('.hs-c:has([data-season])');
+  vorher.forEach((h, i) => assert.ok(Math.abs(h - nachher[i]) <= 2, `gleiche Höhe: ${vorher} / ${nachher}`));
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+// Zeichnet auf, welche Karten einer Geschichte nacheinander erscheinen und welche davon neu eingeblendet werden.
+const recordCards = page =>
+  page.evaluate(() => {
+    window.karten = [];
+    const note = () => {
+      const box = document.querySelector('.rb');
+      const slide = box?.querySelector('.rb-slide');
+      if (!slide || slide === window.letzte) return;
+      window.letzte = slide;
+      window.karten.push({look: box.classList[1], bewegt: getComputedStyle(slide).animationName !== 'none'});
+    };
+    new MutationObserver(note).observe(document.getElementById('app'), {childList: true, subtree: true});
+    note();
+  });
+
+test('Rückblick blitzt nicht auf: neue Daten ohne Änderung lassen die Karte stehen', async () => {
+  const page = await open('/ich', {storage: GESCHICHTE});
+  await recordCards(page);
+  await page.evaluate(() => (location.hash = '#/rueckblick'));
+  await page.waitForSelector('.rb-slide');
+  for (let i = 0; i < 3; i++) {
+    const antwort = page.waitForResponse('**/api/data');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await antwort;
+    await page.waitForTimeout(150);
+  }
+  assert.equal((await page.evaluate(() => window.karten)).length, 1, 'die Karte erscheint genau einmal');
+  await page.click('[data-rb-pause]');
+  const danach = await page.evaluate(() => window.karten);
+  assert.deepEqual(
+    danach.slice(1).filter(k => k.bewegt),
+    [],
+    'Pause blendet die Karte nicht neu ein'
+  );
+  await page.keyboard.press('ArrowRight');
+  assert.equal((await page.evaluate(() => window.karten)).at(-1).bewegt, true, 'eine neue Karte wird eingeblendet');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+for (const [name, wait] of [
+  ['schneller Bericht', 700],
+  ['langsamer Bericht', 4000]
+])
+  test(`Spiel-Story blitzt nicht auf (${name}): die erste Karte erscheint einmal und behält ihr Aussehen`, async () => {
+    const page = await open('/', {storage: GESCHICHTE});
+    await page.route(/\/api\/(match-)?reports\//, async route => {
+      await new Promise(resolve => setTimeout(resolve, wait));
+      await route.fulfill({json: {report: BERICHT}, headers: {'access-control-allow-origin': '*'}}).catch(() => {});
+    });
+    await recordCards(page);
+    await page.evaluate(() => (location.hash = '#/spiel/508363/kurz'));
+    await page.waitForSelector('.rb');
+    if (wait < 1000) assert.equal(await page.locator('.rb-wait').count(), 1, 'ruhiger Ladebildschirm statt halber Karte');
+    await page.waitForSelector('.rb-slide', {timeout: 3500});
+    await page.waitForTimeout(wait > 1000 ? 2600 : 900);
+    const erste = await page.evaluate(() => window.karten);
+    assert.equal(erste.filter(k => k.bewegt).length, 1, 'einmal eingeblendet');
+    assert.equal(new Set(erste.map(k => k.look)).size, 1, 'kein Wechsel des Hintergrunds: ' + JSON.stringify(erste));
+    if (wait < 1000) assert.equal(erste[0].look, 'rb-ph', 'mit Spielerfoto');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
 
 test('Saisonrückblick bei «Bewegung reduzieren»: keine Automatik, kein Pause-Knopf, Wechsel von Hand', async () => {
   const page = await open('/rueckblick', {storage: GESCHICHTE, reduced: true});
