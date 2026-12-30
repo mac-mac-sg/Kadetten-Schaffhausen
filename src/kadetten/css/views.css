@@ -779,11 +779,17 @@ a.sk:active { transform: scale(.97); }
 .rb-share { position: relative; z-index: 2; margin-top: auto; margin-bottom: 14px; height: 52px; display: flex; align-items: center; justify-content: center; gap: var(--s-2); border: 0; font: 600 16px var(--f-text); background: var(--c-accent); color: var(--c-ink); transform: skewX(var(--skew)); cursor: pointer; }
 .rb-share .icon { transform: skewX(calc(-1 * var(--skew))); }
 .rb-note { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 6px); margin: 0; text-align: center; font: 500 var(--fs-micro) var(--f-text); opacity: 0.6; }
-.rb.enter .rb-slide, .rb .rb-slide { animation: rb-in 0.42s var(--ease) both; }
+.rb .rb-slide { animation: rb-in 0.42s var(--ease) both; }
 .rb .rb-big { animation: rb-rise 0.5s var(--ease) 0.08s both; }
 @keyframes rb-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes rb-rise { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .rb .rb-slide, .rb .rb-big { animation: none; } }
+/* Dieselbe Karte neu gezeichnet (neue Daten, Pause): fertig zeigen statt noch einmal einblenden. */
+.rb.still .rb-slide, .rb.still .rb-slide :not(.rb-burst), .rb.still .rb-path li::before { animation: none; }
+/* Text erst nach kurzem Warten: Liegt der Bericht schon bereit, blitzt er nicht auf. */
+.rb-wait { justify-content: center; }
+.rb-wait .rb-hint { margin: 0; animation: rb-hint 0.3s var(--ease) 0.4s both; }
+@keyframes rb-hint { from { opacity: 0; } to { opacity: 0.65; } }
 /* Statistik-Karten des Saisonrückblicks: Zahlen zählen hoch, Balken wachsen, Linien zeichnen sich, nur mit CSS.
    Die Werte kommen als --to (Zahl), --p (Prozent) und --i (Reihenfolge) über data-style (CSSOM, wegen der CSP). */
 @property --n { syntax: '<integer>'; initial-value: 0; inherits: false; }

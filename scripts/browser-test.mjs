@@ -440,6 +440,76 @@ test('Spiel-Story: 5 Sekunden je Karte, Pause per Knopf und Halten, von Hand wei
   await page.close();
 });
 
+// Spielbericht zum Spiel gegen Pfadi mit Rückennummer des besten Werfers (für sein Foto auf der ersten Karte).
+const BERICHT = Object.values(JSON.parse(fs.readFileSync('src/kadetten/data/game-reports.json', 'utf8')).reports).find(
+  r => String(r.gameId) === '508363'
+);
+BERICHT.teams[0].players.find(p => p.name.startsWith('RÍKHARÐSSON')).number = 6;
+
+// Zeichnet auf, welche Karten einer Geschichte nacheinander erscheinen und welche davon neu eingeblendet werden.
+const recordCards = page =>
+  page.evaluate(() => {
+    window.karten = [];
+    const note = () => {
+      const box = document.querySelector('.rb');
+      const slide = box?.querySelector('.rb-slide');
+      if (!slide || slide === window.letzte) return;
+      window.letzte = slide;
+      window.karten.push({look: box.classList[1], bewegt: getComputedStyle(slide).animationName !== 'none'});
+    };
+    new MutationObserver(note).observe(document.getElementById('app'), {childList: true, subtree: true});
+    note();
+  });
+
+test('Rückblick blitzt nicht auf: neue Daten ohne Änderung lassen die Karte stehen', async () => {
+  const page = await open('/ich', {storage: GESCHICHTE});
+  await recordCards(page);
+  await page.evaluate(() => (location.hash = '#/rueckblick'));
+  await page.waitForSelector('.rb-slide');
+  for (let i = 0; i < 3; i++) {
+    const antwort = page.waitForResponse('**/api/data');
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await antwort;
+    await page.waitForTimeout(150);
+  }
+  assert.equal((await page.evaluate(() => window.karten)).length, 1, 'die Karte erscheint genau einmal');
+  await page.click('[data-rb-pause]');
+  const danach = await page.evaluate(() => window.karten);
+  assert.deepEqual(
+    danach.slice(1).filter(k => k.bewegt),
+    [],
+    'Pause blendet die Karte nicht neu ein'
+  );
+  await page.keyboard.press('ArrowRight');
+  assert.equal((await page.evaluate(() => window.karten)).at(-1).bewegt, true, 'eine neue Karte wird eingeblendet');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+for (const [name, wait] of [
+  ['schneller Bericht', 700],
+  ['langsamer Bericht', 4000]
+])
+  test(`Spiel-Story blitzt nicht auf (${name}): die erste Karte erscheint einmal und behält ihr Aussehen`, async () => {
+    const page = await open('/', {storage: GESCHICHTE});
+    await page.route(/\/api\/(match-)?reports\//, async route => {
+      await new Promise(resolve => setTimeout(resolve, wait));
+      await route.fulfill({json: {report: BERICHT}, headers: {'access-control-allow-origin': '*'}}).catch(() => {});
+    });
+    await recordCards(page);
+    await page.evaluate(() => (location.hash = '#/spiel/508363/kurz'));
+    await page.waitForSelector('.rb');
+    if (wait < 1000) assert.equal(await page.locator('.rb-wait').count(), 1, 'ruhiger Ladebildschirm statt halber Karte');
+    await page.waitForSelector('.rb-slide', {timeout: 3500});
+    await page.waitForTimeout(wait > 1000 ? 2600 : 900);
+    const erste = await page.evaluate(() => window.karten);
+    assert.equal(erste.filter(k => k.bewegt).length, 1, 'einmal eingeblendet');
+    assert.equal(new Set(erste.map(k => k.look)).size, 1, 'kein Wechsel des Hintergrunds: ' + JSON.stringify(erste));
+    if (wait < 1000) assert.equal(erste[0].look, 'rb-ph', 'mit Spielerfoto');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  });
+
 test('Saisonrückblick bei «Bewegung reduzieren»: keine Automatik, kein Pause-Knopf, Wechsel von Hand', async () => {
   const page = await open('/rueckblick', {storage: GESCHICHTE, reduced: true});
   await page.waitForSelector('.rb');
