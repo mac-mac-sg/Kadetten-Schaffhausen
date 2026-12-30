@@ -7,6 +7,7 @@ import {recapInput, recapTiles} from '../views/rueckblick.js';
 import {recap} from '../rueckblick.js';
 
 const RB_MS = 5000;
+const WAIT_MS = 2500; // so lange wartet die Spiel-Story auf den Spielbericht, danach beginnt sie ohne ihn
 const REDUCED = '(prefers-reduced-motion: reduce)';
 const IGNORED = 'a, .rb-share, .rb-pause'; // dort löst Halten keine Pause aus
 
@@ -16,6 +17,8 @@ export function createStory({app, ui, store, render, announce}, gestures) {
   let timer = null,
     holding = false, // Finger liegt auf einer Karte (Pause)
     held = false;
+  let shown = '', // zuletzt gezeigte Karte: Wird sie neu gezeichnet, erscheint sie ohne Einblendung
+    waiting = null;
   let clock = {key: '', start: 0, done: 0, running: false};
 
   const step = (dir, manual = true) => {
@@ -117,10 +120,27 @@ export function createStory({app, ui, store, render, announce}, gestures) {
     focusAttrs: ['data-rb', 'data-rb-pause'],
     // Bei «Bewegung reduzieren» gibt es keine Automatik.
     beforeRender: () => (ui.rbAuto = !matchMedia(REDUCED).matches),
-    afterRender: sync,
+    afterRender(route) {
+      const box = isStory(route) ? app.querySelector('.rb') : null;
+      const slide = box?.querySelector('.rb-slide');
+      const key = slide ? location.hash + ':' + box.dataset.rbStep : '';
+      box?.classList.toggle('still', key !== '' && key === shown);
+      shown = key;
+      // Hat die Geschichte ohne Spielerfoto begonnen, behält sie ihr Aussehen, auch wenn der Bericht noch eintrifft.
+      if (slide && box.dataset.rbStep === '0' && !box.querySelector('.rb-photo')) ui.rbPlain = true;
+      sync();
+    },
+    keepsMarkup: isStory,
     // Eine Geschichte beginnt beim Öffnen immer mit der ersten Karte.
     onEnter(route, entry) {
-      if (!entry.restore && isStory(route)) Object.assign(ui, {rbStep: 0, rbPaused: false, rbManual: false});
+      clearTimeout(waiting);
+      if (!isStory(route)) return;
+      if (!entry.restore) Object.assign(ui, {rbStep: 0, rbPaused: false, rbManual: false});
+      Object.assign(ui, {rbWaiting: true, rbPlain: false});
+      waiting = setTimeout(() => {
+        ui.rbWaiting = false;
+        if (app.querySelector('.rb-wait')) render();
+      }, WAIT_MS);
     }
   };
 }

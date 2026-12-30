@@ -9,7 +9,7 @@ import {findGame, gamePhase, withFinished, sameTeam, isOwn} from '../match.js';
 import {waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
 import {shortCards, personalCards} from '../kurz.js';
-import {storyShell, storyTeaser, storyState, storyHeadlineMixed, storyWinDecor, competitionKicker} from './story.js';
+import {storyShell, storyWait, storyTeaser, storyState, storyHeadlineMixed, storyWinDecor, competitionKicker} from './story.js';
 import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard, curveChart} from './bericht.js';
 import {myVotes} from '../fan-vote.js';
 import {myGames, pickFor, favourite, tips} from '../personal.js';
@@ -321,6 +321,8 @@ function runChart(goals, game, run) {
 function kurz({game, data, load, api, ui, now}) {
   const supported = ['QHL', 'EHL'].includes(game.league) || /cup/i.test(game.league || '');
   const entry = supported ? loadReportFor(load, api, game) : null;
+  const frame = {close: href.spiel(game.id, 'bericht'), closeLabel: 'Zurück zum Spiel'};
+  if (entry?.status === 'loading' && ui.rbWaiting) return storyWait({...frame, text: 'Spiel-Story wird geladen …'});
   let report = null,
     goals = [];
   if (entry?.status === 'ready') {
@@ -361,7 +363,7 @@ function kurz({game, data, load, api, ui, now}) {
   const slides = cards.map((c, i) => ({
     id: i === 0 ? 'ergebnis' : c.id || KIND[c.kicker] || 'karte-' + i,
     body: body(c, i),
-    ...(i === 0 && scorer ? {photo: playerPhoto(scorer.number)} : {})
+    ...(i === 0 && scorer && !ui.rbPlain ? {photo: playerPhoto(scorer.number)} : {})
   }));
   // Letzte Karte: das Spiel bleibt im Fokus, keine Vorschau auf das nächste Spiel.
   slides.push({
@@ -370,7 +372,7 @@ function kurz({game, data, load, api, ui, now}) {
     <div class="rb-acts"><a class="rb-share alt" href="${href.spiel(game.id, 'bericht')}">${icon('doc')}Ganze Statistik</a>
     <button class="rb-share" type="button" data-share-image="${game.id}">${icon('share')}Resultat teilen</button></div>`
   });
-  return storyShell({slides, ...storyState(ui), close: href.spiel(game.id, 'bericht'), closeLabel: 'Zurück zum Spiel'});
+  return storyShell({slides, ...storyState(ui), ...frame});
 }
 
 export function renderSpiel({route, state, now, load, api, ui}) {

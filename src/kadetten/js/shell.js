@@ -22,7 +22,8 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     scheduled = false,
     replacing = false,
     correcting = false,
-    navigationPending = true;
+    navigationPending = true,
+    lastMarkup = '';
   const celebrated = new Map();
   const focusAttrs = [...FOCUS_ATTRS, ...controllers.flatMap(c => c.focusAttrs || [])];
 
@@ -54,7 +55,8 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     next.focus({preventScroll: true});
   }
 
-  function render() {
+  /** quiet: Neuzeichnen durch Daten oder Zeitgeber. Ansichten mit keepsMarkup bleiben dann stehen, wenn sich nichts geändert hat. */
+  function render({quiet = false} = {}) {
     scheduled = false;
     const route = parseRoute(location.hash);
     setLogos(store.state.data?.clubLogos);
@@ -69,9 +71,13 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
     ui.enter = ui.enterHash !== location.hash;
     const context = {route, state: store.state, now: Date.now(), load: store.load, api, ui, theme: readTheme()};
     const tile = liveTile({state: store.state, route, now: context.now});
-    app.innerHTML = String(
+    const markup = String(
       html`<main id="main" tabindex="-1">${views[route.view](context)}</main>${route.area ? nav(route.area) : ''}${renderLiveTile(tile)}`
     );
+    // Gleicher Inhalt: Ein Austausch würde nur die Einblendung der Karte neu starten (kurzes Aufblitzen).
+    if (quiet && markup === lastMarkup && controllers.some(c => c.keepsMarkup?.(route))) return;
+    lastMarkup = markup;
+    app.innerHTML = markup;
     document.documentElement.classList.toggle('has-tile', Boolean(tile));
     hook('afterRender', route);
     ui.enterHash = location.hash;
@@ -121,7 +127,7 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
       scheduled = false;
       return;
     }
-    render();
+    render({quiet: true});
   }
 
   function schedule() {
