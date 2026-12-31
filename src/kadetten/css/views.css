@@ -28,7 +28,7 @@
 .duell-total .t { color: var(--c-accent-text); }
 .rowcard, .quizcard { display: flex; align-items: center; gap: var(--s-4); }
 /* Zeile: eine Zahl links (gleiche Breite und Grösse), Text, Pfeil; Höhe aus --tile-h */
-.rowcard .res.big, .rowcard .qno, .quizcard .qno { flex: none; min-width: 62px; font-size: var(--fs-xl); line-height: .9; }
+.rowcard .res.big, .rowcard .qno, .quizcard .qno { flex: none; min-width: 62px; font: italic 600 var(--fs-xl)/.9 var(--f-display); }
 .thumb { width: 96px; height: 68px; flex: none; object-fit: cover; border-radius: var(--r-tile) var(--r-tile) 0 0; clip-path: polygon(0 0, 100% 0, 100% 80%, 0 100%); background: var(--c-surface-2); }
 .thumb-empty { display: grid; place-items: center; }
 .schedule-tools { position: sticky; top: env(safe-area-inset-top); z-index: 3; padding: 1px 0 var(--s-2); background: var(--c-bg); }
