@@ -3,12 +3,12 @@ import {html, raw} from '../text.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {sanitizeArticle} from '../sanitize.js';
-import {backBar, notice, loading, listRow, storyImage} from './parts.js';
+import {backBar, backLink, subBand, notice, loading, listRow, storyImage} from './parts.js';
 
 export function renderArtikel({route, state, load, api}) {
   const story = (state.data?.stories || []).find(s => String(s.id) === route.id);
   if (!story)
-    return html`${backBar('News', href.news())}<h1 class="h1 pad">News</h1>
+    return html`${subBand(backLink('News', href.news()), 'Artikel')}
       <section class="sec">
       ${state.data ? notice('Dieser Artikel ist nicht mehr vorhanden.', 'doc') : loading()}</section>`;
   const full = /^[a-f0-9]{64}$/.test(story.articleVersion || '')

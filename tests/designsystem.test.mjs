@@ -46,3 +46,41 @@ test('Marken und Hinweis-Kacheln: eine gemeinsame schräge Basis, gerader Text',
     'eine Hinweis-Kachel «teaser» für Saisonrückblick und Spiel-Story'
   );
 });
+
+const ALL = [...FILES, 'shop.css', 'glass.css'];
+const rules = f => [...read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({selector: m[1].trim(), body: m[2]}));
+
+test('Radien: nur die vier Stufen der Skala, keine festen Pixelwerte', () => {
+  const found = [];
+  for (const f of ALL)
+    for (const r of rules(f))
+      for (const m of r.body.matchAll(/border(?:-[a-z]+)*-radius: ([^;]+)/g))
+        if (/\d+px/.test(m[1].replace(/calc\(var\(--r-card\) - 1px\)/g, ''))) found.push(`${f} ${r.selector}: ${m[1]}`);
+  assert.deepEqual(found, [], 'var(--r-card), --r-tile, --r-line oder --r-round verwenden');
+});
+
+test('Überzeilen: jede Zeile in Grossbuchstaben nutzt dieselbe Schrift und Sperrung (Ausnahme: Stempel der Story)', () => {
+  const found = [];
+  for (const f of ALL)
+    for (const r of rules(f))
+      if (
+        /text-transform: uppercase/.test(r.body) &&
+        r.selector !== '.rb-stamp' &&
+        !(r.body.includes('font: var(--over)') && r.body.includes('letter-spacing: var(--over-ls)'))
+      )
+        found.push(`${f} ${r.selector}`);
+  assert.deepEqual(found, []);
+});
+
+test('Zahlen und Titel in Barlow sind kursiv; nur mitgelieferte Schriftstärken', () => {
+  const upright = [],
+    weights = [];
+  for (const f of ALL)
+    for (const r of rules(f)) {
+      for (const m of r.body.matchAll(/font: ([^;]*var\(--f-display\))/g))
+        if (!m[1].startsWith('italic') && r.selector !== '.crest') upright.push(`${f} ${r.selector}`);
+      if (/font(?:-weight)?: [^;]*\b(?:700|800|900|bold)\b/.test(r.body)) weights.push(`${f} ${r.selector}`);
+    }
+  assert.deepEqual(upright, []);
+  assert.deepEqual(weights, [], 'Inter gibt es als 400, 500 und 600, Barlow als 600');
+});

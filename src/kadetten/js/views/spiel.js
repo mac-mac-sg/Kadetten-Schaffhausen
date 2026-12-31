@@ -14,7 +14,6 @@ import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard
 import {myVotes} from '../fan-vote.js';
 import {myGames, pickFor, favourite, tips} from '../personal.js';
 import {
-  backBar,
   backLink,
   subBand,
   matchBand,
@@ -377,12 +376,12 @@ function kurz({game, data, load, api, ui, now}) {
 
 export function renderSpiel({route, state, now, load, api, ui}) {
   const {data, live} = state;
-  if (!data) return html`${backBar('News', href.jetzt())}<h1 class="h1 pad">Spiel</h1><section class="sec">${loading()}</section>`;
+  if (!data) return html`${subBand(backLink('Start', href.jetzt()), 'Spiel')}<section class="sec">${loading()}</section>`;
   let game = data.games.find(g => String(g.id) === route.id);
   if (!game && live?.match && String(live.match.id) === route.id)
     game = findGame(data.games, live.match, now) || {...live.match, date: null};
   if (!game)
-    return html`${backBar('News', href.jetzt())}<h1 class="h1 pad">Spiel</h1>
+    return html`${subBand(backLink('Start', href.jetzt()), 'Spiel')}
       <section class="sec">
       ${notice('Dieses Spiel ist im aktuellen Spielplan nicht vorhanden.', 'cal')}</section>`;
   game = withFinished(game, live, now);

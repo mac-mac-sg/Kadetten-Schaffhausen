@@ -3,11 +3,10 @@
 import {html} from '../text.js';
 import {href} from '../router.js';
 import {TROPHIES, HISTORY, EPOCHS} from '../../data/club.js';
-import {topBar, backLink, subBand, sectionHead, listRow} from './parts.js';
+import {backLink, subBand, sectionHead, listRow} from './parts.js';
 import {SEASON} from '../season.js';
 
 const ROOTS = HISTORY.find(h => h.year === '1791');
-const mark = html`<span class="mk" aria-hidden="true"></span>`;
 
 /** Titel eines Kapitels als Marken («Meister», «4× Meister», «Cup»), aus den Titeljahren des Trophäenschranks. */
 export function chapterTitles(chapter) {
@@ -77,7 +76,7 @@ function titel() {
     <section class="sec" aria-label="Titel">
       ${TROPHIES.map(
         t => html`<details class="card more-card" id="${'v-' + t.id}">
-        <summary>${t.title}<span class="num muted">${t.years.length}</span></summary>
+        <summary>${t.title}<span class="num">${t.years.length}</span></summary>
         <p class="years num">${t.years.join(' · ')}</p>
         </details>`
       )}
@@ -88,7 +87,7 @@ function titel() {
 export function renderVerein({route} = {}) {
   if (route?.tab === 'geschichte') return geschichte();
   if (route?.tab === 'titel') return titel();
-  return html`${topBar('Verein', 'Kadetten Schaffhausen')}
+  return html`${subBand(backLink('Kader', href.team()), 'Verein', 'Kadetten Schaffhausen')}
     <section class="sec after-band" aria-label="Titel der ersten Männermannschaft">
       <div class="stats big">
       ${TROPHIES.map(t => html`<span class="stat"><span class="v num">${t.years.length}</span><span class="k">${t.short}</span></span>`)}</div>
@@ -106,8 +105,8 @@ export function renderVerein({route} = {}) {
       <div class="club-photo">
       <img src="assets/bbc-arena.webp" alt="Die BBC Arena in Schaffhausen, Heimhalle der Kadetten" loading="lazy" decoding="async"></div>
       </section>
-    <section class="sec"><div class="plain-list">
-      ${listRow({title: 'Geschichte', sub: 'Zeitreise durch die Chronik', lead: mark, link: href.verein('geschichte')})}
-      ${listRow({title: 'Trophäenschrank', sub: 'Titel und Jahre', lead: mark, link: href.verein('titel')})}
+    <section class="sec"><div class="card list">
+      ${listRow({title: 'Geschichte', sub: 'Zeitreise durch die Chronik', link: href.verein('geschichte')})}
+      ${listRow({title: 'Trophäenschrank', sub: 'Titel und Jahre', link: href.verein('titel')})}
     </div></section>`;
 }
