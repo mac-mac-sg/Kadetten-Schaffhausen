@@ -489,6 +489,57 @@ test('Gestaltung aus einem Guss: breite Knöpfe bündig mit den Karten, Titel im
   }
 });
 
+test('Grosse Zahlen stehen überall kursiv in Barlow', async () => {
+  const page = await open('/quiz');
+  for (let i = 0; i < 3; i++) {
+    await page.waitForSelector('[data-quiz]');
+    await page.locator('[data-quiz]').first().click();
+  }
+  await page.waitForSelector('.quiz-card.result');
+  const falsch = [];
+  let geprueft = 0;
+  for (const hash of [
+    '/',
+    '/saison',
+    '/statistik',
+    '/team',
+    '/team/6',
+    '/team/vergleich',
+    '/verein',
+    '/verein/titel',
+    '/verein/geschichte',
+    '/quiz',
+    '/ich',
+    '/sammlung',
+    '/shop',
+    '/warenkorb'
+  ]) {
+    await page.goto(page.url().split('#')[0] + '#' + hash);
+    await page.waitForSelector('main, .rb');
+    await page.waitForTimeout(150);
+    const r = await page.evaluate(() => {
+      const walk = document.createTreeWalker(document.querySelector('#app') || document.body, NodeFilter.SHOW_TEXT),
+        out = {n: 0, bad: []};
+      while (walk.nextNode()) {
+        const text = walk.currentNode.textContent.trim(),
+          el = walk.currentNode.parentElement,
+          css = getComputedStyle(el);
+        if (!/^[+–-]?\d[\d.:/’' ]*%?$/.test(text) || parseFloat(css.fontSize) < 22 || !el.getClientRects().length) continue;
+        out.n++;
+        if (css.fontStyle !== 'italic' || !css.fontFamily.includes('Barlow'))
+          out.bad.push(`${el.tagName.toLowerCase()}.${el.className} «${text}»`);
+      }
+      return out;
+    });
+    geprueft += r.n;
+    falsch.push(...r.bad.map(b => `${hash} ${b}`));
+  }
+  assert.ok(geprueft >= 10, `nur ${geprueft} Zahlen gefunden`);
+  assert.deepEqual(falsch, []);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test('Rückblick auf der Startseite: Auftakt einmal, «Später», leuchtender Platz gleich hoch, nach dem Ansehen kurzer Link', async () => {
   const spiel = (id, date, away, score) => ({
     id,
