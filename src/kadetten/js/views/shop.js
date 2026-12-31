@@ -172,9 +172,9 @@ function line(l, edit = true) {
     ${
       edit
         ? html`<span class="qty">
-      <button type="button" class="icb sm" data-shop-qty="${l.index + ':-1'}" aria-label="${l.item.q === 1 ? `${name} entfernen` : `${name}: eins weniger`}">${icon(l.item.q === 1 ? 'trash' : 'minus', 18)}</button>
+      <button type="button" class="tip-btn" data-shop-qty="${l.index + ':-1'}" aria-label="${l.item.q === 1 ? `${name} entfernen` : `${name}: eins weniger`}">${icon(l.item.q === 1 ? 'trash' : 'minus', 18)}</button>
       <b class="num" aria-label="${'Menge ' + l.item.q}">${l.item.q}</b>
-      <button type="button" class="icb sm" data-shop-qty="${l.index + ':1'}" aria-label="${name + ': eins mehr'}"${l.item.q >= 9 || !l.known ? html` disabled` : ''}>${icon('plus', 18)}</button></span>`
+      <button type="button" class="tip-btn" data-shop-qty="${l.index + ':1'}" aria-label="${name + ': eins mehr'}"${l.item.q >= 9 || !l.known ? html` disabled` : ''}>${icon('plus', 18)}</button></span>`
         : html`<span class="qty"><b class="num">${l.item.q}×</b></span>`
     }</div>`;
 }

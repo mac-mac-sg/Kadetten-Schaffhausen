@@ -92,7 +92,7 @@ export function renderIch({theme, state, ui, now}) {
         }
         ${listRow({title: 'Datenschutz und Über die App', sub: 'Keine Werbung, keine Cookies. Was wo gespeichert wird.', link: href.datenschutz()})}
       </div>
-      <details class="card more-card aktuell" id="i-fresh">
+      <details class="card more-card" id="i-fresh">
         <summary><span class="grow"><span class="t">Aktualität der Daten</span><span class="s">${freshStatus}</span></span></summary>
         ${
           freshness.sources.length

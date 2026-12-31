@@ -119,13 +119,13 @@ function myMatchday({input, state, now}) {
   const missingTips = Object.keys(savedTips).length - tipped.length;
   return html`<section class="sec" aria-labelledby="m-spiele">
     ${sectionHead('Spieltag', '', '', 'm-spiele')}
-    <details class="card more-card aktuell" id="m-meine-spiele">
+    <details class="card more-card" id="m-meine-spiele">
       <summary><span class="grow"><span class="t">Meine Spiele</span><span class="s">${input.visited.length} in der Halle</span></span></summary>
       ${visited.length ? html`<div class="list">${visited.map(game => gameRow(game, now))}</div>` : ''}
       ${missingVisits > 0 ? html`<p class="fine pad-top-s">${missingVisits} gespeicherte Besuche ohne Eintrag im aktuellen Spielplan.</p>` : ''}
       ${input.visited.length ? '' : html`<p class="fine pad-top-s">Markiere auf der Spielseite «Ich war in der Halle».</p>`}
     </details>
-    <details class="card more-card aktuell" id="m-meine-tipps">
+    <details class="card more-card" id="m-meine-tipps">
       <summary><span class="grow"><span class="t">Meine Tipps</span><span class="s">${Object.keys(savedTips).length} gespeichert</span></span></summary>
       ${
         tipped.length
@@ -167,7 +167,7 @@ export function renderMein({state, now, ui = {}}) {
     quiz = quizBilanz(input.answers, now),
     latest = recent(3, input.games);
   const gained = open.reduce((n, r) => n + (r.fixed?.length || 0) + (r.pick || 0), 0);
-  return html`${topBar('Mein Bereich', '', html`<a class="icb shop-cart" href="${cartCount() ? href.warenkorb() : href.shop()}" aria-label="${cartCount() ? `Warenkorb, ${cartCount()} Artikel` : 'Fanshop'}">${icon('bag', 22)}${cartCount() ? html`<i class="num" aria-hidden="true">${cartCount()}</i>` : ''}</a><a class="icb" href="${href.einstellungen()}" aria-label="Einstellungen">${icon('settings', 22)}</a>`)}
+  return html`${topBar('Mein Bereich', undefined, html`<a class="icb shop-cart" href="${cartCount() ? href.warenkorb() : href.shop()}" aria-label="${cartCount() ? `Warenkorb, ${cartCount()} Artikel` : 'Fanshop'}">${icon('bag', 22)}${cartCount() ? html`<i class="num" aria-hidden="true">${cartCount()}</i>` : ''}</a><a class="icb" href="${href.einstellungen()}" aria-label="Einstellungen">${icon('settings', 22)}</a>`)}
     ${
       open.length
         ? html`<section class="sec"><div class="card claim">

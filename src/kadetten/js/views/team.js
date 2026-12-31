@@ -5,7 +5,7 @@ import {href} from '../router.js';
 import {SQUAD} from '../../data/squad.js';
 import {STAFF, staffPhoto} from '../../data/staff.js';
 import {favourite} from '../personal.js';
-import {topBar, clubTeaser, chips, backBar, sectionHead, notice, loading, kpis, listRow, playerPhoto} from './parts.js';
+import {topBar, clubTeaser, chips, backBar, backLink, subBand, sectionHead, notice, loading, kpis, listRow, playerPhoto} from './parts.js';
 import {OWN_TEAM, ownGames, hasScore, kickoff, shortTeam, dayLabel} from '../logic.js';
 import {normalizeReport, fitsGame, playerInReport, pct, fmtPct} from '../report.js';
 import {loadReportFor, ruleButton} from './bericht.js';
@@ -178,7 +178,7 @@ function formSection({form, keeper, now, sel}) {
 export function renderSpieler({route, state, load, api, now, ui = {}}) {
   const p = SQUAD.find(x => String(x.number) === route.id);
   if (!p)
-    return html`${backBar('Kader', href.team())}<h1 class="h1 pad">Spieler</h1>
+    return html`${subBand(backLink('Kader', href.team()), 'Spieler')}
       <section class="sec">
       ${notice('Diesen Spieler gibt es im aktuellen Kader nicht.', 'team')}</section>`;
   const season = state.data?.playerSeason?.players?.[p.number];
@@ -322,8 +322,7 @@ export function renderVergleich({route, state}) {
     b = find(route.b);
   const players = state.data?.playerSeason?.players;
   const rows = a && b ? compareRows(players?.[a.number], players?.[b.number]) : [];
-  return html`${backBar('Kader', href.team())}
-    <h1 class="h1 pad">Spielervergleich</h1>
+  return html`${subBand(backLink('Kader', href.team()), 'Spielervergleich', `Saison ${SEASON}`)}
     <section class="sec" aria-label="Auswahl">
       <div class="cmp-picks">${playerSelect('a', route.a, route.b)}${playerSelect('b', route.b, route.a)}</div>
       <div class="cmp-heads">${compareHead(a)}${compareHead(b)}</div>

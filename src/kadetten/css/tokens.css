@@ -18,6 +18,7 @@
   --c-on-win: #141415;
   --c-loss: #141415;
   --c-on-loss: #ffffff;
+  --c-figure: #141415; --c-on-figure: #ffffff; /* Gegenspieler im Feldbild */
   --c-live: #dc2626; --c-card: var(--c-surface); --c-card-edge: transparent; --c-card-edge-strong: transparent; --c-graph-draw: #6b7179; --c-graph-loss: #8f959d;
   --c-nav-bg: #ffffff;
   --c-ink: #141415;
@@ -50,6 +51,9 @@
   /* Schriftgrössen: Text (Inter) und Zahlen/Überschriften (Barlow). meta = Angaben und Beschriftungen, small = Nebentext. */
   --fs-micro: 11px; --fs-caption: 12px; --fs-meta: 13px; --fs-small: 13px; --fs-body: 15px; --fs-lead: 17px;
   --fs-title: 20px; --fs-h2: 22px; --fs-h3: 26px; --fs-figure: 28px; --fs-h1: 34px; --fs-xl: 40px; --fs-kick: 56px; --fs-score: 88px;
+
+  /* Überzeile: kleine gesperrte Grossbuchstaben über einem Titel oder Wert, überall gleich (mit text-transform: uppercase). */
+  --over: 600 var(--fs-caption)/1.2 var(--f-text); --over-ls: .08em;
 
   /* Schnitt: eine Neigung für Kanten, Knöpfe, Chips, Marker und kursive Ziffern */
   --skew: -8deg;
@@ -85,7 +89,8 @@
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
   /* Drei Kachelarten (Fokus, Zeile, Kennzahl): feste Masse, siehe docs/kadetten-app.md */
   --tile-h: 76px; --kn-h: 96px; --tile-pad: var(--s-4);
-  --r-card: 12px; --r-tile: 8px; --r-ctl: 0px; --r-hero: 12px;
+  /* Radien: Karte 12, Kachel, Bild und Eingabefeld 8, feine Balken 2, runde Zähler und «Zurück». Knöpfe und Chips haben keine Rundung. */
+  --r-card: 12px; --r-tile: 8px; --r-line: 2px; --r-round: 999px; --r-ctl: 0px; --r-hero: 12px;
   --tap: 44px;
   --nav-h: 84px;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -95,14 +100,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark; --c-bg: #141415; --c-surface: #1c1c1e; --c-surface-2: #2a2a2d; --c-text: #ededed; --c-text-muted: #b0b0b6; --c-line: #ededed14; --c-line-list: #ededed26; --c-card: #232326; --c-card-edge: #ededed14; --c-card-edge-strong: #ededed26; --card-shadow-list: none;
-    --c-accent-text: #ff8a4d; --c-highlight: #ff5d001f; --c-loss: #3a3a3d; --c-on-loss: #ededed; --c-live: #e5484d; --c-nav-bg: #1c1c1e; --c-chip: #2a2a2d; --c-tile: #2a2a2d; --c-line-strong: #ededed40; --c-graph-draw: #9aa1aa; --c-graph-loss: #6b7179;
+    --c-accent-text: #ff8a4d; --c-highlight: #ff5d001f; --c-loss: #3a3a3d; --c-on-loss: #ededed; --c-figure: #b0b0b6; --c-on-figure: #141415; --c-live: #e5484d; --c-nav-bg: #1c1c1e; --c-chip: #2a2a2d; --c-tile: #2a2a2d; --c-line-strong: #ededed40; --c-graph-draw: #9aa1aa; --c-graph-loss: #6b7179;
     --band-glow: #ff5d0033; --c-chip-soft: #ffffff14; --card-shadow: inset 0 1px 0 #ffffff0f, 0 6px 16px #00000047;
     --glass-bg: #1c1c1ec2; --glass-edge: #ffffff1f; --glass-shadow: 0 10px 30px #00000059; --glass-nav: #1616189e; --glass-sheet: #1c1c1ee0;
   }
 }
 :root[data-theme='dark'] {
   color-scheme: dark; --c-bg: #141415; --c-surface: #1c1c1e; --c-surface-2: #2a2a2d; --c-text: #ededed; --c-text-muted: #b0b0b6; --c-line: #ededed14; --c-line-list: #ededed26; --c-card: #232326; --c-card-edge: #ededed14; --c-card-edge-strong: #ededed26; --card-shadow-list: none;
-  --c-accent-text: #ff8a4d; --c-highlight: #ff5d001f; --c-loss: #3a3a3d; --c-on-loss: #ededed; --c-live: #e5484d; --c-nav-bg: #1c1c1e; --c-chip: #2a2a2d; --c-tile: #2a2a2d; --c-line-strong: #ededed40; --c-graph-draw: #9aa1aa; --c-graph-loss: #6b7179;
+  --c-accent-text: #ff8a4d; --c-highlight: #ff5d001f; --c-loss: #3a3a3d; --c-on-loss: #ededed; --c-figure: #b0b0b6; --c-on-figure: #141415; --c-live: #e5484d; --c-nav-bg: #1c1c1e; --c-chip: #2a2a2d; --c-tile: #2a2a2d; --c-line-strong: #ededed40; --c-graph-draw: #9aa1aa; --c-graph-loss: #6b7179;
     --band-glow: #ff5d0033; --c-chip-soft: #ffffff14; --card-shadow: inset 0 1px 0 #ffffff0f, 0 6px 16px #00000047;
     --glass-bg: #1c1c1ec2; --glass-edge: #ffffff1f; --glass-shadow: 0 10px 30px #00000059; --glass-nav: #1616189e; --glass-sheet: #1c1c1ee0;
 }

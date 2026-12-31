@@ -446,6 +446,49 @@ const BERICHT = Object.values(JSON.parse(fs.readFileSync('src/kadetten/data/game
 );
 BERICHT.teams[0].players.find(p => p.name.startsWith('RÍKHARÐSSON')).number = 6;
 
+test('Gestaltung aus einem Guss: breite Knöpfe bündig mit den Karten, Titel im Kopfband frei von Knöpfen', async () => {
+  for (const [hash, area] of [
+    ['/ich', 'Mein Bereich'],
+    ['/verein', 'Verein'],
+    ['/team/vergleich', 'Spielervergleich'],
+    ['/team/6', null],
+    ['/warenkorb', 'Warenkorb'],
+    ['/quiz', 'Quiz der Woche']
+  ]) {
+    const page = await open(hash);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({width, height: 844});
+      const r = await page.evaluate(() => {
+        const box = el => el.getBoundingClientRect();
+        const wide = [...document.querySelectorAll('.btn.wide')].map(el => {
+          const outer = box(el.parentElement.closest('.card, .sec') || el.parentElement),
+            b = box(el),
+            pad = parseFloat(getComputedStyle(el.parentElement.closest('.card, .sec')).paddingLeft);
+          return [Math.round(b.left - outer.left - pad), Math.round(outer.right - pad - b.right)];
+        });
+        const title = document.querySelector('.band-t');
+        let hit = false;
+        if (title) {
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const t = range.getBoundingClientRect(),
+            cap = t.top + t.height * 0.24; // Oberkante der Grossbuchstaben
+          hit = [...document.querySelectorAll('.band .icb, .band .back')].some(
+            k => box(k).bottom > cap + 1 && box(k).right > t.left && box(k).left < t.right
+          );
+        }
+        return {title: title?.textContent, wide, hit, over: document.documentElement.scrollWidth - innerWidth};
+      });
+      if (area) assert.equal(r.title, area, hash);
+      assert.ok(!r.hit, `${hash} bei ${width} px: Titel stösst an einen Knopf`);
+      assert.ok(r.over <= 0, `${hash} bei ${width} px: Seite zu breit`);
+      for (const [left, right] of r.wide)
+        assert.equal(left, right, `${hash} bei ${width} px: breiter Knopf links ${left}, rechts ${right}`);
+    }
+    await page.close();
+  }
+});
+
 test('Rückblick auf der Startseite: Auftakt einmal, «Später», leuchtender Platz gleich hoch, nach dem Ansehen kurzer Link', async () => {
   const spiel = (id, date, away, score) => ({
     id,
