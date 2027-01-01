@@ -493,6 +493,7 @@ test('Kader, Spielerwahl und Tabelle auf schmalen Handys: Namen ganz, Saisonkurv
     assert.deepEqual(await broken(page, '.vote-player .t'), [], `Spielerwahl bei ${width} px`);
     await page.goto(origin + '/#/saison/tabellen');
     await page.locator('.season + .chart-axis').waitFor();
+    await page.evaluate(() => document.fonts.ready);
     const r = await page.evaluate(() => {
       const box = el => {
           const range = document.createRange();

@@ -227,7 +227,7 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 .c-mark { font: 500 9px var(--f-text); fill: var(--c-text-muted); }
 .c-mark.own { fill: var(--c-accent-text); }
 .chart-axis { display: flex; justify-content: space-between; font: 400 var(--fs-micro)/1 var(--f-text); color: var(--c-text-muted); margin-top: var(--s-1); font-variant-numeric: tabular-nums; }
-@media (max-width: 365px) { .season + .chart-axis { flex-wrap: wrap; row-gap: var(--s-1); } .season + .chart-axis > :nth-child(2) { order: 3; flex-basis: 100%; text-align: left; } }
+@media (max-width: 380px) { .season + .chart-axis { flex-wrap: wrap; row-gap: var(--s-1); } .season + .chart-axis > :nth-child(2) { order: 3; flex-basis: 100%; text-align: left; } }
 .facts3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--c-line); }
 .facts3 + .fine { margin-top: var(--s-3); }
 .facts3 span { display: grid; gap: var(--s-1); }
