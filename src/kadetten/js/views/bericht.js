@@ -32,13 +32,20 @@ function skalaZahl(text) {
   return rest.length ? html`${big}<small>${rest.join(' · ')}</small>` : big;
 }
 
+/** Beschriftung mit Erklärung: Das «?» bleibt beim letzten Wort, auch wenn die Beschriftung umbricht. */
+function skalaLabel({label, rule}) {
+  if (!rule) return label;
+  const cut = label.lastIndexOf(' ') + 1;
+  return html`${label.slice(0, cut)}<span class="nb">${label.slice(cut)}${ruleButton(rule)}</span>`;
+}
+
 /** Skalenzeile (Teamvergleich): grosse Zahlen aussen, in der Mitte Beschriftung und Skala; Orange gehört den Kadetten, der Strich markiert den Gegner. */
 function cmpRow(c, ownHome) {
   const own = ownHome ? c.share : 1 - c.share;
   const [ownText, oppText] = ownHome ? [c.homeText, c.awayText] : [c.awayText, c.homeText];
   const better = c.lower ? own <= 0.5 : own >= 0.5;
   return html`<div class="cmp skala num">
-    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="sk-mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
+    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${skalaLabel(c)}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="sk-mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
 }
 
 /** Gleichmässige Kurve durch die Punkte (monotone kubische Interpolation: steigt nie zurück, kein Überschwingen). */

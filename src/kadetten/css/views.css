@@ -85,6 +85,13 @@
 .tbl-real.pstats thead th { padding-inline: 2px; }
 .tbl-real.pstats thead th:first-child { padding-left: 0; }
 .tbl-real.pstats .strong + .n { padding-left: 10px; } /* Luft nach der kursiven Zahl */
+@media (max-width: 365px) {
+  .tbl-real.pstats tbody th { min-width: 84px; padding-right: var(--s-1); font-size: var(--fs-small); }
+  .tbl-real.pstats td { font-size: var(--fs-small); }
+  .tbl-real.pstats thead th { font-size: var(--fs-caption); }
+  .tbl-real.pstats .strong { font-size: var(--fs-title); }
+  .tbl-real.pstats .strong + .n { padding-left: var(--s-2); }
+}
 .fav-row th, .fav-row td { background: var(--c-highlight); }
 .star { display: inline-grid; place-items: center; color: var(--c-accent-text); margin-right: var(--s-1); vertical-align: -2px; }
 
@@ -1060,6 +1067,11 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .cmp.skala .tr > b.fi.weak { opacity: .55; }
 .cmp.skala .tr > b.sk-mk { position: absolute; top: -4px; bottom: -4px; left: var(--p, 50%); width: 2px; margin-left: -1px; background: var(--c-text); }
 .cmp.skala > b small { display: block; margin-top: var(--s-1); font: 400 var(--fs-caption)/1 var(--f-text); font-style: normal; color: var(--c-text-muted); }
+.cmp.skala .nb { white-space: nowrap; } /* «?» bleibt beim letzten Wort */
+@media (max-width: 365px) {
+  .cmp.skala { grid-template-columns: 62px minmax(0, 1fr) 62px; gap: var(--s-2); }
+  .cmp.skala > b { font-size: var(--fs-figure); }
+}
 
 /* Spiel-Story: Liste der besten Werfer und Spielverlauf mit markiertem Lauf. Farben folgen dem Kartenthema (orange, schwarz, hell). */
 .rb { --rb-own: var(--c-accent); }
@@ -1156,7 +1168,14 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .ss-opp { font-weight: 600; color: var(--c-text); }
 .ss-go { font: 600 var(--fs-title)/1 var(--f-text); color: var(--c-accent-text); }
 @media (max-width: 380px) { .hs-h .has-tk > .pill:not(.tk) { display: none; } }
-@media (max-width: 365px) { .hs-g .team { white-space: normal; } }
+@media (max-width: 365px) {
+  .hs-g .team { white-space: normal; }
+  /* Teamnamen brechen nur zwischen Wörtern um, nie mitten im Wort («Kadet-ten») */
+  .match-score .team { font-size: var(--fs-caption); hyphens: manual; }
+  .match-score .vs { gap: var(--s-1); }
+  .band .hero { margin-inline: calc(-1 * var(--s-3)); }
+  .band .hero .score { font-size: var(--fs-kick); }
+}
 @media (max-width: 350px) { .ss-f { gap: var(--s-1) 6px; font-size: var(--fs-micro); } .hs-h .pill { padding: 0 var(--s-2); } .hs-a .btn { font-size: var(--fs-small); } }
 .hs-lead > img { aspect-ratio: 1.75; object-position: 50% 30%; }
 .hs-lead.no-photo { display: flex; align-items: flex-end; aspect-ratio: 1.75; background: var(--tile-glow), var(--c-surface-2); }
