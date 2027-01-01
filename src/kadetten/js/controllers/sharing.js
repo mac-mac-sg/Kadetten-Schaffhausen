@@ -3,11 +3,36 @@ import {matchImage, matchImageModel, shareImage} from '../share-image.js';
 import {elapsed, isHalftime} from '../gewinnscore.js';
 import {outcome, shortTeam} from '../logic.js';
 import {withFinished, findGame} from '../match.js';
-import {crestSrc} from '../views/parts.js';
+import {crestSrc, playerPhoto} from '../views/parts.js';
+import {loadReportFor} from '../views/bericht.js';
+import {normalizeReport, fitsGame} from '../report.js';
+import {shortCards} from '../kurz.js';
+import {numberFor} from '../wahl.js';
 import {shareText} from '../views/jetzt.js';
 import {buildCalendar} from '../calendar.js';
 
-export function createSharing({ui, store, announce}) {
+// So lange wartet das Teilen höchstens auf den Spielbericht. Länger nicht: iOS erlaubt den Teilen-Dialog nur kurz nach dem Antippen.
+const REPORT_WAIT_MS = 1200;
+
+export function createSharing({ui, store, api, announce}) {
+  /** Halbzeitstand und bester Werfer mit Bild, sobald der Spielbericht vorliegt; sonst leer (dann ohne Plakat). */
+  async function reportFacts(game) {
+    if (!['QHL', 'EHL'].includes(game.league) && !/cup/i.test(game.league || '')) return {};
+    const until = Date.now() + REPORT_WAIT_MS;
+    let entry = loadReportFor(store.load, api, game);
+    while (entry?.status === 'loading' && Date.now() < until) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+      entry = loadReportFor(store.load, api, game);
+    }
+    if (entry?.status !== 'ready') return {};
+    const report = game.league === 'EHL' ? normalizeReport(null, entry.value.archive) : normalizeReport(entry.value.shv, null);
+    if (!fitsGame(report, game)) return {};
+    const card = shortCards({game, report}).find(c => c.kicker === 'Bester Werfer'),
+      number = card ? (card.player.number ?? numberFor(store.state.data, card.player.id)) : null,
+      photo = number === null ? null : playerPhoto(number);
+    return {half: report.half, scorer: photo ? {name: card.title, goals: card.player.goals, photo} : null};
+  }
+
   async function shareLink(text) {
     const url = new URL('./', location.href).href;
     try {
@@ -32,9 +57,12 @@ export function createSharing({ui, store, announce}) {
     const raw = store.state.data?.games.find(g => String(g.id) === id);
     const game = raw && withFinished(raw, store.state.live, Date.now());
     if (!game?.score) return;
+    announce('Bild wird erstellt …');
+    const facts = await reportFacts(game);
     const model = matchImageModel({
       kind: 'end',
-      game: {...game, homeShort: shortTeam(game.home), awayShort: shortTeam(game.away)},
+      scorer: facts.scorer,
+      game: {...game, half: game.half || facts.half, homeShort: shortTeam(game.home), awayShort: shortTeam(game.away)},
       outcome: outcome(game)
     });
     await shareModel(model, [game.home, game.away], `kadetten-${game.date}.png`, shareText(game));

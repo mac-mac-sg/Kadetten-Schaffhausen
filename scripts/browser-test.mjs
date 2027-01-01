@@ -556,6 +556,32 @@ test('Laute Momente: Sieg als Plakat, Niederlage ruhig, Startseite leuchtet nach
   await page.close();
 });
 
+test('Resultat teilen: Sieg auf Orange, Niederlage ohne orange Fläche, Format 1080 × 1920', async () => {
+  for (const [score, loud] of [
+    [[42, 35], true],
+    [[28, 35], false]
+  ]) {
+    const page = await open('/spiel/508342/bericht', {games: data.games.map(g => (g.id === '508342' ? {...g, score} : g))});
+    const wait = page.waitForEvent('download');
+    await page.locator('[data-share-image="508342"]').first().click();
+    const file = fs.readFileSync(await (await wait).path()).toString('base64');
+    const image = await page
+      .evaluate(async base64 => {
+        const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(base64), c => c.charCodeAt(0))], {type: 'image/png'}));
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height),
+          ctx = canvas.getContext('2d');
+        ctx.drawImage(bitmap, 0, 0);
+        return {size: [bitmap.width, bitmap.height], top: [...ctx.getImageData(1000, 120, 1, 1).data]};
+      }, file)
+      .catch(error => assert.fail(String(error)));
+    assert.deepEqual(image.size, [1080, 1920]);
+    const [red, , blue] = image.top;
+    assert.equal(red - blue > 150, loud, loud ? 'Sieg: oben orange' : 'Niederlage: oben dunkel');
+    assert.deepEqual(page.errors, []);
+    await page.close();
+  }
+});
+
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {
   const page = await open('/team/10');
   await page.click('[data-favourite="10"]');

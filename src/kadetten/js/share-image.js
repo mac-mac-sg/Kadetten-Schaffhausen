@@ -68,11 +68,12 @@ const SW = 1080,
 const KIND_LABEL = {half: 'Halbzeit', live: 'Spielstand', end: 'Endstand'};
 
 /**
+ * scorer: bester Werfer der Kadetten {name, goals, photo}; nur beim Sieg, dann wird das Bild zum Plakat.
  * Inhalt des Story-Bilds (rein, getestet). kind: 'half' | 'live' | 'end'; game: {home, away, homeShort, awayShort, score, league, date};
  * minute: gespielte Minuten (nur 'live'); outcome und game.cupStage: für den Stempel beim Endstand.
  * Gibt null zurück, wenn kein gültiger Spielstand vorliegt.
  */
-export function matchImageModel({kind, game, minute = null, outcome = null}) {
+export function matchImageModel({kind, game, minute = null, outcome = null, scorer = null}) {
   const score = game?.score;
   if (!KIND_LABEL[kind] || !Array.isArray(score) || score.length !== 2 || !score.every(Number.isInteger)) return null;
   const side = (name, short, value) => ({name: short || name, score: value, own: isOwn(name)});
@@ -83,6 +84,11 @@ export function matchImageModel({kind, game, minute = null, outcome = null}) {
     home: side(game.home, game.homeShort, score[0]),
     away: side(game.away, game.awayShort, score[1]),
     minute: kind === 'live' && Number.isFinite(minute) ? Math.floor(minute) : null,
+    half:
+      kind === 'end' && Array.isArray(game.half) && game.half.length === 2 && game.half.every(Number.isInteger)
+        ? `Halbzeit ${game.half[0]}:${game.half[1]}`
+        : '',
+    scorer: kind === 'end' && outcome === 'S' && scorer?.photo && scorer.goals > 0 ? scorer : null,
     stamp: kind === 'end' && outcome === 'S' ? winStamp(game) : null,
     result: kind === 'end' && outcome && outcome !== 'S' ? (outcome === 'U' ? 'Unentschieden' : 'Niederlage') : null
   };
@@ -145,11 +151,11 @@ function wedge(ctx) {
   ctx.restore();
 }
 
-function tag(ctx, value, x, y) {
+function tag(ctx, value, x, y, fill = INK) {
   ctx.font = '600 34px Inter, sans-serif';
   const w = ctx.measureText(value.toUpperCase()).width + 56;
   skew(ctx, x, y, () => {
-    ctx.fillStyle = INK;
+    ctx.fillStyle = fill;
     ctx.fillRect(0, -50, w, 76);
   });
   text(ctx, value.toUpperCase(), x + 28, y, '600 34px Inter, sans-serif', HOT, 'left');
@@ -175,6 +181,168 @@ function storyFooter(ctx, logo) {
   if (logo) ctx.drawImage(logo, SW - 150, 1620, 70, 70);
 }
 
+const CUT = Math.tan((8 * Math.PI) / 180) * SW; // Höhe des Schnitts über die ganze Breite
+/** Fläche zwischen zwei Schnitten: links von y1 bis y2, rechts um den Schnitt höher. */
+function slice(ctx, y1, y2) {
+  ctx.beginPath();
+  ctx.moveTo(0, y1);
+  ctx.lineTo(SW, y1 - CUT);
+  ctx.lineTo(SW, y2 - CUT);
+  ctx.lineTo(0, y2);
+  ctx.closePath();
+}
+
+/** Orange Fläche mit Strahlen wie auf der Siegerkarte der Spiel-Story. */
+function winGround(ctx) {
+  const g = ctx.createLinearGradient(0, 0, SW * 0.3, SH * 0.62);
+  g.addColorStop(0, '#ff7d26');
+  g.addColorStop(0.5, '#ff5d00');
+  g.addColorStop(1, '#f05600');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, SW, SH);
+  const cx = SW / 2,
+    cy = SH * 0.5,
+    rays = ctx.createRadialGradient(cx, cy, 40, cx, cy, SH * 0.5);
+  rays.addColorStop(0, 'rgba(255,255,255,.26)');
+  rays.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = rays;
+  for (let a = 0; a < 360; a += 16) {
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, SH, (a * Math.PI) / 180, ((a + 6) * Math.PI) / 180);
+    ctx.fill();
+  }
+}
+
+/** Streifenband in Orange und Tinte entlang des Schnitts, obere Kante links bei y. */
+function stripes(ctx, y, height) {
+  ctx.save();
+  slice(ctx, y, y + height);
+  ctx.clip();
+  ctx.fillStyle = '#ff5d00';
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 22;
+  for (let x = -SH; x < SW + SH; x += 52) {
+    ctx.beginPath();
+    ctx.moveTo(x, SH);
+    ctx.lineTo(x + SH * Math.tan((30 * Math.PI) / 180), 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function stampAt(ctx, value, right, y, size) {
+  ctx.font = display(size);
+  const label = value.toUpperCase(),
+    w = ctx.measureText(label).width + size * 0.9,
+    h = size * 1.45;
+  ctx.save();
+  ctx.translate(right - w / 2, y);
+  ctx.rotate((-7 * Math.PI) / 180);
+  ctx.fillStyle = INK;
+  ctx.fillRect(-w / 2 - 12, -h / 2 - 12, w + 24, h + 24);
+  ctx.lineWidth = 9;
+  ctx.strokeStyle = '#ff5d00';
+  ctx.strokeRect(-w / 2, -h / 2, w, h);
+  text(ctx, label, 0, size * 0.34, display(size), '#ff5d00');
+  ctx.restore();
+}
+
+/** Grösste Schrift, mit der der Text in die Breite passt. */
+function fit(ctx, value, size, width, font = display) {
+  ctx.font = font(size);
+  return Math.min(size, Math.floor((size * width) / ctx.measureText(value).width));
+}
+
+/** Beide Mannschaften als Zeilen mit Wappen und Toren auf dunklem Grund. */
+function teamRows(ctx, model, crests) {
+  [model.home, model.away].forEach((side, i) => {
+    const y = 1340 + i * 130;
+    crestCircle(ctx, crests[i], 128, y, 48);
+    text(ctx, side.name, 210, y + 16, '600 46px Inter, sans-serif', '#ffffff', 'left');
+    text(ctx, String(side.score), SW - 80, y + 26, display(84), side.own ? HOT : '#ffffff', 'right');
+  });
+}
+
+/** Sieg: oben das Resultat auf Orange, unten der beste Werfer im Schnitt; ohne Bild stehen dort die Mannschaften. */
+function drawPoster(ctx, model, photo, logo, crests) {
+  const score = `${model.home.score}:${model.away.score}`,
+    teams = `${model.home.name} – ${model.away.name}`,
+    edge = 1150;
+  winGround(ctx);
+  tag(ctx, model.tag, 80, 320);
+  const size = fit(ctx, score, 520, 940);
+  text(ctx, score, 72, 740 + 16, display(size), 'rgba(255,255,255,.3)', 'left');
+  text(ctx, score, 72, 740, display(size), INK, 'left');
+  crests.forEach((img, i) => crestCircle(ctx, img, 128 + i * 112, 852, 48));
+  const bold = px => `600 ${px}px Inter, sans-serif`,
+    teamSize = fit(ctx, teams, 46, 640, bold);
+  text(ctx, teams, 320, model.half ? 842 : 868, bold(teamSize), INK, 'left');
+  if (model.half) text(ctx, model.half, 320, 896, '400 38px Inter, sans-serif', INK, 'left');
+  ctx.save();
+  slice(ctx, edge, SH + CUT + 10);
+  ctx.clip();
+  ctx.fillStyle = photo ? '#000000' : INK;
+  ctx.fillRect(0, 0, SW, SH);
+  if (photo) {
+    // Doppelte Grösse des Originals, damit das Bild auf dem Telefon scharf genug bleibt; nach rechts gerückt, links steht der Text.
+    const h = 800,
+      w = (photo.width * h) / photo.height;
+    ctx.drawImage(photo, (SW - w) / 2 + 170, SH - h, w, h);
+    const shade = ctx.createLinearGradient(0, SH - 560, 0, SH - 200);
+    shade.addColorStop(0, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,.82)');
+    ctx.fillStyle = shade;
+    ctx.fillRect(0, 0, SW, SH);
+  }
+  ctx.restore();
+  stripes(ctx, edge, 44);
+  stampAt(ctx, model.stamp, SW - 80, edge - CUT - 6, fit(ctx, model.stamp.toUpperCase(), 92, 520));
+  if (!photo) {
+    teamRows(ctx, model, crests);
+    storyFooter(ctx, logo);
+    return;
+  }
+  const goals = String(model.scorer.goals);
+  text(ctx, goals, 72, 1590, display(300), '#ff5d00', 'left');
+  ctx.font = display(300);
+  const x = 72 + ctx.measureText(goals).width + 36,
+    nameSize = fit(ctx, model.scorer.name, 92, SW - 80 - x);
+  text(ctx, model.scorer.goals === 1 ? 'Tor von' : 'Tore von', x, 1590 - nameSize, '600 44px Inter, sans-serif', '#ffffff', 'left');
+  text(ctx, model.scorer.name, x, 1590, display(nameSize), '#ffffff', 'left');
+  storyFooter(ctx, logo);
+  text(ctx, 'Foto: kadettensh.ch', 150, 1712, '400 28px Inter, sans-serif', '#b0b0b6', 'left');
+}
+
+/** Niederlage und Unentschieden: ruhig, ohne orange Fläche und Stempel. Orange bleibt nur die Zahl der Kadetten. */
+function drawQuiet(ctx, model, logo, crests) {
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.save();
+  slice(ctx, 1240, SH + CUT);
+  ctx.clip();
+  ctx.fillStyle = '#232326';
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.restore();
+  tag(ctx, model.tag, 80, 320, '#2a2a2d');
+  text(ctx, model.result, 76, 520, display(fit(ctx, model.result, 150, 920)), '#ffffff', 'left');
+  const parts = [
+      [String(model.home.score), model.home.own ? HOT : '#ffffff'],
+      [':', '#8e8e93'],
+      [String(model.away.score), model.away.own ? HOT : '#ffffff']
+    ],
+    size = fit(ctx, parts.map(p => p[0]).join(''), 480, 920);
+  let x = 72;
+  for (const [value, color] of parts) {
+    text(ctx, value, x, 960, display(size), color, 'left');
+    x += ctx.measureText(value).width;
+  }
+  if (model.half) text(ctx, model.half, 80, 1050, '400 42px Inter, sans-serif', '#b0b0b6', 'left');
+  teamRows(ctx, model, crests);
+  storyFooter(ctx, logo);
+}
+
 /** Story-Bild 1080 × 1920 aus einem Modell von matchImageModel. crests: [Heimwappen, Auswärtswappen] (Pfade). */
 export async function matchImage(model, crests = []) {
   if (!model) return null;
@@ -182,7 +350,20 @@ export async function matchImage(model, crests = []) {
   await document.fonts?.ready;
   const canvas = Object.assign(document.createElement('canvas'), {width: SW, height: SH});
   const ctx = canvas.getContext('2d');
-  const [logo, home, away] = await Promise.all([load('assets/kadetten-logo.png'), ...crests.map(src => (src ? load(src) : null))]);
+  const [logo, photo, home, away] = await Promise.all([
+    load('assets/kadetten-logo.png'),
+    model.scorer ? load(model.scorer.photo) : null,
+    ...crests.map(src => (src ? load(src) : null))
+  ]);
+  const finish = () => new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (model.stamp) {
+    drawPoster(ctx, model, photo, logo, [home, away]);
+    return finish();
+  }
+  if (model.result) {
+    drawQuiet(ctx, model, logo, [home, away]);
+    return finish();
+  }
   wedge(ctx);
   tag(ctx, model.tag, 80, 330);
   text(ctx, model.label.toUpperCase(), 80, 600, display(210), INK, 'left');
@@ -225,31 +406,9 @@ export async function matchImage(model, crests = []) {
       crestCircle(ctx, img, x, 1370, 95);
       text(ctx, side.name, x, 1530, '600 44px Inter, sans-serif');
     }
-    if (model.stamp) {
-      ctx.save();
-      ctx.translate(770, 780);
-      ctx.rotate((-7 * Math.PI) / 180);
-      ctx.font = display(88);
-      const w = ctx.measureText(model.stamp.toUpperCase()).width + 80;
-      ctx.fillStyle = INK;
-      ctx.fillRect(-w / 2, -70, w, 130);
-      ctx.lineWidth = 9;
-      ctx.strokeStyle = '#ff5d00';
-      ctx.strokeRect(-w / 2, -70, w, 130);
-      text(ctx, model.stamp.toUpperCase(), 0, 28, display(88), '#ff5d00');
-      ctx.restore();
-    } else if (model.result) {
-      skew(ctx, 80, 700, () => {
-        ctx.font = '600 38px Inter, sans-serif';
-        const w = ctx.measureText(model.result.toUpperCase()).width + 64;
-        ctx.fillStyle = INK;
-        ctx.fillRect(0, -52, w, 78);
-        text(ctx, model.result.toUpperCase(), 32, 0, '600 38px Inter, sans-serif', HOT, 'left');
-      });
-    }
   }
   storyFooter(ctx, logo);
-  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  return finish();
 }
 
 /** Saison- oder Halbzeitrückblick als Bild: Fan-Typ und bis zu vier Kennzahlen. tiles: [[Wert, Beschriftung], …]. */

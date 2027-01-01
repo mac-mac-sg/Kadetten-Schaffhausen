@@ -86,3 +86,20 @@ test('Live-Reiter: Knopf «Spielstand teilen» bzw. «Halbzeitstand teilen» nur
   );
   assert.equal(render({...base, score: null}).querySelector('[data-share-live]'), null);
 });
+
+test('Story-Bild: Bester Werfer nur beim Sieg und nur mit Bild, Halbzeitstand nur beim Endstand', () => {
+  const scorer = {name: 'Nikos Sarlos', goals: 8, photo: 'assets/players/5.webp'};
+  const withHalf = {...game, half: [12, 16]};
+  const win = matchImageModel({kind: 'end', game: withHalf, outcome: 'S', scorer});
+  assert.equal(win.scorer, scorer);
+  assert.equal(win.half, 'Halbzeit 12:16');
+  assert.equal(matchImageModel({kind: 'end', game, outcome: 'S', scorer: {...scorer, photo: null}}).scorer, null, 'ohne Bild kein Plakat');
+  assert.equal(matchImageModel({kind: 'end', game, outcome: 'S'}).half, '');
+  for (const outcome of ['N', 'U'])
+    assert.equal(matchImageModel({kind: 'end', game, outcome, scorer}).scorer, null, 'Niederlage und Remis bleiben ruhig');
+  assert.deepEqual(
+    (({scorer: s, half}) => [s, half])(matchImageModel({kind: 'half', game: withHalf, outcome: 'S', scorer})),
+    [null, ''],
+    'während des Spiels unverändert'
+  );
+});
