@@ -264,7 +264,7 @@ export function renderNeu({state, ui}) {
     <section class="sec" aria-label="Neue Karten">
       ${
         fresh.length
-          ? html`<div class="fan fn-${n}${ui.enter ? ' deal' : ''}${all && n > 1 ? ' spread' : ''}">${fresh.map((c, i) => {
+          ? html`<div class="fan stage fn-${n}${ui.enter ? ' deal' : ''}${all && n > 1 ? ' spread' : ''}">${fresh.map((c, i) => {
               const shown = open.has(c.id);
               return html`<button type="button" class="fan-c fi-${Math.min(i, 11)} r-${rarityOf(c)}${shown ? ' is-open' : ''}${shown && ui.fanTop === c.id ? ' is-top' : ''}" data-reveal="${c.id}" aria-label="${shown ? `${c.title}, ${ART_LABEL[c.art]}` : `Karte ${i + 1} aufdecken`}">
                 <span class="sk-flip"><span class="sk-face">${cover()}</span><span class="sk-face rear">${cardFront(c, {link: false})}</span></span></button>`;

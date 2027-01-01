@@ -82,9 +82,18 @@ export function storyHeadlineMixed(game) {
   return html`<p class="rb-head">${art} <b>${word}</b> ${game.league && inlineLeague(game) ? html`<span class="rb-tag">${game.league}</span> ` : ''}${join} <b>${where}</b></p>`;
 }
 
+/** Plakat: Spielerbild, oben im Schnitt mit Streifenband (Sieg, Paraden) oder unten im Schnitt (at: 'top', bester Werfer). Reiner Schmuck. */
+export const storyPoster = (src, {at = 'bottom', figure = '', caption = ''} = {}) =>
+  html`<span class="rb-poster ${at}"><img src="${src}" alt="" width="600" height="400" decoding="async">${
+    caption ? html`<span class="rb-cap"><b class="num">${figure}</b><span>${caption}</span></span>` : ''
+  }</span>`;
+
+/** Farbfolge nach Resultat: Der Sieg ist laut (Orange zuerst), Niederlage und Remis bleiben ruhig und kommen ohne orange Fläche aus. */
+export const storyThemes = game => ({S: ['or', 'bk', 'cr'], U: ['cr', 'bk'], N: ['bk', 'cr']})[outcome(game)] || ['bk', 'cr'];
+
 /** Siegerkarte: Strahlen, Konfetti und Stempel («Weiter im Cup!», nach dem Final «Cupsieger!»). Reiner Schmuck, für Screenreader verborgen. */
-export function storyWinDecor(game) {
-  return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${winStamp(game)}</span><i class="rb-stripe" aria-hidden="true"></i>`;
+export function storyWinDecor(game, {stripe = true} = {}) {
+  return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${winStamp(game)}</span>${stripe ? html`<i class="rb-stripe" aria-hidden="true"></i>` : ''}`;
 }
 
 /** Kachel «Spiel-Story» (Spielseite und Titelseite nach dem Spiel), gestaltet wie der Hinweis zum Saisonrückblick. */

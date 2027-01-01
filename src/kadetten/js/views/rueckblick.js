@@ -186,7 +186,7 @@ function slide(s) {
           .filter(([v]) => v)
           .map(([v, label]) => html`<span class="rb-k2"><b class="rb-big md">${count(v)}</b><small>${label}</small></span>`)}</div>
         <span class="rb-tag rb-pop">${s.half ? `Bis jetzt: ${s.name}` : s.name}</span><p class="fine">${s.why} ${s.half ? 'Stand Winterpause' : `Saison ${s.season}`}.</p></div>
-        <button class="rb-share" type="button" data-rb-share>${icon('share')}Als Bild teilen</button>`;
+        <button class="rb-share" type="button" data-rb-share>${icon('share')}<span>Als Bild teilen</span></button>`;
     default:
       return '';
   }

@@ -47,7 +47,7 @@ export function shortCards({game, report = null, goals = [], tables = null, game
         (Number.isInteger(best.shots) && best.shots >= best.goals ? ` aus ${best.shots} Würfen` : '') +
         (Number.isInteger(best.seven) && best.seven > 0 ? `, davon ${best.seven} vom 7-m-Punkt` : '') +
         '.',
-      number: best.number,
+      player: best,
       // Die besten fünf Werfer als Liste unter der Karte (erst ab zwei Torschützen sinnvoll).
       list:
         ranked.length > 1
@@ -66,6 +66,7 @@ export function shortCards({game, report = null, goals = [], tables = null, game
       kicker: 'Zahl des Spiels',
       figure: String(keeper.saves),
       title: `Paraden von ${displayName(keeper.name)}`,
+      player: keeper,
       text: rate !== null ? `Fangquote ${Math.round(rate)} %.` : 'Aus dem bestätigten Spielbericht.'
     });
   } else if (quote !== null)

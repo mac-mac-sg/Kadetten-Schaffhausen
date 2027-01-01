@@ -100,3 +100,19 @@ test('Spiel-Story: Schlagzeile gemischt mit Wettbewerb als Marke, Fotokarte mit 
   const second = doc(storyShell({slides, step: 1, close: '#/', closeLabel: 'Zu'}));
   assert.ok(!second.querySelector('.rb-photo') && second.querySelector('.rb.rb-bk'), 'andere Karten wie bisher');
 });
+
+test('Farbfolge der Spiel-Story: Sieg laut in Orange, Niederlage und Remis ohne orange Fläche', async () => {
+  const {storyThemes} = await import('../src/kadetten/js/views/story.js');
+  const game = score => ({
+    id: 'x',
+    date: '2026-10-01',
+    time: '18:00',
+    home: 'Kadetten Schaffhausen',
+    away: 'Wacker Thun',
+    league: 'QHL',
+    score
+  });
+  assert.equal(storyThemes(game([30, 28]))[0], 'or');
+  assert.ok(!storyThemes(game([28, 30])).includes('or'));
+  assert.ok(!storyThemes(game([28, 28])).includes('or'));
+});

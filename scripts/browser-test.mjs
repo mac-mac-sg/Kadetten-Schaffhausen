@@ -521,6 +521,41 @@ test('Kader, Spielerwahl und Tabelle auf schmalen Handys: Namen ganz, Saisonkurv
   await page.close();
 });
 
+test('Laute Momente: Sieg als Plakat, Niederlage ruhig, Startseite leuchtet nach dem Sieg, Karten auf dunkler Bühne', async () => {
+  const last = data.games.filter(g => g.score && g.date < '2026-11-19').sort((a, b) => b.date.localeCompare(a.date))[0];
+  const evening = new Date(Date.parse(last.date + 'T20:45:00+02:00'));
+  let page = await open('/', {now: evening});
+  assert.match(await page.locator('.ev.win').textContent(), /Eben beendet[\s\S]*Sieg!/);
+  assert.equal(await page.locator('.ev').count(), 1, 'nur ein lauter Platz');
+  await page.locator('.ev.win .ev-b').click();
+  await page.waitForSelector('.rb-slide');
+  assert.ok(await page.locator('.rb.rb-or').count(), 'Sieg beginnt orange');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+
+  page = await open('/spiel/508342/kurz', {games: data.games.map(g => (g.id === '508342' ? {...g, score: [28, 35]} : g))});
+  await page.waitForSelector('.rb-slide');
+  assert.ok(await page.locator('.rb.rb-bk').count(), 'Niederlage beginnt dunkel');
+  assert.equal(await page.locator('.rb-burst, .rb-confetti, .rb-stamp, .rb-poster').count(), 0, 'ohne Schmuck');
+  await page.close();
+
+  page = await open('/ich');
+  await page.getByText('Karten abholen').first().click();
+  await page.locator('.fan.stage').waitFor();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(20, 20, 21)', 'dunkle Bühne');
+  const frames = await page
+    .locator('.fan-c')
+    .evaluateAll(list => list.map(el => ((el.className = el.className.replace(/r-\w+/, 'r-legende')), getComputedStyle(el).boxShadow)));
+  assert.ok(
+    frames.every(f => f === 'none'),
+    'verdeckte Legenden verraten sich nicht'
+  );
+  await page.locator('a.btn.pri').click();
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor !== 'rgb(20, 20, 21)');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {
   const page = await open('/team/10');
   await page.click('[data-favourite="10"]');
@@ -578,7 +613,8 @@ test('Sammelkarten: abholen, Fächer aufdecken und wischen, Kartenansicht', asyn
   await page.click('[data-reveal-all]');
   await page.waitForFunction(n => document.querySelectorAll('.fan-c.is-open').length === n, count);
   const before = await page.locator('.fan-c.is-top').getAttribute('data-reveal');
-  const box = await page.locator('.fan').boundingBox();
+  // In einem Schritt messen: boundingBox() liefert nichts, wenn die Seite dazwischen neu gezeichnet wird.
+  const box = await page.evaluate(() => document.querySelector('.fan').getBoundingClientRect().toJSON());
   await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, {steps: 6});
@@ -889,7 +925,7 @@ for (const [name, wait] of [
     const erste = await page.evaluate(() => window.karten);
     assert.equal(erste.filter(k => k.bewegt).length, 1, 'einmal eingeblendet');
     assert.equal(new Set(erste.map(k => k.look)).size, 1, 'kein Wechsel des Hintergrunds: ' + JSON.stringify(erste));
-    if (wait < 1000) assert.equal(erste[0].look, 'rb-ph', 'mit Spielerfoto');
+    if (wait < 1000) assert.equal(await page.locator('.rb-poster.bottom img').count(), 1, 'Siegerkarte mit Spielerfoto');
     assert.deepEqual(page.errors, []);
     await page.close();
   });
