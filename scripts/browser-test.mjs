@@ -1030,7 +1030,8 @@ test('Liveticker im Cup: Teams mit Liga-Zusatz «(QHL)» werden erkannt, Live-Ka
       ok: true,
       events: [
         {id: 2, seconds: 300, time: '05:00', score: [3, 2], action: 'Tor', homePlayer: 'MAURER Jan', awayPlayer: null},
-        {id: 1, seconds: 120, time: '02:00', score: [1, 2], action: 'Tor', homePlayer: null, awayPlayer: 'OLSEN Mikkel'}
+        {id: 1, seconds: 120, time: '02:00', score: [1, 2], action: 'Tor', homePlayer: null, awayPlayer: 'OLSEN Mikkel'},
+        {id: 3, seconds: 60, time: '01:00', score: [0, 0], action: 'Parade', homePlayer: 'MAURER Jan', awayPlayer: null}
       ],
       players: []
     }
@@ -1048,22 +1049,38 @@ test('Liveticker im Cup: Teams mit Liga-Zusatz «(QHL)» werden erkannt, Live-Ka
   {
     const kachel = await open('/saison', {live, extraGames: [game]});
     await kachel.waitForSelector('.live-tile');
-    assert.match(
-      await kachel.locator('.live-tile').getAttribute('aria-label'),
-      /Live: HC Kriens-Luzern gegen Kadetten Schaffhausen, 3 zu 2/
-    );
+    assert.match(await kachel.locator('.live-tile .sr').textContent(), /Live: HC Kriens-Luzern gegen Kadetten Schaffhausen, 3 zu 2/);
     assert.equal(await kachel.locator('.live-tile').getAttribute('href'), '#/spiel/cup-live/live');
     await kachel.close();
     const seite = await open('/spiel/cup-live', {live, extraGames: [game]});
-    await seite.waitForSelector('.event-list');
+    await seite.waitForSelector('.ticker-section .event-list');
     const tabs = await seite.locator('.seg a.on, .seg button.on').allTextContents();
     assert.ok(tabs.length, 'Reiter gewählt: ' + tabs);
-    assert.match(await seite.locator('.event-list').textContent(), /Olsen Mikkel|OLSEN Mikkel|Mikkel Olsen/i);
-    assert.match(await seite.locator('.event-list').textContent(), /3:2/);
+    assert.match(await seite.locator('.ticker-section .event-list').textContent(), /Olsen Mikkel|OLSEN Mikkel|Mikkel Olsen/i);
+    assert.match(await seite.locator('.ticker-section .event-list').textContent(), /3:2/);
     assert.ok(await seite.locator('.gscore').count(), 'Gewinnscore live im Cup (beide Teams in der QHL)');
     assert.match(await seite.locator('.gscore').textContent(), /Weiterkommen/);
+    const place = await seite.evaluate(() => {
+      const top = sel => document.querySelector(sel).getBoundingClientRect().top;
+      const left = sel => document.querySelector(sel).getBoundingClientRect().left;
+      return {
+        latest: top('.latest .event'),
+        nav: top('nav.nav'),
+        score: top('.gscore'),
+        chips: left('.ticker-section .chips'),
+        list: left('.ticker-section .event-list')
+      };
+    });
+    assert.ok(place.latest < place.nav && place.latest < place.score, 'neustes Ereignis ohne Blättern sichtbar: ' + JSON.stringify(place));
+    assert.ok(Math.abs(place.chips - place.list) < 1, 'Filter bündig mit der Liste');
     assert.deepEqual(seite.errors, []);
     await seite.close();
+    const down = {...live, sources: {SHV: {ok: false, stale: true, since: NOW.toISOString()}}};
+    const ausfall = await open('/spiel/cup-live', {live: down, extraGames: [game]});
+    await ausfall.waitForSelector('.pill.stale');
+    assert.match(await ausfall.locator('.pill.stale').textContent(), /^Stand \d\d:\d\d$/);
+    assert.equal(await ausfall.locator('.band .dot, .seg .dot').count(), 0, 'kein Live-Punkt bei Ausfall');
+    await ausfall.close();
   }
 });
 
@@ -1164,7 +1181,7 @@ test('Teilbilder: Endstand und Live-Stand als Story-Bild 1080 × 1920 (Download 
   const live = {ok: true, checkedAt: NOW.toISOString(), degraded: false, sources: {SHV: {ok: true}}, match, finished: null};
   const stand = await open('/spiel/cup-teil', {live, extraGames: [game]});
   await stand.waitForSelector('[data-share-live]');
-  assert.match(await stand.locator('[data-share-live]').textContent(), /Spielstand teilen/);
+  assert.equal(await stand.locator('[data-share-live]').getAttribute('aria-label'), 'Spielstand teilen');
   const shot = stand.waitForEvent('download');
   await stand.click('[data-share-live]');
   const d = await shot;

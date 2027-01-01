@@ -106,51 +106,6 @@ function skew(ctx, x, y, draw) {
 }
 const display = size => `italic 600 ${size}px 'Barlow Condensed', sans-serif`;
 
-function wedge(ctx) {
-  ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, SW, SH);
-  const top = SH * 0.4,
-    bottom = SH * 0.52;
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(SW, 0);
-  ctx.lineTo(SW, top);
-  ctx.lineTo(0, bottom);
-  ctx.closePath();
-  ctx.clip();
-  const g = ctx.createLinearGradient(0, 0, SW, SH * 0.5);
-  g.addColorStop(0, '#ff7d26');
-  g.addColorStop(0.5, '#ff5d00');
-  g.addColorStop(1, '#f05600');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, SW, SH);
-  const glow = ctx.createRadialGradient(SW * 0.1, 0, 0, SW * 0.1, 0, SW * 0.7);
-  glow.addColorStop(0, 'rgba(255,255,255,.25)');
-  glow.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, SW, SH);
-  ctx.restore();
-  // Streifenband an der Schnittkante
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(0, SH * 0.47);
-  ctx.lineTo(SW, SH * 0.35);
-  ctx.lineTo(SW, top);
-  ctx.lineTo(0, bottom);
-  ctx.closePath();
-  ctx.clip();
-  ctx.strokeStyle = 'rgba(20,20,21,.8)';
-  ctx.lineWidth = 17;
-  for (let x = -SH; x < SW + SH; x += 43) {
-    ctx.beginPath();
-    ctx.moveTo(x, SH * 0.6);
-    ctx.lineTo(x + SH * 0.6 * Math.tan((30 * Math.PI) / 180), 0);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 function tag(ctx, value, x, y, fill = INK) {
   ctx.font = '600 34px Inter, sans-serif';
   const w = ctx.measureText(value.toUpperCase()).width + 56;
@@ -192,14 +147,18 @@ function slice(ctx, y1, y2) {
   ctx.closePath();
 }
 
-/** Orange Fläche mit Strahlen wie auf der Siegerkarte der Spiel-Story. */
-function winGround(ctx) {
+/** Orange Fläche. */
+function ground(ctx) {
   const g = ctx.createLinearGradient(0, 0, SW * 0.3, SH * 0.62);
   g.addColorStop(0, '#ff7d26');
   g.addColorStop(0.5, '#ff5d00');
   g.addColorStop(1, '#f05600');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, SW, SH);
+}
+/** Orange Fläche mit Strahlen wie auf der Siegerkarte der Spiel-Story. */
+function winGround(ctx) {
+  ground(ctx);
   const cx = SW / 2,
     cy = SH * 0.5,
     rays = ctx.createRadialGradient(cx, cy, 40, cx, cy, SH * 0.5);
@@ -315,6 +274,28 @@ function drawPoster(ctx, model, photo, logo, crests) {
   text(ctx, 'Foto: kadettensh.ch', 150, 1712, '400 28px Inter, sans-serif', '#b0b0b6', 'left');
 }
 
+/** Halbzeit und laufender Spielstand: Orange ohne Strahlen und Stempel, unten beide Mannschaften. */
+function drawRunning(ctx, model, logo, crests) {
+  const score = `${model.home.score}:${model.away.score}`,
+    title = model.kind === 'live' && model.minute !== null ? `${model.minute}. Minute` : model.label,
+    edge = 1150;
+  ground(ctx);
+  tag(ctx, model.tag, 80, 320);
+  text(ctx, title, 76, 510, display(fit(ctx, title, 150, 920)), INK, 'left');
+  const size = fit(ctx, score, 480, 940);
+  text(ctx, score, 72, 930 + 14, display(size), 'rgba(255,255,255,.3)', 'left');
+  text(ctx, score, 72, 930, display(size), INK, 'left');
+  ctx.save();
+  slice(ctx, edge, SH + CUT + 10);
+  ctx.clip();
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.restore();
+  stripes(ctx, edge, 44);
+  teamRows(ctx, model, crests);
+  storyFooter(ctx, logo);
+}
+
 /** Niederlage und Unentschieden: ruhig, ohne orange Fläche und Stempel. Orange bleibt nur die Zahl der Kadetten. */
 function drawQuiet(ctx, model, logo, crests) {
   ctx.fillStyle = INK;
@@ -364,50 +345,7 @@ export async function matchImage(model, crests = []) {
     drawQuiet(ctx, model, logo, [home, away]);
     return finish();
   }
-  wedge(ctx);
-  tag(ctx, model.tag, 80, 330);
-  text(ctx, model.label.toUpperCase(), 80, 600, display(210), INK, 'left');
-  const color = side => (side.own ? HOT : '#ffffff');
-  if (model.kind === 'live') {
-    if (model.minute !== null) text(ctx, `${model.minute}′`, 80, 860, display(240), INK, 'left');
-    [model.home, model.away].forEach((side, i) => {
-      const y = 1040 + i * 310;
-      text(ctx, side.name.toUpperCase(), 80, y, '600 42px Inter, sans-serif', '#d4d4d8', 'left');
-      text(ctx, String(side.score), 80, y + 230, display(300), color(side), 'left');
-    });
-  } else {
-    const baseline = 1220,
-      gap = 40,
-      maxWidth = 940;
-    // Zweistellige Zahlen werden verkleinert, bis sie in die Breite passen.
-    let size = 540;
-    const measure = () => {
-      ctx.font = display(size);
-      return [ctx.measureText(String(model.home.score)).width, ctx.measureText(String(model.away.score)).width, ctx.measureText(':').width];
-    };
-    let [wl, wr, wc] = measure();
-    if (wl + wr + wc + 2 * gap > maxWidth) {
-      size = Math.floor((size * maxWidth) / (wl + wr + wc + 2 * gap));
-      [wl, wr, wc] = measure();
-    }
-    const x0 = (SW - (wl + gap + wc + gap + wr)) / 2,
-      xr = x0 + wl + gap + wc + gap;
-    ctx.globalAlpha = 0.4;
-    text(ctx, String(model.home.score), x0, baseline + 14, display(size), '#ff5d00', 'left');
-    text(ctx, String(model.away.score), xr, baseline + 14, display(size), '#ff5d00', 'left');
-    ctx.globalAlpha = 1;
-    text(ctx, String(model.home.score), x0, baseline, display(size), color(model.home), 'left');
-    text(ctx, ':', x0 + wl + gap, baseline, display(size), HOT, 'left');
-    text(ctx, String(model.away.score), xr, baseline, display(size), color(model.away), 'left');
-    for (const [img, x, side] of [
-      [home, 270, model.home],
-      [away, 810, model.away]
-    ]) {
-      crestCircle(ctx, img, x, 1370, 95);
-      text(ctx, side.name, x, 1530, '600 44px Inter, sans-serif');
-    }
-  }
-  storyFooter(ctx, logo);
+  drawRunning(ctx, model, logo, [home, away]);
   return finish();
 }
 

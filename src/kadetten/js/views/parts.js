@@ -133,6 +133,7 @@ export function heroCard({
   meta,
   pill,
   live = false,
+  stale = false,
   home,
   away,
   middle,
@@ -143,7 +144,9 @@ export function heroCard({
   celebrate = false,
   ticket = null
 }) {
-  const pillHtml = pill ? html`<span class="pill">${live ? html`<i class="dot"></i>` : ''}${pill}</span>` : '';
+  const pillHtml = pill
+    ? html`<span class="pill${stale ? ' stale' : ''}">${live && !stale ? html`<i class="dot"></i>` : ''}${pill}</span>`
+    : '';
   // Ticket-Marke: eigener Link neben dem Countdown. Die Karte verlinkt dann über eine Fläche dahinter (kein Link im Link).
   const ticketHtml = ticket
     ? html`<a class="pill tk" href="${ticket.url}" target="_blank" rel="noopener noreferrer" aria-label="${ticket.label}">${icon('ticket', 16)}Tickets</a>`

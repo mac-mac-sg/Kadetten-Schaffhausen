@@ -81,6 +81,7 @@ export function gewinnLive(pre, match, game) {
         delta ? html`<em class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} seit Anpfiff</em>` : ''
       }</p>
       ${bar(p, now)}
-      <p class="fine">Vor dem Spiel ${start} %. Der Vorsprung zählt voll, die Erwartung nur noch für die Restzeit.</p>
+      <details class="more-card gs-more" id="g-score-live"><summary>So gerechnet</summary>
+      <p class="fine">Vor dem Spiel ${start} %. Der Vorsprung zählt voll, die Erwartung nur noch für die Restzeit.</p></details>
     </div></section>`;
 }

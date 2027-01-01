@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {renderTicker, eventKind, focusEvents} from '../src/kadetten/js/ticker.js';
+import {renderLatest, renderTicker, eventKind, focusEvents} from '../src/kadetten/js/ticker.js';
 import {percents} from '../src/kadetten/js/gewinnscore.js';
 
 const doc = markup => parseHTML('<html><body>' + String(markup) + '</body></html>').document;
@@ -96,4 +96,24 @@ test('Gewinnchance: Sieg und Niederlage nie 0 oder 100 %, Summe immer 100, Cup-R
   assert.deepEqual(percents({win: 1, draw: 0, loss: 0}), [99, 0, 1], 'Cup: kein Remis');
   assert.deepEqual(percents({win: 0, draw: 0, loss: 1}), [1, 0, 99]);
   assert.deepEqual(percents({win: 0.59, draw: 0.08, loss: 0.33}), [59, 8, 33], 'normale Werte bleiben');
+});
+
+test('Ticker: «Zuletzt» zeigt die drei neusten Tore und Strafen; die erste Halbzeit ist ab der zweiten eingeklappt', () => {
+  const goal = (id, seconds, score) => ({id, seconds, time: '', score, action: 'Tor', homePlayer: 'MEIER Jan', awayPlayer: null});
+  const teams = {home: 'Kadetten Schaffhausen', away: 'Pfadi Winterthur'};
+  const first = [goal(1, 60, [1, 0]), goal(2, 900, [2, 0]), goal(3, 1790, [3, 0])];
+  const ids = (node, sel) => [...node.querySelectorAll(sel)].map(e => e.getAttribute('data-event-id'));
+  const half = {...teams, details: {ok: true, events: first}};
+  assert.equal(doc(renderTicker(half)).querySelector('.ticker-half'), null, 'vor der Pause keine Teilung');
+  const later = {...teams, details: {ok: true, events: [...first, goal(4, 1900, [4, 0])]}};
+  assert.deepEqual(ids(doc(renderLatest(later)), '.event'), ['4', '3', '2']);
+  const d = doc(renderTicker(later));
+  assert.deepEqual(ids(d, '.ticker-half .event'), ['3', '2', '1']);
+  assert.equal(d.querySelector('.ticker-half summary .num').textContent, '3:0', 'Stand aus dem letzten Ereignis der ersten Halbzeit');
+  assert.equal(
+    doc(renderTicker({...later, half: [3, 1]})).querySelector('.ticker-half summary .num').textContent,
+    '3:1',
+    'Quelle hat Vorrang'
+  );
+  assert.equal(String(renderLatest({...teams, details: {ok: true, events: []}})), '');
 });

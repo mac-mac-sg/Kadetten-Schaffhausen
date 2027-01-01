@@ -74,14 +74,14 @@ test('Live-Reiter: Knopf «Spielstand teilen» bzw. «Halbzeitstand teilen» nur
   };
   assert.equal(
     render({...base, score: [5, 4], phase: '1. Halbzeit'})
-      .querySelector('[data-share-live]')
-      .textContent.trim(),
+      .querySelector('.band [data-share-live]')
+      .getAttribute('aria-label'),
     'Spielstand teilen'
   );
   assert.equal(
     render({...base, score: [14, 12], phase: 'Halbzeit'})
-      .querySelector('[data-share-live]')
-      .textContent.trim(),
+      .querySelector('.band [data-share-live]')
+      .getAttribute('aria-label'),
     'Halbzeitstand teilen'
   );
   assert.equal(render({...base, score: null}).querySelector('[data-share-live]'), null);
