@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
 import {recap, seasonOver, winterBreak, fanType, winStreak, gameOfSeason} from '../src/kadetten/js/rueckblick.js';
-import {renderRueckblick, recapTiles, recapTeaser} from '../src/kadetten/js/views/rueckblick.js';
+import {renderRueckblick, recapThemes, recapTiles, recapTeaser} from '../src/kadetten/js/views/rueckblick.js';
 import {parseRoute, href} from '../src/kadetten/js/router.js';
 import {weeklyQuiz, inWeek, weekIndex} from '../src/kadetten/js/quiz.js';
 
@@ -267,4 +267,36 @@ test('Halbzeit: Ansicht mit eigenem Titel, Hallenkarte und Hinweis «Deine Halbz
   assert.equal(teaser.querySelector('.teaser-t').textContent, 'Deine Halbzeit ist da.');
   assert.equal(teaser.querySelector('a').getAttribute('href'), '#/rueckblick');
   assert.equal(String(recapTeaser(winter, Date.parse('2026-12-14T10:00:00+01:00'))), '', 'vor der Pause kein Hinweis');
+});
+
+test('Farbfolge: Orange nur für Höhepunkte, nie bei einem nicht gewonnenen Spiel, keine zwei gleichen Karten nebeneinander', () => {
+  const spiel = score => ({id: 'spiel', score, ownHome: true});
+  const ids = (...list) => list.map(x => (typeof x === 'string' ? {id: x} : x));
+  assert.deepEqual(
+    recapThemes(
+      ids('intro', 'bilanz', 'pokal', 'cupweg', 'tore', 'halbzeit', 'team', spiel([30, 20]), 'serien', 'torjaeger', 'torhueter', 'fan')
+    ),
+    ['or', 'bk', 'or', 'bk', 'cr', 'bk', 'cr', 'or', 'cr', 'bk', 'cr', 'or']
+  );
+  const draw = recapThemes(ids('intro', 'bilanz', 'cupweg', 'tore', 'halbzeit', 'team', spiel([29, 29]), 'serien', 'torjaeger', 'fan'));
+  assert.deepEqual(draw, ['or', 'cr', 'bk', 'cr', 'bk', 'cr', 'bk', 'cr', 'bk', 'or'], 'Unentschieden bleibt ruhig');
+});
+
+test('Torjäger mit Spielerbild: Bester gross, danach die Verfolger; ohne Bild die ganze Liste', () => {
+  const view = players => {
+    const doc = step =>
+      parseHTML(
+        '<html><body>' +
+          String(renderRueckblick({state: {data: {...data, playerSeason: {players}}}, now, ui: {rbStep: step, rbAuto: false}})) +
+          '</body></html>'
+      ).document;
+    return [...Array(12).keys()].map(doc).find(d => d.querySelector('[data-rb-id="torjaeger"]'));
+  };
+  const mit = view({10: {goals: 31}, 11: {goals: 20}, 14: {goals: 15}});
+  assert.equal(mit.querySelector('.rb-poster.top img').getAttribute('src'), 'assets/players/10.webp');
+  assert.equal(mit.querySelector('.rb-big.xl').textContent, '31');
+  assert.equal(mit.querySelectorAll('.rb-race li').length, 2);
+  const ohne = view({999: {goals: 31}, 11: {goals: 20}, 14: {goals: 15}});
+  assert.equal(ohne.querySelector('.rb-poster'), null);
+  assert.equal(ohne.querySelectorAll('.rb-race li').length, 3);
 });

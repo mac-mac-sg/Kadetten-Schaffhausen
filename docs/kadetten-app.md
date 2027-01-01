@@ -322,6 +322,9 @@ Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spieltagskarte (
 - **Cupweg im Rückblick (seit 18.12.2026):** `cupRun` in `js/cup.js` liefert alle gespielten Kadetten-Cupspiele und, sobald beide Final4-Tage Resultate haben, den Ausgang (Cupsieger, Final, Platz 3, Platz 4; bei Unentschieden keiner). «Deine Halbzeit» und «Deine Saison» zeigen dann nach der Bilanz die dunkle Karte «Der Cupweg» (Titel aus dem Ausgang, Spiele als Stufen, das letzte orange, «Du warst dabei» bei markierten Spielen). Nur beim Cupsieg zusätzlich davor der orange Pokal-Moment (Finalresultat, Cupweg als Balken, «Du warst in … dabei» bei einem besuchten Final4-Spiel), der Zusatz «Mit Pokal in die Pause.» bzw. «Cupsieger …» im Auftakt und die erste Kachel «Cupsieger» im Teilen-Bild. `storyShell` übernimmt dafür eine feste Farbe je Karte (`theme`). Konzept: Design-Canvas, Zeile «Cup-Final4».
 - Pflichtspiele im Rückblick: QHL, European League und Mobiliar-Cup; Testspiele und Vorbereitungsturniere (Falkencup) zählen nicht (seit 18.12.2026).
 
+- **Bildsprache der Plakate (seit 1.1.2027):** Orange nur für die Höhepunkte (Auftakt, Cupsieg, gewonnenes Spiel der Saison, Fan-Typ); die Statistik dazwischen wechselt zwischen Tinte und Papier (`recapThemes`). Der Auftakt zeigt die BBC Arena im 8°-Schnitt, die Torjäger den besten Werfer als Bild oben (ohne Spielerbild die ganze Liste), Grafiken sitzen unten auf einer Fläche im Schnitt (`.rb-low`), der Fan-Typ ist ein Stempel.
+- **Teilen-Bild (seit 1.1.2027):** neu im Story-Format 1080 × 1920 wie die Spielbilder (früher 1080 × 1350): erste Kennzahl gross auf Orange, Fan-Typ als Stempel an der Kante, bis zu drei weitere Kennzahlen als Zeilen (`recapCard`).
+
 ## Spieltag in Karten
 
 `#/spiel/<id>/kurz` (früher «Spiel in 30 Sekunden») ist eine Geschichte im selben Rahmen wie der Saisonrückblick (`storyShell` in `views/rueckblick.js`): Vollbild, Balken, Tippen, Wischen, Pfeiltasten; das × führt zum Spielbericht.
@@ -369,7 +372,7 @@ Die Vorschau eines kommenden Spiels (QHL und Mobiliar-Cup) beginnt mit einem Auf
 Konzept: Design-Canvas, Brett «Teilbilder · kräftig und ruhig». Umgesetzt ist der Stil «kräftig im Schnitt»; der ruhige, filmische Stil wurde nicht gewählt.
 
 - **Drei Anlässe, ein Format:** Halbzeit, Spielstand (mit Minute) und Endstand als Story-Bild 1080 × 1920 (9:16), auf dem Gerät gezeichnet, ohne Upload (`matchImage`, Inhalt aus `matchImageModel` in `js/share-image.js`). Orange Kante mit Streifenband, kursive Barlow-Zahlen, die Zahl der Kadetten in Orange, Wappen und Fusszeile «Kadetten Fan-App · inoffiziell». Wichtiges liegt zwischen y 250 und 1650, damit Instagram nichts überdeckt. Zweistellige Zahlen werden auf die Breite verkleinert.
-- **Endstand:** der bisherige Weg «Resultat teilen» (letzte Karte der Spiel-Story, Spielbericht, Titelseite). Bei einem Sieg ein Stempel («Sieg!», im Cup «Weiter im Cup!»), bei Niederlage oder Remis eine Marke. Das frühere 4:5-Resultatbild (`resultImage`) entfällt; der Saisonrückblick bleibt 1080 × 1350.
+- **Endstand:** der bisherige Weg «Resultat teilen» (letzte Karte der Spiel-Story, Spielbericht, Titelseite). Bei einem Sieg ein Stempel («Sieg!», im Cup «Weiter im Cup!»), bei Niederlage oder Remis eine Marke. Das frühere 4:5-Resultatbild (`resultImage`) entfällt; der Saisonrückblick folgte am 1.1.2027 (1080 × 1920).
 - **Live:** im Live-Reiter oben rechts das Zeichen «Spielstand teilen», in der Pause «Halbzeitstand teilen» (`data-share-live`, `isHalftime` in `js/gewinnscore.js`; Phase genau «Halbzeit» oder «Pause»). Nur mit gültigem Spielstand; die Minute stammt aus der Spieluhr.
 - Teilen über den Systemdialog, sonst Download.
 
