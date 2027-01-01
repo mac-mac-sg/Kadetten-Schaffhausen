@@ -122,7 +122,7 @@ export const SQUAD = [
  },
  {
   "number": 6,
-  "name": "Odinn Rikhardsson",
+  "name": "Odinn Ríkharðsson",
   "position": "Flügel rechts",
   "facts": [
    [

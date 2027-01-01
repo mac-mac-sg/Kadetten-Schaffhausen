@@ -62,8 +62,8 @@ const text = el =>
   [...el.querySelectorAll('.fokus-k, .fokus-n, .fokus-v, .fokus-s')].map(e => e.textContent.trim()).join(' ') || el.textContent.trim();
 
 test('Im Fokus: Kadetten aus derselben Quelle wie der Gegner, dem Kader zugeordnet', () => {
-  assert.deepEqual(ownTopScorer(qhl, data), {nr: 6, name: 'Odinn Rikhardsson', goals: 122, games: 16, perGame: 7.6, sevenMeterGoals: 48});
-  assert.deepEqual(ownTopScorer(ehl, data), {nr: 6, name: 'Odinn Rikhardsson', goals: 53});
+  assert.deepEqual(ownTopScorer(qhl, data), {nr: 6, name: 'Odinn Ríkharðsson', goals: 122, games: 16, perGame: 7.6, sevenMeterGoals: 48});
+  assert.deepEqual(ownTopScorer(ehl, data), {nr: 6, name: 'Odinn Ríkharðsson', goals: 53});
   assert.equal(ownTopScorer({...qhl, league: 'Mobiliar-Cup M'}, data), null);
   const unknown = {
     ...data,
@@ -81,7 +81,7 @@ test('Im Fokus: zwei Kacheln, Kadetten mit Foto und Profil-Link, Gegner mit Wapp
   assert.equal(own.tagName, 'A');
   assert.equal(own.getAttribute('href'), '#/team/6');
   assert.equal(own.querySelector('img').getAttribute('src'), 'assets/players/6.webp');
-  assert.match(text(own), /Kadetten · #6 Odinn Rikhardsson 122 Tore · 7,6 pro Spiel 48 vom 7-m-Punkt/);
+  assert.match(text(own), /Kadetten · #6 Odinn Ríkharðsson 122 Tore · 7,6 pro Spiel 48 vom 7-m-Punkt/);
   assert.equal(opp.tagName, 'DIV');
   assert.ok(opp.querySelector('.crest'));
   assert.match(text(opp), /Kriens-Luzern Mykola Bilyk 102 Tore · 5,7 pro Spiel alle aus dem Feld/);
@@ -92,7 +92,7 @@ test('Im Fokus: zwei Kacheln, Kadetten mit Foto und Profil-Link, Gegner mit Wapp
 test('Im Fokus EHL: Tore in der European League, Rückennummer des Gegners', () => {
   const d = doc(fokusBlock(ehl, data));
   const [own, opp] = d.querySelectorAll('.fokus-p');
-  assert.match(text(own), /Odinn Rikhardsson 53 Tore in der European League/);
+  assert.match(text(own), /Odinn Ríkharðsson 53 Tore in der European League/);
   assert.match(text(opp), /Elverum · #34 Kevin Gulliksen 48 Tore in der European League/);
   assert.match(text(d.querySelector('.fine')), /Werte der EHF/);
 });
