@@ -336,6 +336,45 @@ test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabe
   }
 });
 
+test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Flucht, Legende getrennt von den Spielinfos', async () => {
+  let page = await open('/');
+  assert.equal(await page.title(), 'Start · Kadetten');
+  await page.setViewportSize({width: 320, height: 700});
+  const cut = await page.locator('.hs-r small').evaluate(el => el.scrollWidth - el.clientWidth);
+  assert.ok(cut <= 0, 'Letzter Match: Angaben bei 320 px nicht gekürzt');
+  await page.close();
+
+  page = await open('/spiel/' + CHAMBERY);
+  const left = await page
+    .locator('[aria-labelledby="g-lage"] .rl .t')
+    .evaluateAll(list => list.map(el => Math.round(el.getBoundingClientRect().left)));
+  assert.equal(left.length, 2);
+  assert.equal(left[0], left[1], 'Ausgangslage: Namen in einer Flucht');
+  await page.close();
+
+  page = await open('/spiel/508342');
+  assert.equal(await page.locator('.band .pill').first().textContent(), 'Sieg');
+  const notes = await page.locator('[aria-labelledby="g-spieler"] p.fine').allTextContents();
+  assert.match(notes[0], /Tore\/W = Tore\/Würfe/);
+  assert.doesNotMatch(notes[0], /Zuschauer|Schiedsrichter|Quelle/);
+  assert.match(notes[1], /^618 Zuschauer · Schiedsrichter: /);
+  assert.match(notes[2], /^Quelle: /);
+  await page.close();
+
+  // Gleichstand: überall «Unentschieden», und die Marke passt auch bei 320 px in die Karte
+  const last = data.games.filter(g => g.score && g.date < '2026-11-19').sort((a, b) => b.date.localeCompare(a.date))[0];
+  page = await open('/', {games: data.games.map(g => (g.id === last.id ? {...g, score: [30, 30]} : g))});
+  await page.setViewportSize({width: 320, height: 700});
+  const tag = page.locator('[aria-labelledby="j-last"] .tag-ink, .tag-ink.sm').first();
+  assert.equal(await tag.textContent(), 'Unentschieden');
+  assert.ok(await tag.evaluate(el => el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await page.goto(origin + '/#/spiel/' + last.id);
+  await page.waitForSelector('.band .score');
+  assert.equal(await page.locator('.band .pill').first().textContent(), 'Unentschieden');
+  await page.close();
+});
+
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {
   const page = await open('/team/10');
   await page.click('[data-favourite="10"]');
