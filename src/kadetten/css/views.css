@@ -868,7 +868,6 @@ a.sk:active { transform: scale(.97); }
 .rb-steps em { justify-self: start; font: normal 600 var(--fs-micro)/1 var(--f-text); padding: 3px 7px; background: var(--c-accent); color: var(--c-ink); }
 .rb-steps li.top em { background: var(--c-ink); color: var(--c-on-ink); }
 .rb-steps strong { font: italic 600 var(--fs-figure)/1 var(--f-display); transform: skewX(calc(-1 * var(--skew))); }
-.rb-wm { position: absolute; right: -0.12em; bottom: 14%; font: italic 600 clamp(180px, 62vw, 300px)/1 var(--f-display); opacity: 0.16; transform: rotate(-14deg); pointer-events: none; }
 .rb-path { list-style: none; margin: var(--s-5) 0 var(--s-4); padding: 0; display: flex; gap: 6px; }
 .rb-path li { flex: 1; min-width: 0; padding-top: 18px; position: relative; font: 600 var(--fs-caption)/1.2 var(--f-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rb-path li::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; background: currentColor; transform: skewX(var(--skew)); animation: rb-mark 0.3s var(--ease) calc(0.4s + var(--i, 0) * 0.14s) both; }
@@ -1312,3 +1311,46 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .hs-status { display: block; margin-top: 2px; }
 .band .hero .pill.stale { --fill: var(--c-ink-glass-strong); color: var(--c-on-ink); }
 .gscore > .gs-more { margin-bottom: calc(-1 * var(--s-3)); }
+
+/* Saisonrückblick in der Bildsprache der Plakate: Die Grafik sitzt unten auf einer Fläche im 8°-Schnitt, Orange bleibt den Höhepunkten. */
+.rb-body:has(> .rb-low) { flex: 1; display: flex; flex-direction: column; }
+.rb-low { position: relative; margin-top: auto; padding-top: calc(var(--cut) + var(--s-3)); }
+.rb-low::before { content: ''; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--s-5)) calc(-1 * (env(safe-area-inset-bottom) + var(--s-5))); background: color-mix(in srgb, currentColor 8%, transparent); clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
+.rb-low > :first-child { margin-top: 0; }
+.rb-low .rb-bar.col { height: calc(var(--p, 0) * .26vh); transform: none; clip-path: polygon(12% 0, 100% 0, 88% 100%, 0 100%); }
+.rb-low .rb-marks { max-width: none; }
+.rb-low .rb-marks:not(.rb-seen) i { width: 24px; height: 64px; }
+.rb-low .rb-marks.rb-seen i { max-width: none; height: 64px; }
+.rb-low .rb-marks i:not(.off) { background: var(--c-accent); }
+.rb-low .rb-curve { max-width: none; }
+.rb-low .rb-curve polyline { stroke: var(--c-accent); }
+.rb-curve circle { fill: var(--c-accent); }
+.rb-low .rb-ring { width: min(200px, 26vh); }
+.rb-big.lg { font-size: clamp(56px, 18vw, 96px); }
+.rb-slide[data-rb-id='intro'] .rb-hint { position: relative; z-index: 2; color: var(--c-on-ink); opacity: 1; }
+.rb-slide[data-rb-id='intro'] .rb-poster img { object-fit: none; object-position: 38% 70%; }
+.rb-slide[data-rb-id='pokal'] .rb-confetti { top: 70%; }
+.rb:has(.rb-note) .rb-low { padding-bottom: var(--s-3); }
+.rb:has(.rb-note) .rb-slide[data-rb-id='intro'] .rb-hint { margin-bottom: var(--s-3); }
+.rb:has(.rb-slide[data-rb-id='intro']) .rb-note { color: var(--c-on-ink); opacity: 1; }
+@media (min-height: 1000px) { .rb-slide[data-rb-id='intro'] .rb-poster img { object-fit: cover; } }
+.rb-slide[data-rb-id='spiel'] .rb-stripe { bottom: 8%; }
+.rb-poster.top ~ .rb-body .rb-race { margin-top: var(--s-4); gap: var(--s-2); }
+.rb-poster.top ~ .rb-body .rb-bar { height: 12px; }
+.rb-or .rb-k2 { background: var(--c-ink); color: var(--c-on-ink); }
+.rb-body p.rb-type { display: inline-block; margin: 0 var(--s-2); padding: var(--s-2) var(--s-4); background: var(--c-ink); color: var(--c-accent); border: 3px solid var(--c-accent); outline: 4px solid var(--c-ink); font: italic 600 clamp(30px, 9vw, 44px)/1 var(--f-display); text-transform: uppercase; letter-spacing: 0.02em; transform: rotate(-4deg); animation: rb-type 0.45s var(--ease) 0.5s both; }
+.rb-body p.rb-type + .fine { margin-top: var(--s-5); }
+.rb-slide[data-rb-id='fan'] .rb-label { margin-bottom: var(--s-3); }
+@keyframes rb-type { 0% { opacity: 0; transform: rotate(-4deg) scale(2); } 100% { opacity: 1; transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .rb-body p.rb-type { animation: none; } }
+@media (max-height: 640px) {
+  .rb-slide[data-rb-id='intro'] .rb-poster img { object-position: 38% 45%; }
+  .rb-slide[data-rb-id='heimtore'] .rb-body { margin-top: var(--s-3); }
+  .rb-slide[data-rb-id='heimtore'] .rb-goals { margin: var(--s-2) 0; gap: 2px; }
+  .rb-slide[data-rb-id='heimtore'] .rb-big.xl { font-size: var(--fs-kick); }
+  .rb-low .rb-rows { margin-top: var(--s-2); }
+  .rb-low .rb-rows div { padding: 6px 0; }
+  .rb-body:has(> .rb-low) .rb-big.xxl { font-size: 96px; }
+  .rb-low .rb-marks i, .rb-low .rb-marks:not(.rb-seen) i { height: 40px; }
+  .rb-poster.top ~ .rb-body .rb-bar { height: 6px; }
+}

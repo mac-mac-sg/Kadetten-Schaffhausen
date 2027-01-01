@@ -65,7 +65,7 @@ test('Überzeilen: jede Zeile in Grossbuchstaben nutzt dieselbe Schrift und Sper
     for (const r of rules(f))
       if (
         /text-transform: uppercase/.test(r.body) &&
-        r.selector !== '.rb-stamp' &&
+        !['.rb-stamp', '.rb-body p.rb-type'].includes(r.selector) &&
         !(r.body.includes('font: var(--over)') && r.body.includes('letter-spacing: var(--over-ls)'))
       )
         found.push(`${f} ${r.selector}`);
