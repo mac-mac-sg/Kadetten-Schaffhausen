@@ -50,6 +50,7 @@ const fold = text =>
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ð/g, 'd')
     .replace(/&[a-z#0-9]+;/g, ' ');
 /** Suchtext eines Beitrags (Titel und Anriss), klein und ohne Akzente. */
 export const searchText = story => fold(story?.title + ' ' + story?.text);

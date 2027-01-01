@@ -329,6 +329,262 @@ test('Darstellung und Filter-Chips', async () => {
   await page.close();
 });
 
+test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabelle ohne Wischen', async () => {
+  for (const name of [null, 'Pfadi Winterthur', 'SG BBM Bietigheim', 'HC Kriens-Luzern']) {
+    const games = data.games.map(g => (name && g.id === '508342' ? {...g, away: name} : g));
+    const page = await open('/spiel/508342', {games});
+    await page.setViewportSize({width: 320, height: 700});
+    await page.evaluate(() => document.fonts.ready);
+    const found = await page.evaluate(() => {
+      const box = node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect();
+      };
+      const problems = [];
+      for (const team of document.querySelectorAll('.band .team')) {
+        const text = box([...team.childNodes].find(n => n.nodeType === 3 && n.data.trim())),
+          cell = team.getBoundingClientRect();
+        if (text.left < cell.left - 1 || text.right > cell.right + 1) problems.push('Name ragt hinaus: ' + team.textContent.trim());
+        if (getComputedStyle(team).hyphens !== 'manual') problems.push('Name mit Silbentrennung');
+      }
+      for (const row of document.querySelectorAll('.cmp.skala')) {
+        const label = row.querySelector('.bar > span'),
+          mark = label.querySelector('.nb');
+        if (box(row.lastElementChild).right > row.getBoundingClientRect().right + 1) problems.push('Zahl im Rand: ' + label.textContent);
+        if (mark && mark.querySelector('.rule').getBoundingClientRect().top > box(mark.firstChild).bottom)
+          problems.push('«?» allein: ' + label.textContent);
+      }
+      for (const table of document.querySelectorAll('.tbl-scroll'))
+        if (table.scrollWidth > table.clientWidth) problems.push('Tabelle breiter als die Karte');
+      return {problems, rows: document.querySelectorAll('.cmp.skala').length, tables: document.querySelectorAll('.tbl-scroll').length};
+    });
+    assert.deepEqual(found.problems, [], name || 'Wacker Thun');
+    if (!name) assert.ok(found.rows > 5 && found.tables, 'Teamvergleich und Spielertabelle sind da');
+    await page.close();
+  }
+});
+
+test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Flucht, Legende getrennt von den Spielinfos', async () => {
+  let page = await open('/');
+  assert.equal(await page.title(), 'Start · Kadetten');
+  await page.setViewportSize({width: 320, height: 700});
+  const cut = await page.locator('.hs-r small').evaluate(el => el.scrollWidth - el.clientWidth);
+  assert.ok(cut <= 0, 'Letzter Match: Angaben bei 320 px nicht gekürzt');
+  await page.close();
+
+  page = await open('/spiel/' + CHAMBERY);
+  const left = await page
+    .locator('[aria-labelledby="g-lage"] .rl .t')
+    .evaluateAll(list => list.map(el => Math.round(el.getBoundingClientRect().left)));
+  assert.equal(left.length, 2);
+  assert.equal(left[0], left[1], 'Ausgangslage: Namen in einer Flucht');
+  await page.close();
+
+  page = await open('/spiel/508342');
+  assert.equal(await page.locator('.band .pill').first().textContent(), 'Sieg');
+  await page.locator('.tbl-legend').waitFor(); // Der Spielbericht wird nachgeladen
+  const notes = await page.locator('[aria-labelledby="g-spieler"] p.fine').allTextContents();
+  assert.match(notes[0], /Tore\/W = Tore\/Würfe/);
+  assert.doesNotMatch(notes[0], /Zuschauer|Schiedsrichter|Quelle/);
+  assert.match(notes[1], /^618 Zuschauer · Schiedsrichter: /);
+  assert.match(notes[2], /^Quelle: /);
+  await page.close();
+
+  // Gleichstand: überall «Unentschieden», und die Marke passt auch bei 320 px in die Karte
+  const last = data.games.filter(g => g.score && g.date < '2026-11-19').sort((a, b) => b.date.localeCompare(a.date))[0];
+  page = await open('/', {games: data.games.map(g => (g.id === last.id ? {...g, score: [30, 30]} : g))});
+  await page.setViewportSize({width: 320, height: 700});
+  const tag = page.locator('[aria-labelledby="j-last"] .tag-ink, .tag-ink.sm').first();
+  assert.equal(await tag.textContent(), 'Unentschieden');
+  assert.ok(await tag.evaluate(el => el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await page.goto(origin + '/#/spiel/' + last.id);
+  await page.waitForSelector('.band .score');
+  assert.equal(await page.locator('.band .pill').first().textContent(), 'Unentschieden');
+  await page.close();
+});
+
+test('Spielerwahl: Ein Fehler beim Speichern bleibt sichtbar, danach Quittung mit Namen und Ergebnis mit Sieger', async () => {
+  const names = ['Nikos Sarlos', 'Frederik Tilsted', 'Dimitrij Küttel', 'Patrik Martinovic', 'Luka Maros', 'Josip Perić', 'Lucas Meister'];
+  const candidates = names.map((name, i) => ({id: String(i + 1), name, goals: 8 - i}));
+  const status = {open: true, opensAt: NOW - 1e6, closesAt: NOW.getTime() + 3e6, candidates, total: 0, counts: {}};
+  let answer = 'offline',
+    posts = 0;
+  const page = await open('/');
+  await page.context().route('**/api/app/votes/**', route => {
+    const headers = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'};
+    if (route.request().method() === 'OPTIONS') return route.fulfill({status: 204, headers});
+    if (route.request().method() !== 'POST') return route.fulfill({json: status, headers});
+    posts++;
+    if (answer === 'offline') return route.abort();
+    if (answer === 'voll') return route.fulfill({status: 503, json: {error: 'Die Fan-Wahl ist gerade nicht erreichbar.'}, headers});
+    return route.fulfill({json: {ok: true, voted: '4'}, headers});
+  });
+  await page.setViewportSize({width: 320, height: 568});
+  await page.goto(origin + '/#/spiel/508342/wahl');
+  await page.locator('.vote-rest summary').click();
+  const pick = page.locator('.vote-player', {hasText: 'Martinovic'});
+  await pick.evaluate(el => el.scrollIntoView({block: 'center'}));
+  await pick.click();
+  const before = await page.evaluate(() => scrollY);
+  assert.ok(before > 0);
+  for (const [mode, text] of [
+    ['offline', /^Keine Verbindung\. Deine Stimme ist noch nicht bestätigt/],
+    ['voll', /^Die Fan-Wahl ist gerade nicht erreichbar/]
+  ]) {
+    answer = mode;
+    await page.locator('[data-vote-confirm]').click();
+    await page.locator('.vote-error', {hasText: text}).waitFor();
+    await page.waitForTimeout(300); // Der Stand der Wahl wird im Hintergrund neu geladen
+    const seen = await page.evaluate(() => {
+      const box = document.querySelector('.vote-error').getBoundingClientRect(),
+        nav = document.querySelector('.nav').getBoundingClientRect();
+      return {inView: box.top >= 0 && box.bottom <= nav.top, open: document.querySelector('.vote-rest').open, y: scrollY};
+    });
+    assert.ok(seen.inView, mode + ': Meldung im sichtbaren Bereich');
+    assert.ok(seen.open, mode + ': Liste bleibt offen');
+    assert.ok(Math.abs(seen.y - before) <= 2, `${mode}: Seite springt nicht (${before} → ${seen.y})`);
+    assert.equal(await page.locator('.vote-player.selected').count(), 1, mode + ': Auswahl bleibt');
+  }
+  answer = 'ok';
+  await page.locator('[data-vote-confirm]').click();
+  await page.locator('.vote-done').waitFor();
+  assert.match(await page.locator('.vote-done').textContent(), /Deine Stimme ist gespeichert.*Martinovic/);
+  assert.equal(await page.getByText('gespeichert').count(), 1, 'Bestätigung steht nur einmal da');
+  assert.equal(posts, 3);
+  assert.deepEqual(page.errors, []);
+
+  Object.assign(status, {open: false, total: 10, counts: {1: 6, 4: 4}});
+  await page.reload();
+  await page.locator('.vote .won').waitFor();
+  assert.equal(await page.locator('#g-vote').textContent(), 'Das Ergebnis');
+  assert.match(await page.locator('.vote .won').textContent(), /Nikos Sarlos\s*Spieler des Matchs/);
+  assert.match(await page.locator('.vote .mine').textContent(), /Martinovic\s*Deine Stimme/);
+  const inset = await page.evaluate(
+    () =>
+      document.querySelector('.vote .won .t').getBoundingClientRect().left -
+      document.querySelector('.card.vote').getBoundingClientRect().left
+  );
+  assert.ok(inset >= 16, 'Namen stehen nicht am Kartenrand');
+  const gap = await page.evaluate(
+    () =>
+      document.querySelector('.card.vote').getBoundingClientRect().right -
+      document.querySelector('.vote .mine').getBoundingClientRect().right
+  );
+  assert.ok(gap <= 2, 'Eigene Zeile reicht bis zum Kartenrand: ' + gap);
+  await page.close();
+});
+
+test('Kader, Spielerwahl und Tabelle auf schmalen Handys: Namen ganz, Saisonkurve lesbar, Filter gross genug', async () => {
+  // Wörter, die auf mehr als einer Zeile stehen (ohne Trennstelle am Bindestrich)
+  const broken = (page, selector) =>
+    page.locator(selector).evaluateAll(list =>
+      list.flatMap(el => {
+        const out = [],
+          walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node; (node = walk.nextNode()); )
+          for (const m of node.data.matchAll(/[\p{L}.']+/gu)) {
+            const range = document.createRange();
+            range.setStart(node, m.index);
+            range.setEnd(node, m.index + m[0].length);
+            if (new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))).size > 1) out.push(m[0]);
+          }
+        return out;
+      })
+    );
+  const names = [
+    'Nikos Sarlos',
+    'Frederik Tilsted',
+    'Odinn Ríkharðsson',
+    'Patrik Martinovic',
+    'Mathieu Seravalli',
+    'Ariel Pietrasik',
+    'Zoran Markovic'
+  ];
+  const status = {
+    open: true,
+    closesAt: null,
+    candidates: names.map((name, i) => ({id: String(i + 1), name, goals: 9 - i})),
+    total: 0,
+    counts: {}
+  };
+  const page = await open('/team');
+  await page.context().route('**/api/app/votes/**', route => route.fulfill({json: status, headers: {'access-control-allow-origin': '*'}}));
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({width, height: 740});
+    await page.goto(origin + '/#/team');
+    await page.locator('.pc').first().waitFor();
+    assert.deepEqual(await broken(page, '.pc .nm'), [], `Kader bei ${width} px`);
+    await page.goto(origin + '/#/spiel/508342/wahl');
+    await page.locator('.vote-player').first().waitFor();
+    await page.locator('.vote-rest').evaluate(el => (el.open = true));
+    assert.deepEqual(await broken(page, '.vote-player .t'), [], `Spielerwahl bei ${width} px`);
+    await page.goto(origin + '/#/saison/tabellen');
+    await page.locator('.season + .chart-axis').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const r = await page.evaluate(() => {
+      const box = el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        },
+        [start, middle, end] = [...document.querySelectorAll('.season + .chart-axis > span')].map(box),
+        apart = (a, b) => a.right + 4 <= b.left || b.right + 4 <= a.left || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+      return {
+        axis: apart(start, middle) && apart(middle, end),
+        gap:
+          document.querySelector('.facts3 + .fine').getBoundingClientRect().top -
+          document.querySelector('.facts3').getBoundingClientRect().bottom,
+        chip: Math.min(...[...document.querySelectorAll('.chip')].map(c => c.getBoundingClientRect().height)),
+        diff: [...document.querySelectorAll('.tbl-real td.d')].map(td => td.textContent).join(' ')
+      };
+    });
+    assert.ok(r.axis, `Saisonkurve bei ${width} px: Beschriftungen getrennt`);
+    assert.ok(r.gap >= 12, 'Abstand unter den Kennzahlen');
+    assert.ok(r.chip >= 44, 'Filter mindestens 44 px');
+    assert.match(r.diff, /−\d/);
+    assert.doesNotMatch(r.diff, /-\d/);
+  }
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Laute Momente: Sieg als Plakat, Niederlage ruhig, Startseite leuchtet nach dem Sieg, Karten auf dunkler Bühne', async () => {
+  const last = data.games.filter(g => g.score && g.date < '2026-11-19').sort((a, b) => b.date.localeCompare(a.date))[0];
+  const evening = new Date(Date.parse(last.date + 'T20:45:00+02:00'));
+  let page = await open('/', {now: evening});
+  assert.match(await page.locator('.ev.win').textContent(), /Eben beendet[\s\S]*Sieg!/);
+  assert.equal(await page.locator('.ev').count(), 1, 'nur ein lauter Platz');
+  await page.locator('.ev.win .ev-b').click();
+  await page.waitForSelector('.rb-slide');
+  assert.ok(await page.locator('.rb.rb-or').count(), 'Sieg beginnt orange');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+
+  page = await open('/spiel/508342/kurz', {games: data.games.map(g => (g.id === '508342' ? {...g, score: [28, 35]} : g))});
+  await page.waitForSelector('.rb-slide');
+  assert.ok(await page.locator('.rb.rb-bk').count(), 'Niederlage beginnt dunkel');
+  assert.equal(await page.locator('.rb-burst, .rb-confetti, .rb-stamp, .rb-poster').count(), 0, 'ohne Schmuck');
+  await page.close();
+
+  page = await open('/ich');
+  await page.getByText('Karten abholen').first().click();
+  await page.locator('.fan.stage').waitFor();
+  assert.equal(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(20, 20, 21)', 'dunkle Bühne');
+  const frames = await page
+    .locator('.fan-c')
+    .evaluateAll(list => list.map(el => ((el.className = el.className.replace(/r-\w+/, 'r-legende')), getComputedStyle(el).boxShadow)));
+  assert.ok(
+    frames.every(f => f === 'none'),
+    'verdeckte Legenden verraten sich nicht'
+  );
+  await page.locator('a.btn.pri').click();
+  await page.waitForFunction(() => getComputedStyle(document.body).backgroundColor !== 'rgb(20, 20, 21)');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {
   const page = await open('/team/10');
   await page.click('[data-favourite="10"]');
@@ -386,7 +642,8 @@ test('Sammelkarten: abholen, Fächer aufdecken und wischen, Kartenansicht', asyn
   await page.click('[data-reveal-all]');
   await page.waitForFunction(n => document.querySelectorAll('.fan-c.is-open').length === n, count);
   const before = await page.locator('.fan-c.is-top').getAttribute('data-reveal');
-  const box = await page.locator('.fan').boundingBox();
+  // In einem Schritt messen: boundingBox() liefert nichts, wenn die Seite dazwischen neu gezeichnet wird.
+  const box = await page.evaluate(() => document.querySelector('.fan').getBoundingClientRect().toJSON());
   await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, {steps: 6});
@@ -474,6 +731,100 @@ const BERICHT = Object.values(JSON.parse(fs.readFileSync('src/kadetten/data/game
   r => String(r.gameId) === '508363'
 );
 BERICHT.teams[0].players.find(p => p.name.startsWith('RÍKHARÐSSON')).number = 6;
+
+test('Gestaltung aus einem Guss: breite Knöpfe bündig mit den Karten, Titel im Kopfband frei von Knöpfen', async () => {
+  for (const [hash, area] of [
+    ['/ich', 'Mein Bereich'],
+    ['/verein', 'Verein'],
+    ['/team/vergleich', 'Spielervergleich'],
+    ['/team/6', null],
+    ['/warenkorb', 'Warenkorb'],
+    ['/quiz', 'Quiz der Woche']
+  ]) {
+    const page = await open(hash);
+    for (const width of [320, 390]) {
+      await page.setViewportSize({width, height: 844});
+      const r = await page.evaluate(() => {
+        const box = el => el.getBoundingClientRect();
+        const wide = [...document.querySelectorAll('.btn.wide')].map(el => {
+          const outer = box(el.parentElement.closest('.card, .sec') || el.parentElement),
+            b = box(el),
+            pad = parseFloat(getComputedStyle(el.parentElement.closest('.card, .sec')).paddingLeft);
+          return [Math.round(b.left - outer.left - pad), Math.round(outer.right - pad - b.right)];
+        });
+        const title = document.querySelector('.band-t');
+        let hit = false;
+        if (title) {
+          const range = document.createRange();
+          range.selectNodeContents(title);
+          const t = range.getBoundingClientRect(),
+            cap = t.top + t.height * 0.24; // Oberkante der Grossbuchstaben
+          hit = [...document.querySelectorAll('.band .icb, .band .back')].some(
+            k => box(k).bottom > cap + 1 && box(k).right > t.left && box(k).left < t.right
+          );
+        }
+        return {title: title?.textContent, wide, hit, over: document.documentElement.scrollWidth - innerWidth};
+      });
+      if (area) assert.equal(r.title, area, hash);
+      assert.ok(!r.hit, `${hash} bei ${width} px: Titel stösst an einen Knopf`);
+      assert.ok(r.over <= 0, `${hash} bei ${width} px: Seite zu breit`);
+      for (const [left, right] of r.wide)
+        assert.equal(left, right, `${hash} bei ${width} px: breiter Knopf links ${left}, rechts ${right}`);
+    }
+    await page.close();
+  }
+});
+
+test('Grosse Zahlen stehen überall kursiv in Barlow', async () => {
+  const page = await open('/quiz');
+  for (let i = 0; i < 3; i++) {
+    await page.waitForSelector('[data-quiz]');
+    await page.locator('[data-quiz]').first().click();
+  }
+  await page.waitForSelector('.quiz-card.result');
+  const falsch = [];
+  let geprueft = 0;
+  for (const hash of [
+    '/',
+    '/saison',
+    '/statistik',
+    '/team',
+    '/team/6',
+    '/team/vergleich',
+    '/verein',
+    '/verein/titel',
+    '/verein/geschichte',
+    '/quiz',
+    '/ich',
+    '/sammlung',
+    '/shop',
+    '/warenkorb'
+  ]) {
+    await page.goto(page.url().split('#')[0] + '#' + hash);
+    await page.waitForSelector('main, .rb');
+    await page.waitForTimeout(150);
+    const r = await page.evaluate(() => {
+      const walk = document.createTreeWalker(document.querySelector('#app') || document.body, NodeFilter.SHOW_TEXT),
+        out = {n: 0, bad: []};
+      while (walk.nextNode()) {
+        const text = walk.currentNode.textContent.trim(),
+          el = walk.currentNode.parentElement,
+          css = getComputedStyle(el);
+        if (!/^[+–-]?\d[\d.:/’' ]*%?$/.test(text) || parseFloat(css.fontSize) < 22 || !el.getClientRects().length) continue;
+        out.n++;
+        if (css.fontStyle !== 'italic' || !css.fontFamily.includes('Barlow'))
+          out.bad.push(`${el.tagName.toLowerCase()}.${el.className} «${text}»`);
+      }
+      return out;
+    });
+    geprueft += r.n;
+    falsch.push(...r.bad.map(b => `${hash} ${b}`));
+  }
+  assert.ok(geprueft >= 10, `nur ${geprueft} Zahlen gefunden`);
+  assert.deepEqual(falsch, []);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
 
 test('Rückblick auf der Startseite: Auftakt einmal, «Später», leuchtender Platz gleich hoch, nach dem Ansehen kurzer Link', async () => {
   const spiel = (id, date, away, score) => ({
@@ -603,7 +954,7 @@ for (const [name, wait] of [
     const erste = await page.evaluate(() => window.karten);
     assert.equal(erste.filter(k => k.bewegt).length, 1, 'einmal eingeblendet');
     assert.equal(new Set(erste.map(k => k.look)).size, 1, 'kein Wechsel des Hintergrunds: ' + JSON.stringify(erste));
-    if (wait < 1000) assert.equal(erste[0].look, 'rb-ph', 'mit Spielerfoto');
+    if (wait < 1000) assert.equal(await page.locator('.rb-poster.bottom img').count(), 1, 'Siegerkarte mit Spielerfoto');
     assert.deepEqual(page.errors, []);
     await page.close();
   });

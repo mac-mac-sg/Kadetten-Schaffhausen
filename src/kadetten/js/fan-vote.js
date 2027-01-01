@@ -35,7 +35,10 @@ function remember(id, player, s = storage()) {
   } catch {}
 }
 
-export function createVotes({origin = '', fetchImpl = globalThis.fetch} = {}) {
+/** Ohne Antwort bricht die Stimmabgabe ab. Nochmals senden ist sicher: Pro Gerät zählt eine Stimme. */
+const VOTE_TIMEOUT = 15000;
+
+export function createVotes({origin = '', fetchImpl = globalThis.fetch, timeout = VOTE_TIMEOUT} = {}) {
   const url = id => origin + '/api/app/votes/' + encodeURIComponent(id);
   return {
     async status(id) {
@@ -46,6 +49,7 @@ export function createVotes({origin = '', fetchImpl = globalThis.fetch} = {}) {
     async vote(id, player) {
       const r = await fetchImpl(url(id), {
         method: 'POST',
+        signal: globalThis.AbortSignal?.timeout?.(timeout),
         credentials: 'omit',
         mode: origin ? 'cors' : 'same-origin',
         cache: 'no-store',

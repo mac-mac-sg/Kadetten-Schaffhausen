@@ -9,7 +9,9 @@ Stand: 12. November 2026. Konzept und Umsetzung der Fan-Wahl in der Kadetten App
 | Vor Anpfiff | nichts zu wählen; die Wahlseite sagt «öffnet mit dem Anpfiff» |
 | Live | Karte «Wähle den Spieler des Matchs» auf der Titelseite, im Ticker und in der Statistik, sobald die Live-Quelle die Spieler der Kadetten meldet. Wahlseite mit Vorschlägen nach den Live-Werten; Stimme abgeben, eine pro Gerät. Kein Zwischenstand. |
 | Schlusspfiff | Die Wahl schliesst, sobald die Live-Quelle das Spiel nicht mehr als laufend meldet (spätestens 3 Stunden nach dem geplanten Anpfiff oder mit dem bestätigten Resultat im Datenstand). |
-| Ergebnis | nach dem Schlusspfiff auf der Spielseite: Anteile je Spieler, eigene Stimme markiert |
+| Fehler beim Speichern | Meldung direkt über dem Knopf «Nochmals versuchen»; Auswahl, Liste und Scrollposition bleiben. Nochmals senden ist sicher, pro Gerät zählt eine Stimme |
+| Nach der Stimme | Quittung mit dem gewählten Spieler |
+| Ergebnis | nach dem Schlusspfiff auf der Spielseite: Anteile je Spieler, Sieger orange mit Marke «Spieler des Matchs», eigene Stimme markiert |
 
 ## Wahlseite (Variante C)
 

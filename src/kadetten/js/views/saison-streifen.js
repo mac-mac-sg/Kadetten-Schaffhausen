@@ -11,7 +11,7 @@ const W = 326,
   BASE = 52,
   EDGE = 8, // Rand links und rechts, damit die schrägen Streifen nicht abgeschnitten werden
   MAX_DIFF = 16;
-const WORD = {S: 'Sieg', U: 'Remis', N: 'Niederlage'};
+const WORD = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
 const near = n => Number(n.toFixed(1));
 
 /** Liga, Mobiliar-Cup und Europacup; Testspiele und Vorbereitungsturniere (Falkencup) zählen nicht. */

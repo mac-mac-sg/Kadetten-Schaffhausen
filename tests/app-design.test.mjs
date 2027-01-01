@@ -10,7 +10,7 @@ import {setLogos, nav, venueShort, LOGO, tipCard} from '../src/kadetten/js/views
 import {renderJetzt, renderNews} from '../src/kadetten/js/views/jetzt.js';
 import {renderSpiel} from '../src/kadetten/js/views/spiel.js';
 import {renderSaison} from '../src/kadetten/js/views/saison.js';
-import {renderTeam, renderSpieler} from '../src/kadetten/js/views/team.js';
+import {renderTeam, renderSpieler, renderVergleich} from '../src/kadetten/js/views/team.js';
 import {renderVerein} from '../src/kadetten/js/views/verein.js';
 import {renderIch} from '../src/kadetten/js/views/ich.js';
 import {renderMein, renderSammlung, renderKarte, renderNeu} from '../src/kadetten/js/views/sammlung.js';
@@ -27,6 +27,7 @@ const VIEWS = {
   tabellen: renderSaison,
   statistik: renderSaison,
   team: renderTeam,
+  vergleich: renderVergleich,
   spieler: renderSpieler,
   verein: renderVerein,
   ich: renderIch,
@@ -141,7 +142,9 @@ test('Dunkle Karten: hellere Fläche mit feinem Rand, Listenkarten mit stärkere
   const components = read('src/kadetten/css/components.css'),
     views = read('src/kadetten/css/views.css');
   assert.match(components, /\.card \{[^}]*background: var\(--c-card\); border: 1px solid var\(--c-card-edge\)/);
-  assert.match(views, /\.card\.list \{[^}]*border-color: var\(--c-card-edge-strong\)[^}]*--c-line: var\(--c-line-list, var\(--c-line\)\)/);
+  assert.match(views, /\.card\.list \{[^}]*border-color: var\(--c-card-edge-strong\)[^}]*--c-line: var\(--c-line-list\)/);
+  for (const [mode, t] of Object.entries({hell: light, dunkel: dark}))
+    assert.match(t['c-line-list'] || '', /^#[0-9a-f]{8}$/i, mode + ': Trennlinie der Listenkarten ist definiert');
 });
 
 test('Foto-Aufmacher: Datum steht im schrägen Tintenchip und ist bei jedem Foto lesbar', () => {
@@ -299,7 +302,7 @@ test('Verein nach Skizze: Titelzahlen, 1791-Karte, Hallenfoto und zwei Verweise;
   assert.match(d.querySelector('.roots p').textContent, /noch nicht die des Handballteams/);
   assert.match(d.querySelector('.club-photo img').getAttribute('alt'), /BBC Arena/);
   assert.deepEqual(
-    [...d.querySelectorAll('.plain-list a')].map(a => a.getAttribute('href')),
+    [...d.querySelectorAll('.card.list a')].map(a => a.getAttribute('href')),
     ['#/verein/geschichte', '#/verein/titel']
   );
   assert.equal(d.querySelectorAll('.timeline').length, 0, 'Zeitreise liegt auf der Unterseite');
@@ -341,10 +344,12 @@ test('Spielerseite: Name und Position unter dem Porträt statt über dem Trikot'
   assert.equal(d.querySelector('.big-hero .no').textContent, '10');
 });
 
-test('Unterseiten mit Titel im Kopfband: Einstellungen, Sammlung, Geschichte, Trophäenschrank', () => {
+test('Unterseiten mit Titel im Kopfband: Einstellungen, Sammlung, Verein, Vergleich, Geschichte, Trophäenschrank', () => {
   for (const [hash, title, back] of [
     ['#/ich/einstellungen', 'Einstellungen', '#/ich'],
     ['#/sammlung', 'Sammlung', '#/ich'],
+    ['#/verein', 'Verein', '#/team'],
+    ['#/team/vergleich', 'Spielervergleich', '#/team'],
     ['#/verein/geschichte', 'Geschichte', '#/verein'],
     ['#/verein/titel', 'Trophäenschrank', '#/verein']
   ]) {

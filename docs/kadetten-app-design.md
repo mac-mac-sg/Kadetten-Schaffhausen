@@ -1,143 +1,135 @@
-# Kadetten App – Designsprache «Schnitt»
+# Gestaltungsrichtlinie der Kadetten-App – «Schnitt»
 
-Stand: 7. November 2026. Gilt für die neue Kadetten App unter `/v2/` (`src/kadetten/`). Entscheid des Eigentümers: Die App ist reine Kadetten-App (keine Vereinsauswahl), hat vier Tabs und eine eigene, wiedererkennbare Designsprache, die aus Wappen und Trikot kommt. Sie ersetzt sowohl die frühere «Abend»-Oberfläche als auch das [Matchday-Layout](v2-matchday-layout.md). Aufbau der Seiten und Daten: [Spezifikation](kadetten-app.md). Einseitige Kurzfassung für Folgearbeiten: [Brand-Kit](kadetten-brand-kit.md).
+Stand: 31. Dezember 2026. Diese Richtlinie ist die einzige gültige Beschreibung der Gestaltung; sie ersetzt die Fassung vom 7. November 2026 mit ihren Nachträgen und das frühere Brand-Kit. Massgebend im Code: `src/kadetten/css/tokens.css` (Werte) und `src/kadetten/css` (Bausteine). Aufbau und Daten der Seiten: [Spezifikation](kadetten-app.md).
 
-## Idee
+## 1. Die Idee in einem Satz
 
-Vier Merkmale, die nur die Kadetten haben und in jedem Tab wiederkehren:
+Die App sieht aus wie das Trikot: Kadettenorange, ein einziger schräger Schnitt und grosse Rückennummern auf ruhigem Grund.
+
+Vier Merkmale tragen sie auf jeder Seite:
 
 | Merkmal | Herkunft | Einsatz |
 |---|---|---|
-| **Wappen-Anschnitt** | das grosse K im Wappen | als Tonwert (Wappen mit 20 % Deckkraft, Sterne und Rahmenlinie ausserhalb des Ausschnitts) im Kopfband jeder Seite |
-| **Schnitt, 8°** | die schräge «1791»-Platte im Wappen | Unterkante der Kopfbänder und Bilder, Knöpfe, Chips, Etiketten, Formkürzel, Tab-Marker, Abschnittsmarker, kursive Ziffern |
-| **Streifen** | die schwarzen Diagonalstreifen auf dem Trikot | schmales Band an der Schnittkante der Kopfbänder, Rand der eigenen Zeile (nächstes Spiel, Kadetten in der Tabelle), Live-Kante der Spielkarte; nie als Fläche |
-| **Rückennummer** | die Nummern auf dem Trikot | Zahlen sind Grafik: Anpfiffzeit, Spielstand, Rang, Punkte, Resultate, Minuten im Ticker, Spielernummern. Barlow Condensed kursiv |
+| **Schnitt, 8°** | die schräge «1791»-Platte im Wappen | Kopfband, Bilder, Knöpfe, Chips, Marken, Marker, kursive Ziffern. Es gibt keinen zweiten Winkel |
+| **Rückennummer** | die Nummern auf dem Trikot | Zahlen sind Grafik: gross, kursiv, Barlow Condensed |
+| **Streifen** | die Diagonalstreifen auf dem Trikot | Band an der Schnittkante, Rand der eigenen Zeile, auslaufend in der Ecke einer Hinweis-Kachel; nie als volle Fläche |
+| **Wappen-Anschnitt** | das grosse K im Wappen | als Tonwert im Kopfband jeder Seite |
 
-«1791» bezeichnet die Gründung des Kadettencorps, nicht der Handballmannschaft (siehe [Vereinsseite](club-history.md)). Der Titelzusatz heisst deshalb «Tradition seit 1791».
+## 2. Zwei Lautstärken
 
-## Farben
+Der Grundsatz, an dem sich jede Entscheidung misst: **Der Alltag ist ruhig, der Höhepunkt ist laut.**
 
-Tokens als CSS-Variablen `--c-*` in `src/kadetten/css/tokens.css`; Modus über `data-theme` an der Wurzel, Standard folgt dem System. Hell ist die Grundlage.
+| | Ruhig (Normalfall) | Laut (Ausnahme) |
+|---|---|---|
+| Wo | alle Seiten mit Navigation | Spiel-Story, Rückblick und sein Auftakt, leuchtender Platz auf der Startseite, Aufdecken von Sammelkarten |
+| Wann | immer | nur bei Titeln, Siegen, Rückblicken und Belohnungen |
+| Fläche | Papier oder Graphit, weisse bzw. graue Karten | ganze Fläche in Orange oder Tinte |
+| Erlaubt zusätzlich | – | Strahlen, Konfetti, Stempel mit leichter Drehung, Leuchten, ein Ausrufezeichen («Cupsieger!») |
+| Bewegung | nur Rückmeldung auf Antippen | einmaliger Auftritt, aus bei «Bewegung reduzieren» |
 
-| Token | Hell | Dunkel | Verwendung |
+Eine Niederlage ist nie laut: Sie kommt ohne orange Fläche, Strahlen, Konfetti und Stempel aus. Nie zwei laute Elemente auf einem Bildschirm. Was laut ist, hat ein Ende: Nach dem Ansehen kehrt die Seite in die ruhige Form zurück.
+
+## 3. Farbe
+
+Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite Akzentfarbe**.
+
+| Name | Hell | Dunkel | Verwendung |
 |---|---|---|---|
-| `bg` | `#f6f3ee` (Papier) | `#141415` | Seitenhintergrund |
-| `surface` | `#ffffff` | `#1c1c1e` | Navigation, Blätter, Spielkarte im Band |
-| `card` | wie `surface` | `#232326` | Karten (`.card`); im Dunkeln mit feinem Rand `card-edge` (`#ededed14`), Listenkarten mit `card-edge-strong` (`#ededed26`) und Zeilenlinien `line-list`, ohne Schatten |
-| `surface-2` / `chip` | `#ece8e1` / `#e4dfd6` | `#2a2a2d` / `#2a2a2d` | Kacheln auf Karten, nicht gewählte Knöpfe |
-| `graph-draw` / `graph-loss` | `#6b7179` / `#8f959d` | `#9aa1aa` / `#6b7179` | Unentschieden und Niederlage im Bilanz-Balken (je mindestens 3:1) |
-| `surface-2` | `#ece8e1` | `#262628` | Symbolfelder, ruhige Etiketten |
-| `chip` | `#e4dfd6` | `#262628` | Fläche inaktiver Chips, Segmente, Tipp-Knöpfe |
-| `text` / `text-muted` | `#141415` / `#525252` | `#ededed` / `#b0b0b6` | Text |
-| `accent` | `#ff5d00` | `#ff5d00` | Kadettenorange, **aus dem Wappen gemessen**; Flächen, Auswahl, Siege, Hauptaktion |
-| `on-accent` / `ink` | `#141415` | `#141415` | Tinte auf Orange (Kopfband, Knöpfe) |
-| `accent-text` | `#b23c08` | `#ff8a4d` | Orange als Schrift |
-| `highlight` | Orange 10 % | Orange 12 % | Kadetten-Zeile, nächstes Spiel, eigene Stimme |
-| `loss` | `#141415` | `#3a3a3d` | Form «N» |
-| `live` | `#dc2626` | `#e5484d` | Live-Punkt |
+| Orange `--c-accent` | `#ff5d00` | `#ff5d00` | aus dem Wappen gemessen: Kopfband, Auswahl, Hauptaktion, Siege, Kadetten-Anteil in Grafiken |
+| Tinte `--c-ink` | `#141415` | `#141415` | Schrift auf Orange |
+| Orange als Schrift `--c-accent-text` | `#b23c08` | `#ff8a4d` | Links, Überzeilen, hervorgehobene Zahlen |
+| Grund `--c-bg` | `#f6f3ee` (Papier) | `#141415` | Seitenhintergrund |
+| Karte `--c-card` | `#ffffff` | `#232326` | Karten; hell mit weichem Schatten, dunkel mit feinem Rand |
+| Kachel `--c-surface-2` | `#ece8e1` | `#2a2a2d` | ruhige Flächen auf Karten |
+| Text / Nebentext | `#141415` / `#525252` | `#ededed` / `#b0b0b6` | |
+| Gegenspieler im Feldbild `--c-figure` | `#141415` | `#b0b0b6` | |
+| Live `--c-live` | `#dc2626` | `#e5484d` | nur der Live-Punkt |
 
-Orange ist bewusst `#ff5d00` und nicht mehr das frühere `#ff790e`: Nur so verschmilzt das K des Wappens nahtlos mit dem Kopfband. Kontraste (WCAG, berechnet und in `tests/app-design.test.mjs` geprüft): Text mindestens 7:1; Nebentext und Orange als Schrift mindestens 4,5:1 auf `bg` und `surface`; Tinte auf Orange 5,9:1. Ergebnisse nie nur über Farbe: Form als S/U/N-Kürzel mit Buchstabe.
+- Farben nur über Tokens. Verläufe bleiben innerhalb von Orange (Kopfband, Orangeschein auf Hinweis-Kacheln) oder dienen der Lesbarkeit auf Fotos.
+- Kontrast: Text mindestens 7:1, Nebentext und Orange als Schrift mindestens 4,5:1 (geprüft in `tests/app-design.test.mjs`).
+- Ergebnisse nie nur über Farbe: S, U, N stehen immer als Buchstabe.
 
-## Schrift
+## 4. Schrift
 
-Inter 400/500/600 für Text, Barlow Condensed 600 normal und **kursiv** für Titel und Ziffern. Beide werden mit der App ausgeliefert (SIL OFL, `fonts/`), nichts von Drittservern.
+**Barlow Condensed 600** für Titel und Zahlen, immer kursiv. **Inter 400, 500, 600** für alles andere. Beide werden mitgeliefert (SIL OFL). Andere Stärken gibt es nicht.
 
 | Rolle | Schrift |
 |---|---|
-| Wortmarke Titelseite | Barlow Condensed kursiv 96/0.85, «Schaffhausen» 30 |
-| Kopfband-Titel (Spiele, Tabelle, Kader, Verein, News) | Barlow Condensed kursiv 80/0.9 |
-| Anpfiffzeit, Spielstand | Barlow Condensed kursiv 56–96/0.85 |
-| Abschnittstitel, Seitentitel Unterseiten | Barlow Condensed kursiv 22–34 |
-| Rang, Punkte, Resultate, Minuten | Barlow Condensed kursiv 22–28 |
-| Text, Zeilentitel, Knöpfe | Inter 15 · 400/500/600 |
-| Metadaten, Beschriftungen, Navigation | Inter 12–13 |
+| Titel der Hauptseiten | Barlow 80 |
+| Titel der Unterseiten | Barlow 56 |
+| Abschnittstitel, mit orangem Marker | Barlow 22 |
+| Spielstand, Anpfiff | Barlow 56 bis 96 |
+| Kennzahlen, Rang, Punkte, Preise | Barlow 20 bis 40 |
+| **Überzeile** (`--over`, `--over-ls`) | Inter 600, 12 px, Grossbuchstaben, Sperrung 0,08 em |
+| Zeilentitel, Knöpfe, Text | Inter 15 |
+| Angaben, Beschriftungen | Inter 12 bis 13 |
 
-Alle Zahlen mit Tabellenziffern.
+- Die Überzeile ist die einzige Stelle mit Grossbuchstaben. Sie steht über einem Titel oder Wert («Nächster Match», «Winterpause»), nie allein und nie als Satz. Der Zusatz im Kopfband («Saison 2026/27») bleibt normal geschrieben.
+- Eine Zahl, die für sich steht, ist kursiv in Barlow. Datumsangaben, Spalten mit Nebenwerten und Zahlen im Satz bleiben in Inter.
+- Grössen stehen als `--fs-*` in `tokens.css`.
 
-## Bausteine
+## 5. Raster und Form
+
+- Seitenrand 16 px, Abstand zwischen Abschnitten 24 px, Innenabstand der Karten 16 px, Zwischenräume in Schritten von 4 px (`--s-*`).
+- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung.
+- **Rund** sind nur «Zurück» und Symbolknöpfe im Kopfband sowie Klubwappen.
+- Breite Knöpfe schliessen mit den Karten ab: links und rechts 4 px Luft für die Schräge.
+- Antippziele mindestens 44 px.
+
+## 6. Bausteine
+
+| Baustein | Regel |
+|---|---|
+| **Kopfband** | Auf jeder Seite, mit genau einem Titel. **Hauptseite** (fünf Tabs und News): Zusatz und grosser Titel, kein Zurück. **Unterseite:** «Zurück» mit dem Namen des Ziels, Zusatz, Titel. **Ohne Titel im Band** nur, wo ein Bild oder Spielstand die Hauptrolle hat: Spielerprofil, Artikel, Spielseite |
+| **Abschnitt** | Titel mit orangem Marker, rechts höchstens ein Link. Ausnahme Startseite: Die drei festen Plätze tragen ihre Überzeile in der Karte |
+| **Karte** | weiss bzw. grau, 12 px Radius. Eine Karte, ein Gedanke |
+| **Liste** | **In einer Karte**, wenn sie kurz ist oder Werte zeigt (Spiele, Tabelle, Einstellungen, Verein). **Offen auf dem Grund mit Linien**, wenn man sie liest (News, Regeln, Live-Ticker) |
+| **Aufklappzeile** | Karte mit Pfeil nach unten, 12 px Luft oben und unten, offen wie geschlossen gleich |
+| **Hinweis-Kachel** `.teaser` | Orangeschein, Überzeile, kursive Schlagzeile, Pfeil im schrägen Feld. Führt zu etwas Besonderem, höchstens zwei pro Seite direkt untereinander |
+| **Knopf** | schräg, Text gerade. Orange nur für die Hauptaktion, sonst ruhig. Mindestens 48 px. Plus und Minus ebenfalls schräg |
+| **Umschalter und Filter** | Umschalter orange. Steht darunter ein Filter, ist dessen Auswahl Tinte bzw. Papier, damit nie zwei orange Auswahlen konkurrieren |
+| **Marke** | schräge Form, gerader Text («Sieg», «in 38 Tagen») |
+| **Eigene Zeile** | Kadetten und das nächste Spiel: heller Orangeton und Streifenrand links |
+| **Kennzahl-Kacheln** | erste Kachel orange, die übrigen Tinte und Papier. Unterzeile nur mit echten Daten |
+| **Bild** | untere Kante im Schnitt. Text auf Fotos nur mit dunklem Verlauf |
+| **Wappen** | Schild ohne Sterne (`kadetten-wappen.png`) in der App; mit drei Sternen (`kadetten-logo.png`) nur auf hellem Grund in der Geschichte. Nie einfärben oder drehen, ausser als Tonwert im Kopfband |
+| **Navigation** | fünf Tabs mit Symbol und Wort, aktiv mit orangem Balken |
+
+### Statistik und Spielerwahl im Detail
 
 | Baustein | Beschreibung |
 |---|---|
-| Kopfband `.band` | Orange Fläche, Unterkante um 8° geschnitten (`--cut` = Breite × tan 8°, gilt für jede Breite), Wappen-Anschnitt, Streifenband. Varianten: Titelseite (`band-home`, Wappen links ohne Link, Wortmarke), Hauptseite (Kicker, Titel; Symbolknopf oben rechts nur in «Mein Bereich» zu den Einstellungen; der Verein ist im Kader eine Hinweis-Kachel `.teaser.club-teaser` mit Wappen unter den Filtern; das Wissen ist ein Block in «Mein Bereich»), schmal (`band-slim`, Zurück und Aktion), Spielseite (`band-match`, Spielstand im Band) |
-| Knopf, Chip, Segment, Etikett, Formkürzel | Parallelogramm: Fläche steht in `::before` schräg, Text bleibt aufrecht. Primär Orange mit Tinte, sonst Chip-Fläche. Knöpfe mindestens 48 px, Chips 40 px, Segmente 44 px |
-| Abschnittstitel `.h2` | kursiv, mit schrägem orangem Marker |
-| Navigation | fünf Tabs: Start, Spiele, Tabelle, Kader, Ich (aria-label «Mein Bereich»), alle mit Symbol und Beschriftung; aktiv in `accent-text` mit schrägem Balken am oberen Rand |
-| Spielkarte `.hero` | Karte mit Meta-Zeile (Etikett «in 6 Tagen», Live, Resultat), Wappen, grosse kursive Zeit oder Stand. Im Kopfband der Spielseite ohne eigene Fläche |
-| Nächstes Spiel, Kadetten in der Tabelle | Streifenrand links (`next-wrap`, `tr.me`) auf `highlight` |
-| Bilder | untere Kante um 8° geschnitten (Aufmacher, Vorschaubilder, Porträts, Spielerseite) |
-| Wappen | Eigener Zuschnitt `assets/kadetten-wappen.png` (nur der Schild, ohne Sterne und Rahmenlinie); Sterne nur im vollen Wappen der Geschichte. Eigenes Wappen in Spielkarten ohne Kreis |
-| Datumsblock | Tag als grosse kursive Ziffer, Monat klein; ersetzt in Spielzeilen das Gegnerwappen |
-| Umschalter und Filter | Umschalter (Segmente) sind orange. Steht darunter ein Filter (Chips), ist dessen Auswahl neutral (Tinte bzw. Papier), damit nie zwei orange Auswahlen konkurrieren |
-| Spielerkarte | Porträt (schwarzer Grund der Fotos), geschnittene Unterkante, grosse kursive Nummer in `accent-text`, Name, Position |
 | Spielerwahl | Vorschläge nach Spieldaten als Zeilen (Porträt im Schnitt, Nummer, Begründung als schräges Etikett, schräger Wählen-Knopf, Streifenrand bei Auswahl); weitere Spieler eingeklappt; fester Bestätigungsknopf mit Namen. Live: Karte «Dein Favorit?» mit schrägen Chips. Details: [Spielerwahl](spielerwahl.md) |
 | Statistik der European League | Alle Werte der Matchday-App: Teamvergleich mit Würfen, Fehlwürfen, Wurfquote, Disqualifikationen und technischen Fehlern; Spielerwerte mit Rückennummer, Toptorschützen und Rot (R); Wurfanalyse mit «Wie die Würfe endeten» (Tore, gehalten, Pfosten, daneben, geblockt), Wurfzonen mit Quote, Quote je Halbzeit und den Paraden der Torhüter nach Wurfzone inkl. gehaltener Siebenmeter. Zeilen ohne Werte beider Teams entfallen, nichts wird geschätzt |
 | Spielverlauf (Statistik) | Wie in Matchday je Team eine Kurve der erzielten Tore über die Spielzeit (Kadetten orange und kräftig, Gegner neutral und gestrichelt, damit nie nur die Farbe unterscheidet), Halbzeitmarke, Endpunkte. Legende mit Toren und der Tordifferenz als schräges Etikett; darunter die Tordifferenz als Verlauf. Die Kurve läuft nur bis ans Spielende, wenn die Torfolge vollständig ist |
 | Zeitleiste im Spielverlauf | Tore der Kadetten oben, des Gegners unten auf einer Minutenachse mit Halbzeitlinie, Zeitstrafen als Balken (2 Min.), Auszeiten als Strich; ein Regler (`controllers/zeitleiste.js`, ohne Neuaufbau der Ansicht) wählt den Moment, «Stand nach N Minuten» und die letzten drei Tore folgen |
 | Teamvergleich als Skala | Kadetten immer links in Orange, Gegner rechts; grosse Zahlen aussen (Zusatz wie Quote klein darunter), schräge Spur mit Füllung für den Anteil der Kadetten und schmalem Strich (2 px) als Marke; bei «weniger ist besser» (Fehlwürfe, Strafen, technische Fehler) wird eine ungünstigere Füllung abgeschwächt |
-| Zeitleiste im Ticker | Minute kursiv, schräger Marker, Stand rechts |
-| Schalter | 48 × 28 px, eckig, an = Orange |
 
-## Schriftgrössen, Farben, Marken (Stand 20. November 2026)
-
-- **Schriftgrössen** stehen als Token in `css/tokens.css`: `--fs-micro` 11, `--fs-caption` 12, `--fs-meta` und `--fs-small` 13 (meta für Angaben und Beschriftungen, small für Nebentext), `--fs-body` 15, `--fs-lead` 17, `--fs-title` 20, `--fs-h2` 22, `--fs-h3` 26, `--fs-figure` 28, `--fs-h1` 34, `--fs-xl` 40, `--fs-kick` 56, `--fs-score` 88. Fest geschrieben bleiben nur layoutspezifische Zahlen (Spielstand im Kopfband, Diagramm-Beschriftungen, grosse Zahlen der Geschichten mit `clamp()`); `tests/designsystem.test.mjs` hält das fest.
-- **Farben** nur über Tokens. Überlagerungen der Sammelkarten (Tinte und Akzent mit Alpha) stehen als `--c-ink-*`, `--c-accent-*`, `--c-sheen*` in `tokens.css`; Geschichten nutzen `--band-bg` und `--c-cream`. Erlaubt als Literal sind nur Schwarz und Weiss mit Alpha für Schatten und Masken.
-- **Marken** (`.pill`, `.tag-ink`, `.rb-tag` der Geschichten, `.sk-tag` der Sammelkarten) teilen eine Basis: Die Form steht schräg in `::before` (Farbe über `--fill`), der Text bleibt gerade, wie bei Knöpfen und Chips.
-- **Hinweis-Kachel `.teaser`** (seit 29.12.2026 «Orangeschein» statt schwarz): Kartenfläche mit orangem Licht von oben rechts (`--tile-glow`), auslaufenden Streifen, grosser kursiver Schlagzeile und Pfeil im schrägen orangen Feld. Fanshop, «Neue Karten» und der Bestellhinweis im Shop nutzen das schwächere `--tile-glow-soft`, weil dort Text über dem Schein steht. Das Etikett `.tag-ink` ist hell getönt mit oranger Schrift, im Kopfband durchscheinend hell mit Tinte. Sie führt in Saisonrückblick und Spiel-Story (`views/story.js`, `views/rueckblick.js`); `.rowcard` bleibt die ruhige Listenkachel.
-
-## Kennzahl-Kacheln, Formkurve und Story-Fotokarte (Stand 20. November 2026)
-
-Aus einer Stilvorlage übernommen und in den Schnitt übersetzt (Entwürfe im Design-Canvas «Stil aus der Vorlage»):
-
-- **Kennzahl-Kacheln** (`kpis()` in `views/parts.js`, Klassen `.kz`, `.kz-t`): Spielerwerte als Kacheln mit 8°-Schnitt statt gleicher Zahlenkästen. Die erste Kachel ist orange (Bandverlauf, Tinte als Schrift), die übrigen Tinte (`--c-tile` mit schwachem Orange-Schein) und Papier (`--c-surface-2`). Bei drei Werten geht die erste über die ganze Breite. Eine Unterzeile nur mit echten Daten (zum Beispiel «davon 9 vom 7-m-Punkt»), keine erfundenen Trends.
 - **Formkurve** (`formCurve()` in `views/team.js`, `.fc`): Tore bzw. Paraden der letzten QHL-Spiele als weiche Linie, darunter die Spiele als schräge Knöpfe (`data-ui="formGame:<id>"`). Das gewählte Spiel ist orange markiert und steht ausgeschrieben darunter mit Link zum Spielbericht. Spiele ohne Bericht sind nicht wählbar.
 - **Story-Fotokarte** (`storyShell`, Option `photo`, Klasse `.rb-ph`): Die erste Karte der Spiel-Story zeigt das Bild des besten Werfers stark verwischt, mit feinem Korn (`assets/korn.svg`) und Tinte darüber; Text steht immer auf dunklem Grund. Die Schlagzeile mischt normal und fett, der Wettbewerb steht als schräge Marke im Satz (`storyHeadlineMixed`).
-- Nicht übernommen: Kapseln, Pastellverläufe, Glas auf Fotos, dünne Schrift, Punktziffern.
 
-## Regeln
+## 7. Glas und Bewegung
 
-- Flächen sind ruhig und neutral (Papier, Graphit). Orange gehört dem Kopfband, der Auswahl, den Siegen, der Hauptaktion und dem Kadetten-Anteil in Grafiken.
-- Kein Leuchten, keine farbigen Schatten, keine Verläufe zwischen Farbtönen. Neutrale Verläufe nur zur Lesbarkeit von Text auf Fotos.
-- Der Schnitt ist **eine** Neigung (8°). Keine weiteren Winkel, keine Rundungen an Knöpfen und Chips.
-- Streifen nur als Band oder Rand, höchstens 30 px breit. Im Kopfband feiner und auslaufend (siehe Feinschliff).
-- Normale Schreibweise, keine Versalien mit Sperrung, keine Ausrufezeichen.
-- Bewegung nur mit Bedeutung: Farb- und Flächenwechsel 150 ms, Druck 0,98, eine Kurve `cubic-bezier(.22, 1, .36, 1)`. Siegmoment: die Spielkarte leuchtet einmal kurz orange auf; aus bei «Bewegung reduzieren».
-- Antippziele mindestens 44 px. Die Seiten erzeugen keine `style`-Attribute (Content-Security-Policy `style-src 'self'`); berechnete Breiten laufen über `data-style` und das CSSOM.
+- Milchglas nur über Farbe oder Bild: Spielkarte der Startseite, Navigation, Knöpfe im Kopfband, News-Aufmacher. Nie auf Listen, Tabellen oder Fliesstext, höchstens drei Flächen pro Bildschirm. Ohne Unterstützung und bei «Transparenz reduzieren» gelten deckende Flächen (`css/glass.css`).
+- Eine Kurve (`--ease`) für alle Bewegungen, Farbwechsel 150 ms, Druck 0,98. Längere Bewegungen nur in der lauten Form (Abschnitt 2).
 
-## Feinschliff: weiche Übergänge und gezieltes Glas
+## 8. Sprache
 
-Stand: 11. November 2026. Entscheid des Eigentümers: alle Stufen, dezent, für Hell und Dunkel; die Spielkarte ragt ins Band. Formen (Schnitt, Streifen, Wappen, Rückennummern) bleiben, geändert sind nur Flächen und Kanten. Werte in `tokens.css`, Glas in `css/glass.css`.
+- Die App duzt, auch in Datenschutz und Kasse.
+- Schweizer Rechtschreibung, kurze Sätze, normale Schreibweise. Knöpfe sagen, was passiert («Rückblick ansehen»).
+- Fehlende Werte heissen «–» oder werden erklärt; nichts wird geschätzt oder erfunden.
+- «1791» ist die Gründung des Kadettencorps, nicht der Handballmannschaft. Deshalb «Tradition seit 1791» (siehe [Vereinsseite](club-history.md)).
+- Solange die App inoffiziell ist, sagt sie das unter «Einstellungen» und «Datenschutz».
 
-| Stelle | Umsetzung |
-|---|---|
-| Kopfband | leiser Verlauf mit Lichtfleck (`--band-bg`), Wappenorange in der Mitte; das dunkelste Orange `#f05600` hält Tinte bei 5,3:1 |
-| Streifen im Band | feiner (5 px auf 13 px, 78 % Tinte) und nach links auslaufend (`--stripes-band` mit Maske). Marker und Ränder behalten die harten Streifen (`--stripes`) |
-| Schein | schwaches Orange läuft unter dem Schnitt in den Hintergrund aus (`--band-glow`, am ersten Element nach dem Band) |
-| Karten | Hell: kein sichtbarer Rahmen, weicher Schatten. Dunkel: hellere Fläche (`--c-card`) mit feinem 1-px-Rand und heller Oberkante; Karten aus Zeilen (Spieleliste, Tabelle) mit kräftigerem Rand, ohne Schatten (Entscheid 14.11.2026) |
-| Datum auf Foto-Aufmachern | schräger Tintenchip, helle Schrift (16:1), bei jedem Foto lesbar (Entscheid 14.11.2026) |
-| Wahlknöpfe, Chips | nicht gewählte halbdurchsichtig (`--c-chip-soft`), gewählte wie bisher |
-| Glas | Spielkarte der Titelseite (ragt in allen Zuständen um den ganzen Schnitt plus 6 px ins Band; Selektor `.band-home + .match-score`), Reiterleiste, runde Knöpfe und «Zurück» im Band, News-Aufmacher (weicher Verlauf für die Lesbarkeit, Glas nur im unteren Teil und zum Foto hin auslaufend, damit das Foto auch bei langen Titeln sichtbar bleibt), «?»-Blatt mit unscharfem Hintergrund |
+## 9. Nicht verwenden
 
-Regeln:
-- Glas nur über Farbe oder Bild, nie auf Tabellen, Listen, Ticker, Fliesstext oder Feldbildern. Höchstens drei Glasflächen pro Bildschirm, kein Glas auf Glas.
-- Glas steht in `@supports (backdrop-filter)`. Ohne Unterstützung und bei «Transparenz reduzieren» (`prefers-reduced-transparency`) gelten die deckenden Flächen; dort entfällt auch der Schein.
-- Kontrast im Bild gemessen (390 px, Hell und Dunkel): kleinster Wert 4,8:1 (grauer Text oben in der Spielkarte über durchscheinendem Orange). Deshalb ist das dunkle Kartenglas mit 76 % dichter als in der Skizze.
+Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
 
-## Seiten
+## 10. Prüfen, bevor etwas Neues dazukommt
 
-| Seite | Aufbau |
-|---|---|
-| Titelseite (Tab News) | Kopfband mit Wortmarke, Wappen (→ Verein), «Ich»; nächstes Spiel als Karte mit Countdown-Etikett; je nach Spieltag Live-Stand, Ausgangslage, Tipp oder Endresultat; Aufmacher und Kurzmeldungen; Saisonzeile; letztes Resultat |
-| News | Kopfband, Meldungsliste mit geschnittenen Vorschaubildern |
-| Spiele | Kopfband, Wettbewerbs-Chips, Spiele nach Monat, nächstes Spiel mit Streifenrand |
-| Spielseite | Kopfband mit Zurück, Teilen und Spielstand; Segmente Übersicht, Ticker, Statistik. **Abgeschlossene Spiele (QHL, EHL, Cup, Test) haben nur zwei Reiter:** «Statistik» (Spielverlauf, Teamvergleich, Spielerwerte, Wurfanalyse, Fan-Wahl, Artikel, Tipp-Auswertung, «Ich war in der Halle») und «Rückblick» (ausschliesslich der erzeugte Bericht). Alte Adressen zu Übersicht und Ticker führen zur Statistik; bei Spielen ohne Quellenbericht (Testspiele) sagen beide Reiter ehrlich, dass keine Spielwerte vorliegen; Reiter-Adressen `…/bericht` und `…/rueckblick` |
-| Tabelle | Kopfband (Titel bleibt «Tabelle» auch bei den Spielerwerten), Segmente Tabelle und Spielerwerte, Spielerwerte mit Würfen und Quote (Tore/Würfe) aus den Spielberichten, Chips QHL und European League, Kadetten mit Streifenrand |
-| Kader | Kopfband, Positions-Chips (Alle, Spieler, Staff), Hinweis-Kachel «Der Verein» (Seit 1791, Geschichte, Titel, Heimhalle), ein Raster mit zwei Spalten nach Rückennummer |
-| Spieler | schmales Band, Porträt mit grosser Nummer, Name und Position darunter (nie über dem Trikot), Saisonwerte, Form, Steckbrief |
-| Verein | Kopfband, Titel als grosse Zahlen (ohne Karte), «1791»-Karte mit Streifenrand, Hallenfoto mit Schnitt, zwei Verweise: Geschichte (`#/verein/geschichte`, Zeitreise und Heimhalle) und Trophäenschrank (`#/verein/titel`, Titel und Jahre) |
-| Wissen | schmales Kopfband mit Zurück und Titel (`band-sub`, Zurück führt zu «Mein Bereich»; Eintritt über den Block «Wissen» in «Mein Bereich»), drei Kapitel als Reiter (Regeln, Aufstellungen, Positionen); Regeln als Gruppen mit Zeilen, Aufstellungen (Umschalter Abwehr/Angriff) und Positionen als Raster von Mini-Feldbildern, ein Tipp öffnet das Detail; Artikel mit Feldbild, Kurzfassung, «In der App» und «Dazu passt». Adressen `#/wissen[/kapitel[/artikel]]`, siehe `docs/wissensbereich.md` |
-| Ich, Geschichte, Trophäenschrank, Spielerwahl | Kopfband mit Zurück und Titel (`band-sub`) |
-| Alle Unterseiten | Zurück als Pille im Band; Streifenband liegt unter den Knöpfen, nie dahinter |
+1. Gibt es dafür schon einen Baustein? Dann diesen verwenden.
+2. Ist es Alltag oder Höhepunkt? Danach richtet sich die Lautstärke.
+3. Stimmt es hell und dunkel, bei 320 und 390 px?
+4. Sind die Tests grün? `tests/designsystem.test.mjs` prüft Farben, Schriftgrössen, Stärken, Radien und Überzeilen, `scripts/browser-test.mjs` die Knopfbreiten und das Kopfband.
 
-## Quelle
-
-Entwürfe im privaten Design-Canvas «Kadetten App – Titelbereich» (Runde 2, Stand 7. November 2026: Übersichtsblatt «Designsprache Schnitt», Titelseite hell und dunkel, Spiele, Tabelle, Kader, Spiel-Detail, News, Verein). Massgebend sind dieses Dokument und `src/kadetten/css`.
+Seiten erzeugen keine `style`-Attribute (Content-Security-Policy); berechnete Breiten laufen über `data-style`. Entwürfe liegen im privaten Design-Canvas des Eigentümers.

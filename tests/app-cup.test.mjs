@@ -205,7 +205,7 @@ test('Cupfinal: Titelseite, Spiel-Story, Teilen-Bild und Spielplan nennen den Cu
   const d = parseHTML(
     `<html><body>${renderJetzt({state: {data: {games, tables: {}, stories: []}, live: {finished: {...final}}}, now, load: () => ({status: 'loading'}), api: {}, ui: {}})}</body></html>`
   ).document;
-  assert.match(d.querySelector('#j-last').closest('section').textContent, /Eben beendet · Sieg[\s\S]*42:26[\s\S]*Cupfinal/);
+  assert.match(d.querySelector('#j-last').closest('section').textContent, /Eben beendet[\s\S]*42:26[\s\S]*Cupsieger![\s\S]*Cupfinal/);
   assert.doesNotMatch(d.body.textContent, /Mobiliar-Cup M/);
   assert.equal(storyHeadline(final), 'Der Cupsieg in Kriens');
   assert.equal(storyHeadline({...final, score: [26, 42]}), 'Die Niederlage im Cupfinal');

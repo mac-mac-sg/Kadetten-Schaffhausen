@@ -1,5 +1,5 @@
 // «Jetzt» (Startseite): vier feste Plätze, deren Inhalt sich nach dem Spieltag richtet. Dazu die Spielkarten der Spielseite und die News.
-import {final4FollowUp, competitionName} from '../cup.js';
+import {final4FollowUp, competitionName, winStamp} from '../cup.js';
 import {seasonStrip} from './saison-streifen.js';
 import {html} from '../text.js';
 import {icon} from '../icons.js';
@@ -38,7 +38,6 @@ import {
   listRow,
   storyRow,
   storyImage,
-  RESULT_TEXT,
   tipCard
 } from './parts.js';
 
@@ -82,7 +81,7 @@ export function resultHero(game, now, {link = true, actions = '', celebrate = fa
   return heroCard({
     celebrate,
     meta: metaLine(game, now),
-    pill: result ? RESULT_TEXT[result] : 'Endresultat',
+    pill: result ? RESULT_WORD[result] : 'Endresultat',
     home: game.home,
     away: game.away,
     middle: scoreLine(game.score, `Endresultat ${game.score[0]} zu ${game.score[1]}`),
@@ -238,7 +237,19 @@ function nextPlace({match, next, final4}, state, now) {
 }
 
 const JUST_ENDED = 4 * 3600000; // «Eben beendet» bis vier Stunden nach Anpfiff
-const RESULT_WORD = {S: 'Sieg', U: 'Remis', N: 'Niederlage'};
+const RESULT_WORD = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
+/** Sieg, bis vier Stunden nach Anpfiff: Platz 2 leuchtet. */
+const isFreshWin = ({phase, last}, now) =>
+  Boolean(last) && phase === 'nachspiel' && now - kickoff(last) < JUST_ENDED && outcome(last) === 'S';
+/** Platz 2 nach einem Sieg: ganze Fläche in Orange, Resultat gross, Stempel, Hauptweg ist die Spiel-Story. */
+function winPlace(last, now, place) {
+  const opponent = shortTeam(isOwn(last.home) ? last.away : last.home);
+  return html`<section class="sec hs" aria-labelledby="j-last"><div class="ev win celebrate" data-celebrate="${'start:' + last.id}">
+    <span class="ev-h"><h2 class="ev-k" id="j-last">Letzter Match</h2><span class="ev-n"><i>Eben beendet</i></span></span>
+    <a class="win-r" href="${href.spiel(last.id, 'bericht')}"><span class="win-sc num" aria-label="${`Endresultat ${last.score[0]} zu ${last.score[1]}`}">${last.score[0]}:${last.score[1]}</span><span class="win-st">${winStamp(last)}</span>
+      <span class="win-o">${crest(isOwn(last.home) ? last.away : last.home, 'sm')}<span><b>${'gegen ' + opponent}</b><small>${[dayLabel(last, now), league(last), place].filter(Boolean).join(' · ')}</small></span></span></a>
+    <span class="win-a"><a class="ev-b" href="${href.spiel(last.id, 'kurz')}"><i>Spiel-Story ansehen</i></a><a class="win-l" href="${href.spiel(last.id, 'bericht')}">Spielbericht</a><button class="win-l" type="button" data-share-image="${last.id}">Teilen</button></span></div></section>`;
+}
 /** Platz 2: der letzte Match mit Resultat, immer mit denselben drei Wegen. */
 function lastPlace({phase, last}, now) {
   if (!last) return st('j-last', 'Letzter Match', '', html`<p class="hs-none">In dieser Saison ist noch kein Match gespielt.</p>`);
@@ -253,13 +264,13 @@ function lastPlace({phase, last}, now) {
     .filter(Boolean)
     .join(' · ')}</small></span></a>
     <div class="hs-l"><a href="${href.spiel(last.id, 'bericht')}">Spielbericht</a><a href="${href.spiel(last.id, 'kurz')}">Spiel-Story</a><button type="button" data-share-image="${last.id}">Teilen</button></div>`;
-  const card = st(
+  if (isFreshWin({phase, last}, now)) return winPlace(last, now, place);
+  return st(
     'j-last',
     'Letzter Match',
     result ? html`<span class="tag-ink sm">${fresh ? 'Eben beendet · ' : ''}${RESULT_WORD[result]}</span>` : '',
     body
   );
-  return fresh && result === 'S' ? html`<div class="hs-win celebrate" data-celebrate="${'start:' + last.id}">${card}</div>` : card;
 }
 
 /** Platz 4: immer eine grosse und zwei kleine Meldungen. */
@@ -286,7 +297,7 @@ export function renderJetzt({state, now, ui}) {
   return html`${homeBand()}
     ${nextPlace(model, state, now)}
     ${lastPlace(model, now)}
-    ${recap && recapMarks().seen !== recap.key ? recapPlace(recapInfo) : seasonStrip({games: model.games, tables: data.tables, now, liveId: model.liveId, match: model.match && {...model.match, league: model.match.league || model.next?.league}, pick: ui?.seasonPick, recap})}
+    ${recap && recapMarks().seen !== recap.key && !isFreshWin(model, now) ? recapPlace(recapInfo) : seasonStrip({games: model.games, tables: data.tables, now, liveId: model.liveId, match: model.match && {...model.match, league: model.match.league || model.next?.league}, pick: ui?.seasonPick, recap})}
     ${newsPlace(data)}
     ${
       state.dataError

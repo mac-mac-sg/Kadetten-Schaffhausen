@@ -32,13 +32,20 @@ function skalaZahl(text) {
   return rest.length ? html`${big}<small>${rest.join(' · ')}</small>` : big;
 }
 
+/** Beschriftung mit Erklärung: Das «?» bleibt beim letzten Wort, auch wenn die Beschriftung umbricht. */
+function skalaLabel({label, rule}) {
+  if (!rule) return label;
+  const cut = label.lastIndexOf(' ') + 1;
+  return html`${label.slice(0, cut)}<span class="nb">${label.slice(cut)}${ruleButton(rule)}</span>`;
+}
+
 /** Skalenzeile (Teamvergleich): grosse Zahlen aussen, in der Mitte Beschriftung und Skala; Orange gehört den Kadetten, der Strich markiert den Gegner. */
 function cmpRow(c, ownHome) {
   const own = ownHome ? c.share : 1 - c.share;
   const [ownText, oppText] = ownHome ? [c.homeText, c.awayText] : [c.awayText, c.homeText];
   const better = c.lower ? own <= 0.5 : own >= 0.5;
   return html`<div class="cmp skala num">
-    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${c.label}${c.rule ? ruleButton(c.rule) : ''}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="sk-mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
+    <b class="own">${skalaZahl(ownText)}</b><span class="bar"><span>${skalaLabel(c)}</span><i class="tr" aria-hidden="true"><b class="fi${better ? '' : ' weak'}" data-style="${'width:' + Math.round(own * 100) + '%'}"></b><b class="sk-mk" data-style="${'--p:' + Math.round(own * 100) + '%'}"></b></i></span><b>${skalaZahl(oppText)}</b></div>`;
 }
 
 /** Gleichmässige Kurve durch die Punkte (monotone kubische Interpolation: steigt nie zurück, kein Überschwingen). */
@@ -209,6 +216,18 @@ export const loadReportFor = (load, api, game) =>
     value => (reportComplete(value, game) ? 900000 : 60000)
   );
 
+/** Unter der Spielertabelle: Legende, Angaben zum Spiel und Quelle je in einer eigenen Zeile. */
+function tableNotes({spectators, referees, source}) {
+  const legend = (text, rule) => html`<span class="nb">${text}${rule ? ruleButton(rule) : ''}</span>`;
+  const facts = [
+    spectators ? `${spectators.toLocaleString('de-CH')} Zuschauer` : '',
+    referees?.length ? `Schiedsrichter: ${referees.join(', ')}` : ''
+  ].filter(Boolean);
+  return html`<p class="fine pad-top tbl-legend">${legend('Tore/W = Tore/Würfe')} ${legend('2′ = Zeitstrafen', '2min')} ${legend('G = Verwarnungen', 'gelb')} ${legend('R = Disqualifikationen', 'rot')}</p>
+    ${facts.length ? html`<p class="fine pad-top">${facts.join(' · ')}</p>` : ''}
+    <p class="fine pad-top">Quelle: ${source === 'EHF' ? 'EHF' : 'Schweizerischer Handball-Verband'}</p>`;
+}
+
 function playerTable(team, data, favNumber) {
   const favIds = favNumber
     ? [data.playerSeason?.players?.[favNumber]?.shvPlayerId, data.ehlPlayerSeason?.players?.[favNumber]?.ehfPlayerId].filter(Boolean)
@@ -367,7 +386,7 @@ function shotAnalysis(shotStats, report) {
 }
 
 /** Fan-Wahl «Spieler des Matchs». vote: Ergebnis von load('votes:…'); mine: eigene Stimme (Spieler-ID) oder null. */
-export function voteSection({vote, mine, now, busy, message, selected, data, pickId = null}) {
+export function voteSection({vote, mine, now, busy, message, failed = false, selected, data, pickId = null}) {
   const v = vote?.value;
   if (!v || !Array.isArray(v.candidates) || !v.candidates.length) {
     if (v && v.opensAt && now < v.opensAt)
@@ -400,18 +419,21 @@ export function voteSection({vote, mine, now, busy, message, selected, data, pic
     const nr = numberFor(data, c.id);
     return nr === null ? null : playerByNumber(nr);
   };
+  const portrait = c => {
+    const player = playerInfo(c);
+    return player
+      ? html`<span class="vp-img"><img src="${playerPhoto(player.number)}" alt="" width="124" height="112" loading="lazy"></span>`
+      : html`<span class="vp-img" aria-hidden="true"><b>${surname(displayName(c.name)).slice(0, 2).toUpperCase()}</b></span>`;
+  };
+  const nameOf = c => {
+    const player = playerInfo(c);
+    return html`${player ? html`<span class="num vp-no">${player.number}</span> ` : ''}${player?.name || displayName(c.name)}`;
+  };
   // Wahlliste: Vorschläge nach Spieldaten mit Begründung, die übrigen Spieler eingeklappt. Ein früher gemerkter Favorit ist vorgewählt.
   const row = (c, reason) => {
-    const player = playerInfo(c),
-      chosen = String(selected) === String(c.id),
+    const chosen = String(selected) === String(c.id),
       fav = pickId !== null && String(pickId) === String(c.id);
-    return html`<button type="button" class="vote-player${chosen ? ' selected stripe-edge' : ''}" data-vote-select="${c.id}" aria-pressed="${String(chosen)}"${busy ? html` disabled` : ''}>${
-      player
-        ? html`<span class="vp-img"><img src="${playerPhoto(player.number)}" alt="" width="124" height="112" loading="lazy"></span>`
-        : html`<span class="vp-img" aria-hidden="true"><b>${surname(displayName(c.name)).slice(0, 2).toUpperCase()}</b></span>`
-    }<span class="grow"><span class="t">${
-      player ? html`<span class="num vp-no">${player.number}</span> ` : ''
-    }${player?.name || displayName(c.name)}</span>${detail(c) ? html`<span class="s">${detail(c)}</span>` : ''}${
+    return html`<button type="button" class="vote-player${chosen ? ' selected stripe-edge' : ''}" data-vote-select="${c.id}" aria-pressed="${String(chosen)}"${busy ? html` disabled` : ''}>${portrait(c)}<span class="grow"><span class="t">${nameOf(c)}</span>${detail(c) ? html`<span class="s">${detail(c)}</span>` : ''}${
       reason || fav
         ? html`<span class="why-row">${reason ? html`<span class="why">${reason}</span>` : ''}${fav ? html`<span class="why fav">Dein Favorit</span>` : ''}</span>`
         : ''
@@ -432,37 +454,42 @@ export function voteSection({vote, mine, now, busy, message, selected, data, pic
         : ''
     }
   </div>`;
-  return html`<section class="sec vote-panel" aria-labelledby="g-vote">${sectionHead('Deine Stimme zählt', '', '', 'g-vote')}
-    ${mine && v.open ? html`<p class="note" role="status">Deine Stimme ist gespeichert. Das Ergebnis erscheint nach dem Schlusspfiff.</p>` : ''}
-    ${
-      showResults
-        ? html`<div class="card list vote">${sorted.map(c => {
-            const share = total ? Math.round(((counts[c.id] || 0) / total) * 100) : 0;
-            return html`<div class="rl compact${mine === c.id ? ' mine' : ''}">
-              <span class="grow"><span class="t">${displayName(c.name)}${
-                mine === c.id ? html` <span class="tag">Deine Stimme</span>` : ''
-              }</span><span class="vbar" aria-hidden="true"><b data-style="${'width:' + share + '%'}"></b></span></span><span class="res num">${share}<small> %</small></span></div>`;
-          })}</div>`
-        : mine
-          ? ''
-          : openList
-    }
-    ${
-      v.open && !mine
-        ? html`<div class="vote-confirm">
+  // Ergebnis: Wer am meisten Stimmen hat, ist Spieler des Matchs (bei Gleichstand alle davon).
+  const most = Math.max(0, ...v.candidates.map(c => counts[c.id] || 0));
+  const results = () =>
+    html`<div class="card list vote">${sorted.map(c => {
+      const share = total ? Math.round(((counts[c.id] || 0) / total) * 100) : 0,
+        won = most > 0 && counts[c.id] === most,
+        own = String(mine) === String(c.id);
+      return html`<div class="rl compact${won ? ' won' : ''}${own ? ' mine' : ''}">
+        <span class="grow"><span class="t">${displayName(c.name)}</span>${
+          won || own
+            ? html`<span class="vote-tags">${won ? html`<span class="tag-ink sm">Spieler des Matchs</span>` : ''}${own ? html`<span class="tag">Deine Stimme</span>` : ''}</span>`
+            : ''
+        }<span class="vbar" aria-hidden="true"><b data-style="${'width:' + share + '%'}"></b></span></span><span class="res num">${share}<small> %</small></span></div>`;
+    })}</div>`;
+  // Quittung: nennt den gewählten Spieler, damit klar ist, dass die Stimme angekommen ist.
+  const mineC = v.candidates.find(c => String(c.id) === String(mine));
+  const receipt = () =>
+    html`<div class="vote-player selected stripe-edge vote-done" role="status">${mineC ? portrait(mineC) : ''}<span class="grow"><span class="s">Deine Stimme ist gespeichert</span>${
+      mineC ? html`<span class="t">${nameOf(mineC)}</span>` : ''
+    }</span>${icon('check', 24)}</div>
+    <p class="vote-note">Das Ergebnis erscheint nach dem Schlusspfiff.</p>`;
+  const confirm = () =>
+    html`<div class="vote-confirm">
+      ${failed && message ? html`<p class="vote-error" role="alert">${icon('offline', 18)}<span>${message}</span></p>` : ''}
       <button class="btn pri wide" type="button" data-vote-confirm${
-        !selected || !v.candidates.some(c => String(c.id) === String(selected)) || busy ? html` disabled` : ''
-      }>${busy ? 'Wird gespeichert …' : chosenName ? 'Stimme für ' + chosenName + ' abgeben' : 'Stimme abgeben'}</button></div>`
-        : ''
-    }
-    <p class="fine pad-top" role="status">${
-      message ||
-      (showResults
-        ? `${total} ${total === 1 ? 'Stimme' : 'Stimmen'}${v.open ? ` · Wahl offen bis ${closes}` : ' · Wahl beendet'}`
-        : mine
-          ? 'Deine Stimme ist gespeichert. Das Ergebnis erscheint nach dem Schlusspfiff.'
-          : `Wähle deinen Spieler und bestätige die Stimme. Eine Stimme pro Gerät, offen bis ${closes}.`)
-    } Inoffizielle Fan-Wahl, keine Auszeichnung des Vereins.</p>
+        !chosenC || busy ? html` disabled` : ''
+      }>${busy ? 'Wird gespeichert …' : chosenName ? (failed ? 'Nochmals versuchen' : 'Stimme für ' + chosenName + ' abgeben') : 'Stimme abgeben'}</button></div>`;
+  const hint = showResults
+    ? `${total} ${total === 1 ? 'Stimme' : 'Stimmen'} · Wahl beendet.`
+    : mine
+      ? ''
+      : `Wähle deinen Spieler und bestätige die Stimme. Eine Stimme pro Gerät, offen bis ${closes}.`;
+  return html`<section class="sec vote-panel" aria-labelledby="g-vote">${sectionHead(showResults ? 'Das Ergebnis' : mine ? 'Danke fürs Abstimmen' : 'Deine Stimme zählt', '', '', 'g-vote')}
+    ${showResults && failed && message && !mine ? notice(message) : ''}
+    ${showResults ? results() : mine ? receipt() : html`${openList}${confirm()}`}
+    <p class="fine pad-top">${hint} Inoffizielle Fan-Wahl, keine Auszeichnung des Vereins.</p>
   </section>`;
 }
 
@@ -594,11 +621,8 @@ export function renderBericht({game, data, entry, ui, normalized, voting = '', p
           html`<button type="button" data-ui="${'reportTeam:' + id}" aria-pressed="${String((ui.reportTeam || 'own') === id)}"${(ui.reportTeam || 'own') === id ? html` class="on"` : ''}>${label}</button>`
       )}</div>
       <div class="card pad-s">${playerTable(report.teams[teamIndex], data, favNumber)}</div>
-      <p class="fine pad-top">Tore/W = Tore/Würfe · 2′ = Zeitstrafen ${ruleButton('2min')} · G = Verwarnungen ${ruleButton('gelb')} · R = Disqualifikationen ${ruleButton('rot')}${
-        report.spectators ? ` · ${report.spectators.toLocaleString('de-CH')} Zuschauer` : ''
-      }${report.referees?.length ? ` · Schiedsrichter: ${report.referees.join(', ')}` : ''} · Quelle: ${
-        report.source === 'EHF' ? 'EHF' : 'Schweizerischer Handball-Verband'
-      }</p>
+      ${tableNotes(report)}
+
     </section>`
         : ''
     }

@@ -164,7 +164,7 @@ function tabellen({state, ui}) {
           return html`<tr${r.team === OWN_TEAM ? html` class="me" aria-current="true"` : ''}><td class="p num">${r.rank}</td>
             <td><span class="tteam">${crest(r.team, 'xs')}${shortTeam(r.team)}</span>${recordBar(rec)}</td>
             <td class="n num">${r.played ?? '–'}</td>
-            <td class="n d num">${diff === null ? '–' : (diff > 0 ? '+' : '') + diff}</td>
+            <td class="n d num">${diff === null ? '–' : (diff > 0 ? '+' : diff < 0 ? '−' : '') + Math.abs(diff)}</td>
             <td class="n num strong">${r.points ?? '–'}</td>
             </tr>`;
         })}</tbody></table></div>

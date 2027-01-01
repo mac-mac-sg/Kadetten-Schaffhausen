@@ -9,12 +9,21 @@ import {findGame, gamePhase, withFinished, sameTeam, isOwn} from '../match.js';
 import {waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
 import {shortCards, personalCards} from '../kurz.js';
-import {storyShell, storyWait, storyTeaser, storyState, storyHeadlineMixed, storyWinDecor, competitionKicker} from './story.js';
+import {
+  storyShell,
+  storyWait,
+  storyTeaser,
+  storyState,
+  storyHeadlineMixed,
+  storyWinDecor,
+  storyPoster,
+  storyThemes,
+  competitionKicker
+} from './story.js';
 import {renderBericht, renderLiveStats, loadReportFor, voteSection, liveVoteCard, curveChart} from './bericht.js';
 import {myVotes} from '../fan-vote.js';
 import {myGames, pickFor, favourite, tips} from '../personal.js';
 import {
-  backBar,
   backLink,
   subBand,
   matchBand,
@@ -30,7 +39,6 @@ import {
   playerPhoto,
   venueShort
 } from './parts.js';
-import {SQUAD} from '../../data/squad.js';
 import {liveHero, resultHero, previewHero, tipFor} from './jetzt.js';
 import {preScore, gewinnCard, gewinnLive} from './gewinnscore.js';
 import {isScored, isSwissCup, isHalftime} from '../gewinnscore.js';
@@ -41,6 +49,7 @@ import {tieFor, aggregate, aggregateText} from '../duell.js';
 import {fokusBlock} from './fokus.js';
 import {highlightBlock} from './highlights.js';
 import {competitionName} from '../cup.js';
+import {numberFor} from '../wahl.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
 // zeigte dieselben Werte wie die Statistik noch einmal und entfällt.
@@ -338,10 +347,18 @@ function kurz({game, data, load, api, ui, now}) {
   const mine = personalCards({game, report, favourite: favourite(), tips: tips(), visited: myGames(), games: data.games, now});
   const cards = [...team.filter(c => c.kicker !== 'Tabelle danach'), ...mine, ...table];
   const win = outcome(game) === 'S';
+  // Spielerbild zu einer Karte: über die Rückennummer des Berichts, sonst über die Quellen-ID.
+  const photoOf = card => {
+    const nr = card?.player ? (card.player.number ?? numberFor(data, card.player.id)) : null;
+    return nr === null ? null : playerPhoto(nr);
+  };
+  const best = team.find(c => c.kicker === 'Bester Werfer'),
+    // Plakat auf der Siegerkarte, sobald der Spielbericht den besten Werfer nennt.
+    poster = win && !ui.rbPlain ? photoOf(best) : null;
   const body = (
     c,
     i
-  ) => html`${i === 0 && win ? storyWinDecor(game) : ''}<p class="rb-k">${i === 0 ? ['Spiel-Story', dayLabel(game, now), competitionKicker(game)].filter(Boolean).join(' · ') : c.kicker}</p><div class="${i === 0 && win ? 'rb-body rb-win' : 'rb-body'}">
+  ) => html`${i === 0 && win ? storyWinDecor(game, {stripe: !poster}) : ''}${i === 0 && poster ? storyPoster(poster, {figure: best.figure, caption: `${best.figure === '1' ? 'Tor' : 'Tore'} von ${best.title}`}) : ''}${i > 0 && photoOf(c) ? storyPoster(photoOf(c), {at: c.kicker === 'Bester Werfer' ? 'top' : 'bottom'}) : ''}<p class="rb-k">${i === 0 ? ['Spiel-Story', dayLabel(game, now), competitionKicker(game)].filter(Boolean).join(' · ') : c.kicker}</p><div class="${i === 0 && win ? 'rb-body rb-win' : 'rb-body'}">
       ${i === 0 ? storyHeadlineMixed(game) : ''}
       ${c.label ? html`<p class="rb-label">${c.label}</p>` : ''}<p class="rb-big xl${i > 0 ? ' acc' : ''}">${c.figure}</p>
       <p class="${i === 0 ? 'rb-sub' : 'rb-big md'}">${c.title}</p>
@@ -355,34 +372,38 @@ function kurz({game, data, load, api, ui, now}) {
             ? html`<p class="rb-hint">Spielbericht wird geladen …</p>`
             : pending
               ? html`<p class="rb-hint">Werfer und Torverlauf folgen, sobald der offizielle Spielbericht vorliegt.</p>`
-              : html`<p class="rb-hint">Tippen für weiter</p>`
+              : poster
+                ? ''
+                : html`<p class="rb-hint">Tippen für weiter</p>`
       }`;
   const KIND = {Wendepunkt: 'wendepunkt', 'Bester Werfer': 'werfer', 'Zahl des Spiels': 'zahl', 'Tabelle danach': 'tabelle'};
-  // Erste Karte: Bild des besten Werfers als verwischter Hintergrund, sobald der Spielbericht ihn nennt.
-  const scorer = SQUAD.find(p => p.number === team.find(c => c.kicker === 'Bester Werfer')?.number);
+  const themes = storyThemes(game);
   const slides = cards.map((c, i) => ({
     id: i === 0 ? 'ergebnis' : c.id || KIND[c.kicker] || 'karte-' + i,
     body: body(c, i),
-    ...(i === 0 && scorer && !ui.rbPlain ? {photo: playerPhoto(scorer.number)} : {})
+    // Das Bild oben liegt hinter den Balken: Diese Karte ist immer dunkel, das Bild unten steht auf hellem Grund.
+    theme: i > 0 && photoOf(c) ? (c.kicker === 'Bester Werfer' ? 'bk' : 'cr') : themes[i % themes.length]
   }));
   // Letzte Karte: das Spiel bleibt im Fokus, keine Vorschau auf das nächste Spiel.
   slides.push({
     id: 'weiter',
-    body: html`<p class="rb-k">Das war’s</p><div class="rb-body"><p class="rb-big md">Ganze Statistik und Rückblick im Spielbericht.</p></div>
-    <div class="rb-acts"><a class="rb-share alt" href="${href.spiel(game.id, 'bericht')}">${icon('doc')}Ganze Statistik</a>
-    <button class="rb-share" type="button" data-share-image="${game.id}">${icon('share')}Resultat teilen</button></div>`
+    theme: themes[0],
+    body: html`${win ? html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i>` : ''}<p class="rb-k">Das war’s</p><div class="rb-body${win ? ' rb-win' : ''}"><p class="rb-big xl">${game.score[0]}:${game.score[1]}</p><p class="rb-sub">${shortTeam(game.home)} – ${shortTeam(game.away)}</p>
+      <p>Alle Werte und der Verlauf stehen im Spielbericht.</p></div>
+    <div class="rb-acts"><button class="rb-share" type="button" data-share-image="${game.id}">${icon('share')}<span>Resultat teilen</span></button>
+    <a class="rb-share alt" href="${href.spiel(game.id, 'bericht')}">${icon('doc')}<span>Ganze Statistik</span></a></div>`
   });
   return storyShell({slides, ...storyState(ui), ...frame});
 }
 
 export function renderSpiel({route, state, now, load, api, ui}) {
   const {data, live} = state;
-  if (!data) return html`${backBar('News', href.jetzt())}<h1 class="h1 pad">Spiel</h1><section class="sec">${loading()}</section>`;
+  if (!data) return html`${subBand(backLink('Start', href.jetzt()), 'Spiel')}<section class="sec">${loading()}</section>`;
   let game = data.games.find(g => String(g.id) === route.id);
   if (!game && live?.match && String(live.match.id) === route.id)
     game = findGame(data.games, live.match, now) || {...live.match, date: null};
   if (!game)
-    return html`${backBar('News', href.jetzt())}<h1 class="h1 pad">Spiel</h1>
+    return html`${subBand(backLink('Start', href.jetzt()), 'Spiel')}
       <section class="sec">
       ${notice('Dieses Spiel ist im aktuellen Spielplan nicht vorhanden.', 'cal')}</section>`;
   game = withFinished(game, live, now);
@@ -426,6 +447,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
       selected: ui.voteSelections?.[game.id] ?? pickFor(game.id)?.id,
       pickId: pickFor(game.id)?.id ?? null,
       message: ui.voteGame === String(game.id) ? ui.voteMessage : '',
+      failed: ui.voteGame === String(game.id) && Boolean(ui.voteError),
       data
     })}`;
   const report = part => bericht({game, phase, data, load, api, ui, state, now, part});
