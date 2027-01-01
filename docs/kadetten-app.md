@@ -461,7 +461,7 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - Spielseite: Block «Highlights» (`views/highlights.js`) direkt nach der Spiel-Story. Zuerst nur das Vorschaubild (`i.ytimg.com`, 16:9) als Knopf; erst nach dem Antippen lädt der Player von `youtube-nocookie.com` an derselben Stelle (Autoplay, `playsinline`, `rel=0`) und spielt in der App (`controllers/video.js`, `ui.hlPlaying`, beim Ansichtswechsel zurückgesetzt). Die CSP erlaubt dafür nur `frame-src https://www.youtube-nocookie.com`. Solange der Player sichtbar ist, überspringt `shell.js` das Neuzeichnen durch Daten und Zeitgeber, damit das Video nicht neu startet. Darunter der Link «Auf YouTube ansehen». Der Datenschutz nennt Vorschaubild und Player.
 - Die Videos erscheinen meist 1 bis 2 Tage nach dem Spiel; die Kachel kommt mit dem nächsten Aktualisierungslauf danach.
 
-## Rückblick als Ereignis auf der Startseite (30. Dezember 2026, Testversion)
+## Rückblick als Ereignis auf der Startseite (30. Dezember 2026)
 
 - **Zeitfenster** (`recapEvent` in `js/rueckblick.js`): Winterpause wie bei «Deine Halbzeit»; Saisonende erst ab Mai und fünf Tage nach dem letzten Spiel, weil zwischen zwei Playoff-Runden das nächste Spiel oft noch im Plan fehlt.
 - **Auftakt** (`recapIntro`): je Rückblick einmal beim ersten Öffnen der Startseite, mit «Rückblick ansehen» und «Später» (auch Escape). Startseite und Navigation dahinter sind so lange `inert`.
@@ -479,7 +479,7 @@ Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand 
 
 Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).
 
-## Laute Momente (1. Januar 2027, Testversion)
+## Laute Momente (1. Januar 2027)
 
 Regel: Der Sieg ist laut, alles andere bleibt ruhig.
 
