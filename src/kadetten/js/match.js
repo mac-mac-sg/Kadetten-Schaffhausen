@@ -162,11 +162,12 @@ export function displayName(name) {
   const parts = String(name || '')
     .trim()
     .split(/\s+/);
+  const spelled = name => name.replace(/\bRikhardsson\b/gu, 'Ríkharðsson');
   const last = parts.filter(p => p === p.toUpperCase() && /\p{Lu}/u.test(p));
   const first = parts.filter(p => !last.includes(p));
-  if (!last.length || !first.length) return String(name || '');
+  if (!last.length || !first.length) return spelled(String(name || ''));
   const cap = w => w.toLowerCase().replace(/(^|[-'])(\p{L})/gu, (m, s, c) => s + c.toUpperCase());
-  return [...first, ...last.map(cap)].join(' ');
+  return spelled([...first, ...last.map(cap)].join(' '));
 }
 
 /** Artikel, die zu einem Spiel gehören: am Spieltag oder bis zwei Tage danach erschienen und mit dem Gegner im Titel oder Text. */

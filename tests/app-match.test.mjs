@@ -95,7 +95,8 @@ test('Spielberichte: Prüfung, Torschützen, Teamvergleich, EHF-Format', () => {
     ]
   });
   assert.deepEqual([ehf.teams[0].saves, ehf.teams[0].seven, ehf.teams[1].twoMinutes], [12, 3, 4]);
-  assert.equal(displayName('RIKHARDSSON Odinn'), 'Odinn Rikhardsson');
+  assert.equal(displayName('RIKHARDSSON Odinn'), 'Odinn Ríkharðsson', 'Schreibweise wie im Kader');
+  assert.equal(displayName('RÍKHARÐSSON Odinn'), 'Odinn Ríkharðsson');
   assert.equal(displayName('Josip Perić'), 'Josip Perić');
 });
 

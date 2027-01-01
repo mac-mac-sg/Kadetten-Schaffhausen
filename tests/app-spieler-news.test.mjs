@@ -130,3 +130,17 @@ test('News zum Spieler: Abschnitt auf der Spielerseite und Unterseite', () => {
   assert.match(doc.body.textContent, /Yari kommt in den Vereinsnews noch nicht vor/);
   assert.ok(!doc.querySelector('.chip'));
 });
+
+test('Ríkharðsson: Artikel und Suche finden ihn in beiden Schreibweisen', async () => {
+  const {matchesQuery, searchText} = await import('../src/kadetten/js/news.js');
+  for (const name of ['Odinn Rikhardsson', 'Odinn Ríkharðsson']) {
+    const hits = playerMentions({title: 'Vertrag verlängert', content: `<p>Flügel ${name} bleibt bei den Kadetten.</p>`});
+    assert.deepEqual(
+      hits.map(h => [h.n, h.k]),
+      [[6, 'mention']],
+      name
+    );
+    for (const query of ['rikhardsson', 'Ríkharðsson'])
+      assert.ok(matchesQuery(searchText({title: name, text: ''}), query), `${query} in ${name}`);
+  }
+});

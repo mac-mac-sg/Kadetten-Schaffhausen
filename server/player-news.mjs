@@ -36,7 +36,13 @@ const strip = html =>
   decode(String(html || '').replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
-const fold = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+// «ð» hat keine Zerlegung in d und Akzent; die Artikel schreiben «Rikhardsson», der Kader «Ríkharðsson».
+const fold = text =>
+  text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ð/g, 'd')
+    .replace(/Ð/g, 'D');
 // Zeile einer Aufstellung oder Torschützenliste: «Name (5/3)», «Tore:», «Kadetten Schaffhausen: …».
 const LINEUP = /\(\d+\s*\/\s*\d+\)|\bTore:|Torschützen|^Kadetten Schaffhausen:|^Kadetten:/;
 const VERBS =
