@@ -1354,3 +1354,4 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 /* Ausgefallene Bilder (main.js): Wappen im Fanshop, kein leerer Rahmen in der Geschichte. */
 .tl figure:has(.img-off) { display: none; }
 .sk-img .img-off { visibility: hidden; }
+.sk-img:has(.img-off) { background: var(--sk-fade, var(--c-black)); }
