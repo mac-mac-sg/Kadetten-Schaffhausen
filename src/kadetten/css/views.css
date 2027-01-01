@@ -13,7 +13,7 @@
 
 /* Listen */
 /* Karten aus Zeilen (Spieleliste, Tabelle): im dunklen Thema mit kräftigerem Rand und Zeilenlinien statt Schatten, damit dicht gestapelte Karten klar getrennt sind */
-.card.list { padding: 0 var(--s-4); border-color: var(--c-card-edge-strong); box-shadow: var(--card-shadow-list, var(--card-shadow)); --c-line: var(--c-line-list, var(--c-line)); }
+.card.list { padding: 0 var(--s-4); border-color: var(--c-card-edge-strong); box-shadow: var(--card-shadow-list, var(--card-shadow)); --c-line: var(--c-line-list); }
 .card.pad-s { padding: var(--s-2) var(--s-3); }
 .rl { width: 100%; display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) 0; border-top: 1px solid var(--c-line); text-align: left; color: inherit; }
 .card.list > :first-child, .card.list .list > :first-child, .card-in.list > :first-child, .next-wrap:first-child .rl { border-top: 0; }
@@ -82,6 +82,9 @@
 .tbl-real.pstats tbody th a { text-decoration: underline; text-decoration-color: var(--c-line); text-underline-offset: 3px; }
 .tbl-real.pstats td { white-space: nowrap; }
 .tbl-real.pstats .n { width: 52px; }
+.tbl-real.pstats thead th { padding-inline: 2px; }
+.tbl-real.pstats thead th:first-child { padding-left: 0; }
+.tbl-real.pstats .strong + .n { padding-left: 10px; } /* Luft nach der kursiven Zahl */
 .fav-row th, .fav-row td { background: var(--c-highlight); }
 .star { display: inline-grid; place-items: center; color: var(--c-accent-text); margin-right: var(--s-1); vertical-align: -2px; }
 
