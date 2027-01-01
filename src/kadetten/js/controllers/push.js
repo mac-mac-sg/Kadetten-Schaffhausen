@@ -14,8 +14,11 @@ export function createPushController({app, ui, store, push, render, schedule}) {
     render();
     try {
       if (action === 'enable') {
+        // Vor dem Einschalten stehen alle Schalter auf «aus»: Es gilt die frühere Auswahl, beim ersten Mal sind es alle Arten.
+        const saved = push.device()?.types;
+        const wanted = types.length ? types : saved?.length ? saved : PUSH_TYPES.map(t => t[0]);
         await push.enable(
-          types.length ? types : PUSH_TYPES.map(t => t[0]).filter(t => t !== 'favourite' || (shv && ui.pushFavourite)),
+          wanted.filter(t => t !== 'favourite' || (shv && ui.pushFavourite)),
           shv
         );
         ui.pushMessage = 'Benachrichtigungen sind eingeschaltet.';

@@ -20,6 +20,7 @@
 .band-sub { min-height: 0; padding-bottom: calc(var(--cut) + var(--s-5)); }
 .band-sub .band-k { margin: var(--s-3) 0 6px; } /* Luft für Umlaute im Titel */
 .band-t.sm { font-size: var(--fs-kick); line-height: .95; }
+.band.long { padding-bottom: calc(var(--cut) + var(--s-5) + 14px); }
 .band-slim { min-height: 0; padding-bottom: calc(var(--cut) + var(--s-5) + var(--s-6)); }
 .band-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); margin: -22px calc(-1 * var(--s-2)) 0; }
 .band-home { min-height: calc(152px + max(env(safe-area-inset-top), 24px) + var(--cut)); }

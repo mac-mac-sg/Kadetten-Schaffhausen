@@ -168,3 +168,39 @@ test('Sammelkarten: «Meister-Trikot» ist eine Legendenkarte mit eigenem Bild u
   assert.ok(existsSync('src/kadetten/' + card.image));
   assert.match(card.text, /KI-generierte Illustration/);
 });
+
+test('Sammlung: gesammelte Karten gross, fehlende als kleine Felder; «Meine Karten» ohne fehlende', async () => {
+  const {renderSammlung, cardFront} = await import('../src/kadetten/js/views/sammlung.js');
+  const {parseHTML} = await import('linkedom');
+  const saved = globalThis.localStorage;
+  globalThis.localStorage = memory();
+  try {
+    const view = ui => parseHTML('<html><body>' + String(renderSammlung({state: {data: {games: []}}, ui})) + '</body></html>').document;
+    const empty = view({});
+    assert.equal(empty.querySelectorAll('.sk-miss li').length, DECK.length);
+    assert.equal(empty.querySelector('.sk-grid'), null);
+    localStorage.setItem('v2:app-cards', JSON.stringify({cards: {[DECK[0].id]: 1}, claimed: []}));
+    const one = view({});
+    assert.equal(one.querySelectorAll('.sk-grid .sk').length, 1);
+    assert.match(one.querySelector('#s-fehlt').textContent, new RegExp(`\\(${DECK.length - 1}\\)`));
+    assert.equal(view({sMine: '1'}).querySelector('.sk-miss'), null);
+    const kader = parseHTML('<html><body>' + String(cardFront(DECK.find(c => c.art === 'kader'))) + '</body></html>').document;
+    assert.equal(kader.body.textContent.match(/Kader/g).length, 1, '«Kader» steht nur einmal auf der Karte');
+  } finally {
+    globalThis.localStorage = saved;
+  }
+});
+
+test('Einstellungen: Ohne eingeschaltete Mitteilungen steht kein Schalter auf «ein»', async () => {
+  const {renderIch} = await import('../src/kadetten/js/views/ich.js');
+  const saved = globalThis.localStorage;
+  globalThis.localStorage = memory();
+  try {
+    const out = String(renderIch({theme: 'system', state: {data: {games: []}}, ui: {}, now: Date.parse('2026-11-19T07:00:00Z')}));
+    const inputs = out.match(/<input type="checkbox"[^>]*>/g);
+    assert.ok(inputs.length >= 4);
+    assert.ok(inputs.every(i => !/ checked/.test(i) && / disabled/.test(i)));
+  } finally {
+    globalThis.localStorage = saved;
+  }
+});

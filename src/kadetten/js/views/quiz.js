@@ -69,7 +69,7 @@ export function renderQuiz({now}) {
         <p>${s.right === s.size ? 'Alles richtig. Stark!' : s.right >= 2 ? 'Gut gespielt.' : 'Nächste Woche gibt es eine neue Chance.'}</p>
         <p class="fine">Neues Quiz am ${day(nextQuizAt(now))}.</p>
         <a class="card rowcard quiz-cards" href="${href.ich()}"><span class="lead">${icon('star')}</span><span class="grow"><span class="t">${s.right === s.size ? '3 Sammelkarten verdient' : '2 Sammelkarten verdient'}</span><span class="s">In «Mein Bereich» abholen</span></span>${icon('go')}</a>
-        <div class="acts single"><button class="btn pri" type="button" data-share="${`Quiz der Woche in der Kadetten-App: ${s.right} von ${s.size} richtig.`}">${icon('share')}Ergebnis teilen</button></div>
+        <div class="acts single"><button class="btn${s.right >= 2 ? ' pri' : ''}" type="button" data-share="${`Quiz der Woche in der Kadetten-App: ${s.right} von ${s.size} richtig.`}">${icon('share')}Ergebnis teilen</button></div>
       </div></section>`
     }
     ${
