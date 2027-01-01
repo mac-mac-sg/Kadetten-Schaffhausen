@@ -354,6 +354,7 @@ test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Fluch
 
   page = await open('/spiel/508342');
   assert.equal(await page.locator('.band .pill').first().textContent(), 'Sieg');
+  await page.locator('.tbl-legend').waitFor(); // Der Spielbericht wird nachgeladen
   const notes = await page.locator('[aria-labelledby="g-spieler"] p.fine').allTextContents();
   assert.match(notes[0], /Tore\/W = Tore\/Würfe/);
   assert.doesNotMatch(notes[0], /Zuschauer|Schiedsrichter|Quelle/);
@@ -443,6 +444,79 @@ test('Spielerwahl: Ein Fehler beim Speichern bleibt sichtbar, danach Quittung mi
       document.querySelector('.vote .mine').getBoundingClientRect().right
   );
   assert.ok(gap <= 2, 'Eigene Zeile reicht bis zum Kartenrand: ' + gap);
+  await page.close();
+});
+
+test('Kader, Spielerwahl und Tabelle auf schmalen Handys: Namen ganz, Saisonkurve lesbar, Filter gross genug', async () => {
+  // Wörter, die auf mehr als einer Zeile stehen (ohne Trennstelle am Bindestrich)
+  const broken = (page, selector) =>
+    page.locator(selector).evaluateAll(list =>
+      list.flatMap(el => {
+        const out = [],
+          walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        for (let node; (node = walk.nextNode()); )
+          for (const m of node.data.matchAll(/[\p{L}.']+/gu)) {
+            const range = document.createRange();
+            range.setStart(node, m.index);
+            range.setEnd(node, m.index + m[0].length);
+            if (new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))).size > 1) out.push(m[0]);
+          }
+        return out;
+      })
+    );
+  const names = [
+    'Nikos Sarlos',
+    'Frederik Tilsted',
+    'Odinn Ríkharðsson',
+    'Patrik Martinovic',
+    'Mathieu Seravalli',
+    'Ariel Pietrasik',
+    'Zoran Markovic'
+  ];
+  const status = {
+    open: true,
+    closesAt: null,
+    candidates: names.map((name, i) => ({id: String(i + 1), name, goals: 9 - i})),
+    total: 0,
+    counts: {}
+  };
+  const page = await open('/team');
+  await page.context().route('**/api/app/votes/**', route => route.fulfill({json: status, headers: {'access-control-allow-origin': '*'}}));
+  for (const width of [320, 360, 375, 390]) {
+    await page.setViewportSize({width, height: 740});
+    await page.goto(origin + '/#/team');
+    await page.locator('.pc').first().waitFor();
+    assert.deepEqual(await broken(page, '.pc .nm'), [], `Kader bei ${width} px`);
+    await page.goto(origin + '/#/spiel/508342/wahl');
+    await page.locator('.vote-player').first().waitFor();
+    await page.locator('.vote-rest').evaluate(el => (el.open = true));
+    assert.deepEqual(await broken(page, '.vote-player .t'), [], `Spielerwahl bei ${width} px`);
+    await page.goto(origin + '/#/saison/tabellen');
+    await page.locator('.season + .chart-axis').waitFor();
+    const r = await page.evaluate(() => {
+      const box = el => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          return range.getBoundingClientRect();
+        },
+        [start, middle, end] = [...document.querySelectorAll('.season + .chart-axis > span')].map(box),
+        apart = (a, b) => a.right + 4 <= b.left || b.right + 4 <= a.left || a.bottom <= b.top + 1 || b.bottom <= a.top + 1;
+      return {
+        axis: apart(start, middle) && apart(middle, end),
+        gap:
+          document.querySelector('.facts3 + .fine').getBoundingClientRect().top -
+          document.querySelector('.facts3').getBoundingClientRect().bottom,
+        chip: Math.min(...[...document.querySelectorAll('.chip')].map(c => c.getBoundingClientRect().height)),
+        diff: [...document.querySelectorAll('.tbl-real td.d')].map(td => td.textContent).join(' ')
+      };
+    });
+    assert.ok(r.axis, `Saisonkurve bei ${width} px: Beschriftungen getrennt`);
+    assert.ok(r.gap >= 12, 'Abstand unter den Kennzahlen');
+    assert.ok(r.chip >= 44, 'Filter mindestens 44 px');
+    assert.match(r.diff, /−\d/);
+    assert.doesNotMatch(r.diff, /-\d/);
+  }
+  assert.deepEqual(page.errors, []);
   await page.close();
 });
 
