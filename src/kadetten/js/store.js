@@ -50,9 +50,10 @@ export function createStore({api, storage = safeStorage(), now = () => Date.now(
         });
       return entry;
     },
-    /** Zwischengespeicherten Zusatzwert verwerfen (z. B. nach einer eigenen Stimme). */
+    /** Zusatzwert beim nächsten Zeichnen neu laden (z. B. nach einer eigenen Stimme). Der letzte Wert bleibt bis dahin sichtbar. */
     invalidate(key) {
-      extras.delete(key);
+      const known = extras.get(key);
+      if (known) known.at = -Infinity;
     },
     subscribe(fn) {
       listeners.add(fn);

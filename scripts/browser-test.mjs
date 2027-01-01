@@ -375,6 +375,77 @@ test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Fluch
   await page.close();
 });
 
+test('Spielerwahl: Ein Fehler beim Speichern bleibt sichtbar, danach Quittung mit Namen und Ergebnis mit Sieger', async () => {
+  const names = ['Nikos Sarlos', 'Frederik Tilsted', 'Dimitrij Küttel', 'Patrik Martinovic', 'Luka Maros', 'Josip Perić', 'Lucas Meister'];
+  const candidates = names.map((name, i) => ({id: String(i + 1), name, goals: 8 - i}));
+  const status = {open: true, opensAt: NOW - 1e6, closesAt: NOW.getTime() + 3e6, candidates, total: 0, counts: {}};
+  let answer = 'offline',
+    posts = 0;
+  const page = await open('/');
+  await page.context().route('**/api/app/votes/**', route => {
+    const headers = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*'};
+    if (route.request().method() === 'OPTIONS') return route.fulfill({status: 204, headers});
+    if (route.request().method() !== 'POST') return route.fulfill({json: status, headers});
+    posts++;
+    if (answer === 'offline') return route.abort();
+    if (answer === 'voll') return route.fulfill({status: 503, json: {error: 'Die Fan-Wahl ist gerade nicht erreichbar.'}, headers});
+    return route.fulfill({json: {ok: true, voted: '4'}, headers});
+  });
+  await page.setViewportSize({width: 320, height: 568});
+  await page.goto(origin + '/#/spiel/508342/wahl');
+  await page.locator('.vote-rest summary').click();
+  const pick = page.locator('.vote-player', {hasText: 'Martinovic'});
+  await pick.evaluate(el => el.scrollIntoView({block: 'center'}));
+  await pick.click();
+  const before = await page.evaluate(() => scrollY);
+  assert.ok(before > 0);
+  for (const [mode, text] of [
+    ['offline', /^Keine Verbindung\. Deine Stimme ist noch nicht bestätigt/],
+    ['voll', /^Die Fan-Wahl ist gerade nicht erreichbar/]
+  ]) {
+    answer = mode;
+    await page.locator('[data-vote-confirm]').click();
+    await page.locator('.vote-error', {hasText: text}).waitFor();
+    await page.waitForTimeout(300); // Der Stand der Wahl wird im Hintergrund neu geladen
+    const seen = await page.evaluate(() => {
+      const box = document.querySelector('.vote-error').getBoundingClientRect(),
+        nav = document.querySelector('.nav').getBoundingClientRect();
+      return {inView: box.top >= 0 && box.bottom <= nav.top, open: document.querySelector('.vote-rest').open, y: scrollY};
+    });
+    assert.ok(seen.inView, mode + ': Meldung im sichtbaren Bereich');
+    assert.ok(seen.open, mode + ': Liste bleibt offen');
+    assert.ok(Math.abs(seen.y - before) <= 2, `${mode}: Seite springt nicht (${before} → ${seen.y})`);
+    assert.equal(await page.locator('.vote-player.selected').count(), 1, mode + ': Auswahl bleibt');
+  }
+  answer = 'ok';
+  await page.locator('[data-vote-confirm]').click();
+  await page.locator('.vote-done').waitFor();
+  assert.match(await page.locator('.vote-done').textContent(), /Deine Stimme ist gespeichert.*Martinovic/);
+  assert.equal(await page.getByText('gespeichert').count(), 1, 'Bestätigung steht nur einmal da');
+  assert.equal(posts, 3);
+  assert.deepEqual(page.errors, []);
+
+  Object.assign(status, {open: false, total: 10, counts: {1: 6, 4: 4}});
+  await page.reload();
+  await page.locator('.vote .won').waitFor();
+  assert.equal(await page.locator('#g-vote').textContent(), 'Das Ergebnis');
+  assert.match(await page.locator('.vote .won').textContent(), /Nikos Sarlos\s*Spieler des Matchs/);
+  assert.match(await page.locator('.vote .mine').textContent(), /Martinovic\s*Deine Stimme/);
+  const inset = await page.evaluate(
+    () =>
+      document.querySelector('.vote .won .t').getBoundingClientRect().left -
+      document.querySelector('.card.vote').getBoundingClientRect().left
+  );
+  assert.ok(inset >= 16, 'Namen stehen nicht am Kartenrand');
+  const gap = await page.evaluate(
+    () =>
+      document.querySelector('.card.vote').getBoundingClientRect().right -
+      document.querySelector('.vote .mine').getBoundingClientRect().right
+  );
+  assert.ok(gap <= 2, 'Eigene Zeile reicht bis zum Kartenrand: ' + gap);
+  await page.close();
+});
+
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {
   const page = await open('/team/10');
   await page.click('[data-favourite="10"]');
