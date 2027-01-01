@@ -10,6 +10,7 @@
   --c-text: #141415;
   --c-text-muted: #525252;
   --c-line: #14141414;
+  --c-line-list: #14141414; /* Trennlinien in Listenkarten */
   --c-accent: #ff5d00;
   --c-on-accent: #141415;
   --c-accent-text: #b23c08;

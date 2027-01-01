@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 
 const read = f => readFileSync('src/kadetten/css/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const FILES = ['views.css', 'components.css', 'base.css'];
@@ -83,4 +83,15 @@ test('Zahlen und Titel in Barlow sind kursiv; nur mitgelieferte Schriftstärken'
     }
   assert.deepEqual(upright, []);
   assert.deepEqual(weights, [], 'Inter gibt es als 400, 500 und 600, Barlow als 600');
+});
+
+test('Variablen: keine CSS-Variable verweist auf sich selbst, auch nicht als Ersatzwert (sonst wird sie ungültig)', () => {
+  const selfReferences = readdirSync('src/kadetten/css')
+    .filter(f => f.endsWith('.css'))
+    .flatMap(f =>
+      [...readFileSync('src/kadetten/css/' + f, 'utf8').matchAll(/(--[\w-]+)\s*:([^;{}]*)/g)]
+        .filter(([, name, value]) => new RegExp('var\\(\\s*' + name + '(?![\\w-])').test(value))
+        .map(([, name]) => f + ': ' + name)
+    );
+  assert.deepEqual(selfReferences, []);
 });

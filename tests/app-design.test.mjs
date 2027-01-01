@@ -142,7 +142,9 @@ test('Dunkle Karten: hellere Fläche mit feinem Rand, Listenkarten mit stärkere
   const components = read('src/kadetten/css/components.css'),
     views = read('src/kadetten/css/views.css');
   assert.match(components, /\.card \{[^}]*background: var\(--c-card\); border: 1px solid var\(--c-card-edge\)/);
-  assert.match(views, /\.card\.list \{[^}]*border-color: var\(--c-card-edge-strong\)[^}]*--c-line: var\(--c-line-list, var\(--c-line\)\)/);
+  assert.match(views, /\.card\.list \{[^}]*border-color: var\(--c-card-edge-strong\)[^}]*--c-line: var\(--c-line-list\)/);
+  for (const [mode, t] of Object.entries({hell: light, dunkel: dark}))
+    assert.match(t['c-line-list'] || '', /^#[0-9a-f]{8}$/i, mode + ': Trennlinie der Listenkarten ist definiert');
 });
 
 test('Foto-Aufmacher: Datum steht im schrägen Tintenchip und ist bei jedem Foto lesbar', () => {
