@@ -478,3 +478,13 @@ Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand 
 4. **News**: eine grosse und zwei kleine Meldungen.
 
 Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).
+
+## Laute Momente (1. Januar 2027, Testversion)
+
+Regel: Der Sieg ist laut, alles andere bleibt ruhig.
+
+- **Spiel-Story, Sieg:** Die erste Karte ist ein Plakat in Orange mit dem Bild des besten Werfers im 8°-Schnitt (`storyPoster` in `views/story.js`), Stempel und Streifenband an der Kante. Ohne Spielerbild bleibt die bisherige Fassung mit Streifenband. Hat die Geschichte ohne Bild begonnen, behält sie ihr Aussehen (`ui.rbPlain`).
+- **Spiel-Story, Niederlage und Remis:** keine orange Fläche, kein Schmuck (`storyThemes`).
+- **Bester Werfer und Paraden:** mit Spielerbild, sofern der Spieler im Kader zugeordnet ist (Rückennummer des Berichts, sonst Quellen-ID über `numberFor`).
+- **Startseite:** Nach einem Sieg leuchtet Platz 2 bis vier Stunden nach Anpfiff (`winPlace` in `views/jetzt.js`), Hauptweg ist die Spiel-Story. Der leuchtende Rückblick auf Platz 3 wartet so lange, damit nie zwei Plätze zugleich laut sind.
+- **Neue Karten:** dunkle Bühne in beiden Themen (`.fan.stage`), Licht hinter Spezial- und Legendenkarten. Verdeckte Legenden sind nicht mehr am Rahmen zu erkennen.

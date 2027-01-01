@@ -127,7 +127,7 @@ export function createStory({app, ui, store, render, announce}, gestures) {
       box?.classList.toggle('still', key !== '' && key === shown);
       shown = key;
       // Hat die Geschichte ohne Spielerfoto begonnen, behält sie ihr Aussehen, auch wenn der Bericht noch eintrifft.
-      if (slide && box.dataset.rbStep === '0' && !box.querySelector('.rb-photo')) ui.rbPlain = true;
+      if (slide && box.dataset.rbStep === '0' && !box.querySelector('.rb-poster')) ui.rbPlain = true;
       sync();
     },
     keepsMarkup: isStory,

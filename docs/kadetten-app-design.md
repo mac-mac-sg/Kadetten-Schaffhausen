@@ -27,7 +27,7 @@ Der Grundsatz, an dem sich jede Entscheidung misst: **Der Alltag ist ruhig, der 
 | Erlaubt zusätzlich | – | Strahlen, Konfetti, Stempel mit leichter Drehung, Leuchten, ein Ausrufezeichen («Cupsieger!») |
 | Bewegung | nur Rückmeldung auf Antippen | einmaliger Auftritt, aus bei «Bewegung reduzieren» |
 
-Nie zwei laute Elemente auf einem Bildschirm. Was laut ist, hat ein Ende: Nach dem Ansehen kehrt die Seite in die ruhige Form zurück.
+Eine Niederlage ist nie laut: Sie kommt ohne orange Fläche, Strahlen, Konfetti und Stempel aus. Nie zwei laute Elemente auf einem Bildschirm. Was laut ist, hat ein Ende: Nach dem Ansehen kehrt die Seite in die ruhige Form zurück.
 
 ## 3. Farbe
 

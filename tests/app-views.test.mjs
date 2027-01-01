@@ -168,7 +168,7 @@ test('Startseite: ein Spiel wandert nach dem Schlusspfiff von Platz 1 auf Platz 
   assert.match(place(live, 'j-saison'), /class="lv"/, 'laufendes Spiel im Saisonstreifen');
   assert.doesNotMatch(render('#/', MOMENTS.nachspiel), /Eben beendet/, 'nur bis vier Stunden nach Anpfiff');
   const nach = render('#/', {...MOMENTS.nachspiel, now: Date.parse('2026-11-11T20:30:00Z')});
-  assert.match(place(nach, 'j-last'), /Eben beendet · Sieg[\s\S]*33:27[\s\S]*Suhr Aarau/);
+  assert.match(place(nach, 'j-last'), /Eben beendet[\s\S]*33:27[\s\S]*Sieg![\s\S]*Suhr Aarau/);
   assert.doesNotMatch(place(nach, 'j-next'), /Suhr Aarau/);
   assert.match(nach, /data-celebrate="start:508393"/, 'Siegmoment');
   assert.match(render('#/', MOMENTS.offline), /zuletzt gespeicherte Stand/);

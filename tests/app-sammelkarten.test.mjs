@@ -133,14 +133,14 @@ test('Neue Karten als Fächer: verdeckt ausgeteilt, aufgedeckte Karten offen, am
   const state = {data: {games: []}};
   const cards = ['k-10', 'g-roots', 'o-arena'];
   const closed = String(renderNeu({state, ui: {newCards: cards, revealed: [], enter: true}}));
-  assert.match(closed, /class="fan fn-3 deal"/);
+  assert.match(closed, /class="fan stage fn-3 deal"/);
   assert.equal((closed.match(/data-reveal="/g) || []).length, 3);
   assert.match(closed, /data-reveal-all/);
   assert.doesNotMatch(closed, /is-open/);
   const one = String(renderNeu({state, ui: {newCards: cards, revealed: ['k-10']}}));
   assert.equal((one.match(/ is-open/g) || []).length, 1);
   const all = String(renderNeu({state, ui: {newCards: cards, revealed: cards}}));
-  assert.match(all, /class="fan fn-3 spread"/);
+  assert.match(all, /class="fan stage fn-3 spread"/);
   const top = String(renderNeu({state, ui: {newCards: cards, revealed: cards, fanTop: 'g-roots'}}));
   assert.equal((top.match(/ is-top/g) || []).length, 1);
   assert.match(top, /data-reveal="g-roots"[^>]*>|is-top" data-reveal="g-roots"/);
