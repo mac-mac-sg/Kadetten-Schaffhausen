@@ -216,6 +216,18 @@ export const loadReportFor = (load, api, game) =>
     value => (reportComplete(value, game) ? 900000 : 60000)
   );
 
+/** Unter der Spielertabelle: Legende, Angaben zum Spiel und Quelle je in einer eigenen Zeile. */
+function tableNotes({spectators, referees, source}) {
+  const legend = (text, rule) => html`<span class="nb">${text}${rule ? ruleButton(rule) : ''}</span>`;
+  const facts = [
+    spectators ? `${spectators.toLocaleString('de-CH')} Zuschauer` : '',
+    referees?.length ? `Schiedsrichter: ${referees.join(', ')}` : ''
+  ].filter(Boolean);
+  return html`<p class="fine pad-top tbl-legend">${legend('Tore/W = Tore/Würfe')} ${legend('2′ = Zeitstrafen', '2min')} ${legend('G = Verwarnungen', 'gelb')} ${legend('R = Disqualifikationen', 'rot')}</p>
+    ${facts.length ? html`<p class="fine pad-top">${facts.join(' · ')}</p>` : ''}
+    <p class="fine pad-top">Quelle: ${source === 'EHF' ? 'EHF' : 'Schweizerischer Handball-Verband'}</p>`;
+}
+
 function playerTable(team, data, favNumber) {
   const favIds = favNumber
     ? [data.playerSeason?.players?.[favNumber]?.shvPlayerId, data.ehlPlayerSeason?.players?.[favNumber]?.ehfPlayerId].filter(Boolean)
@@ -571,11 +583,8 @@ export function renderBericht({game, data, entry, ui, normalized, voting = '', p
           html`<button type="button" data-ui="${'reportTeam:' + id}" aria-pressed="${String((ui.reportTeam || 'own') === id)}"${(ui.reportTeam || 'own') === id ? html` class="on"` : ''}>${label}</button>`
       )}</div>
       <div class="card pad-s">${playerTable(report.teams[teamIndex], data, favNumber)}</div>
-      <p class="fine pad-top">Tore/W = Tore/Würfe · 2′ = Zeitstrafen ${ruleButton('2min')} · G = Verwarnungen ${ruleButton('gelb')} · R = Disqualifikationen ${ruleButton('rot')}${
-        report.spectators ? ` · ${report.spectators.toLocaleString('de-CH')} Zuschauer` : ''
-      }${report.referees?.length ? ` · Schiedsrichter: ${report.referees.join(', ')}` : ''} · Quelle: ${
-        report.source === 'EHF' ? 'EHF' : 'Schweizerischer Handball-Verband'
-      }</p>
+      ${tableNotes(report)}
+
     </section>`
         : ''
     }

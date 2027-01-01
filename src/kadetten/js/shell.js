@@ -115,7 +115,9 @@ export function createShell({app, ui, store, api, views, controllers, gestures})
       entry.autoNext = false;
       jumpToNextGame();
     }
-    document.title = (document.querySelector('h1')?.textContent?.trim() || 'Jetzt') + (BETA ? ' · Kadetten Beta' : ' · Kadetten');
+    const heading = document.querySelector('h1')?.textContent?.trim();
+    // Die Startseite heisst selbst «Kadetten»: «Start · Kadetten» statt «Kadetten · Kadetten».
+    document.title = (!heading || heading === 'Kadetten' ? 'Start' : heading) + (BETA ? ' · Kadetten Beta' : ' · Kadetten');
   }
 
   // Neuzeichnen durch Daten und Zeitgeber: Ein laufendes Highlights-Video bliebe sonst nicht stehen (der Player lädt neu).

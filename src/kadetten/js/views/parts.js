@@ -46,7 +46,6 @@ export const venueShort = venue =>
         .trim();
 const MONTH_SHORT = ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'];
 const FORM_LABEL = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
-export const RESULT_TEXT = {S: 'S · Sieg', U: 'U · Unentschieden', N: 'N · Niederlage'};
 
 let logos = {};
 /** Wappen aus dem Datenstand (clubLogos), auf die eigenen WebP-Kopien abgebildet. */

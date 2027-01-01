@@ -38,7 +38,6 @@ import {
   listRow,
   storyRow,
   storyImage,
-  RESULT_TEXT,
   tipCard
 } from './parts.js';
 
@@ -82,7 +81,7 @@ export function resultHero(game, now, {link = true, actions = '', celebrate = fa
   return heroCard({
     celebrate,
     meta: metaLine(game, now),
-    pill: result ? RESULT_TEXT[result] : 'Endresultat',
+    pill: result ? RESULT_WORD[result] : 'Endresultat',
     home: game.home,
     away: game.away,
     middle: scoreLine(game.score, `Endresultat ${game.score[0]} zu ${game.score[1]}`),

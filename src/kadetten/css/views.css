@@ -8,6 +8,8 @@
 .h4 { margin: var(--s-4) 0 var(--s-2); font: 600 var(--fs-body)/1.2 var(--f-text); }
 .fine { font: 400 var(--fs-meta)/1.45 var(--f-text); color: var(--c-text-muted); }
 .pad-top { margin-top: var(--s-2); }
+.nb { white-space: nowrap; } /* «?» bleibt beim Wort davor */
+.tbl-legend { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
 .pad-top-s { margin-top: var(--s-2); }
 .clamp { display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -1067,7 +1069,6 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .cmp.skala .tr > b.fi.weak { opacity: .55; }
 .cmp.skala .tr > b.sk-mk { position: absolute; top: -4px; bottom: -4px; left: var(--p, 50%); width: 2px; margin-left: -1px; background: var(--c-text); }
 .cmp.skala > b small { display: block; margin-top: var(--s-1); font: 400 var(--fs-caption)/1 var(--f-text); font-style: normal; color: var(--c-text-muted); }
-.cmp.skala .nb { white-space: nowrap; } /* «?» bleibt beim letzten Wort */
 @media (max-width: 365px) {
   .cmp.skala { grid-template-columns: 62px minmax(0, 1fr) 62px; gap: var(--s-2); }
   .cmp.skala > b { font-size: var(--fs-figure); }
@@ -1173,6 +1174,10 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
   /* Teamnamen brechen nur zwischen Wörtern um, nie mitten im Wort («Kadet-ten») */
   .match-score .team { font-size: var(--fs-caption); hyphens: manual; }
   .match-score .vs { gap: var(--s-1); }
+  /* «Letzter Match»: Datum, Wettbewerb und Ort bleiben lesbar */
+  .hs-r { gap: 6px; }
+  .hs-sc { font-size: var(--fs-figure); }
+  .hs-r small { white-space: normal; }
   .band .hero { margin-inline: calc(-1 * var(--s-3)); }
   .band .hero .score { font-size: var(--fs-kick); }
 }
