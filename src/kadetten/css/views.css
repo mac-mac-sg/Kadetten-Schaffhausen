@@ -1355,3 +1355,4 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .tl figure:has(.img-off) { display: none; }
 .sk-img .img-off { visibility: hidden; }
 .sk-img:has(.img-off) { background: var(--sk-fade, var(--c-black)); }
+.sk.quer:is(.spezial, .a-geschichte, .a-ort) .sk-img:has(.img-off) ~ .sk-no { color: var(--c-ink); text-shadow: none; }
