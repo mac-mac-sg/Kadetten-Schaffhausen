@@ -479,7 +479,7 @@ Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand 
 
 Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).
 
-## Laute Momente (1. Januar 2027, Testversion)
+## Laute Momente (1. Januar 2027)
 
 Regel: Der Sieg ist laut, alles andere bleibt ruhig.
 
