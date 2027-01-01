@@ -33,7 +33,7 @@ export function renderIch({theme, state, ui, now}) {
       <div class="card list">
         ${PUSH_TYPES.filter(([id]) => id !== 'favourite' || (fav && favShv && ui.pushFavourite)).map(
           ([id, label]) =>
-            html`<label class="rl switch"><span class="grow"><span class="t">${label}</span></span><input type="checkbox" role="switch" data-push-type="${id}"${types.includes(id) ? html` checked` : ''}${!supported || ui.pushBusy ? html` disabled` : ''}><span class="tg" aria-hidden="true"></span></label>`
+            html`<label class="rl switch"><span class="grow"><span class="t">${label}</span></span><input type="checkbox" role="switch" data-push-type="${id}"${active && types.includes(id) ? html` checked` : ''}${!active || !supported || ui.pushBusy ? html` disabled` : ''}><span class="tg" aria-hidden="true"></span></label>`
         )}
       </div>
       <div class="acts single">${
@@ -51,7 +51,7 @@ export function renderIch({theme, state, ui, now}) {
               ? 'Mitteilungen sind blockiert. Bitte in den Einstellungen des Geräts erlauben.'
               : active
                 ? 'Mitteilungen zu Kadetten-Spielen sind eingeschaltet.'
-                : 'Hinweise zu Kadetten-Spielen, auch wenn die App geschlossen ist.')
+                : 'Hinweise zu Kadetten-Spielen, auch wenn die App geschlossen ist. Nach dem Einschalten kannst du jede Mitteilung einzeln wählen.')
       }</p>
     </section>
     <section class="sec" aria-labelledby="i-pers">${sectionHead('Persönlich', '', '', 'i-pers')}

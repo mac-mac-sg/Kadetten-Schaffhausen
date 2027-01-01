@@ -38,6 +38,7 @@ import {renderStart} from './views/start.js';
 import {renderRueckblick} from './views/rueckblick.js';
 import {renderMein, renderSammlung, renderKarte, renderNeu} from './views/sammlung.js';
 import {renderShop, renderProdukt, renderWarenkorb, renderKasse} from './views/shop.js';
+import {LOGO} from './views/parts.js';
 
 const api = createApi({origin: API_ORIGIN});
 const store = createStore({api});
@@ -136,6 +137,18 @@ store.refresh().then(() => {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') store.refresh();
 });
+// Bilder von kadettensh.ch fehlen ohne Netz: im Fanshop steht dann das Wappen, in der Geschichte und auf Sammelkarten entfällt das Bild.
+document.addEventListener(
+  'error',
+  event => {
+    const img = event.target;
+    if (!(img instanceof HTMLImageElement) || img.classList.contains('img-off')) return;
+    if (!img.closest('.pt, .pg, .cl, .tl figure, .sk-img')) return;
+    img.classList.add('img-off');
+    if (!img.closest('.tl, .sk-img')) img.src = LOGO;
+  },
+  true
+);
 // Countdown und Zeitgrenzen der Spielansicht ohne Netzabfrage aktualisieren.
 setInterval(() => {
   if (document.visibilityState !== 'hidden' && !document.activeElement?.matches?.('input, button')) shell.schedule();

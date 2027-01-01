@@ -31,7 +31,7 @@ export function yearRail(history = HISTORY) {
   });
   return html`<nav class="rail" aria-label="Jahre"><ol>${years.map(
     (y, i) =>
-      html`<li><button type="button" class="${y.hot ? 'hot' : ''}" data-chapter="${y.id}"${i === 0 ? html` aria-current="true"` : ''} aria-label="${`${y.year}: ${y.title}`}"><span class="num">${y.label}</span><i aria-hidden="true"></i></button></li>`
+      html`<li><button type="button" class="${y.hot ? 'hot' : ''}" data-chapter="${y.id}"${i === 0 ? html` aria-current="true"` : ''} aria-label="${`${new RegExp('(^|\\D)' + y.label).test(y.year) ? y.year : y.label}: ${y.title}`}"><span class="num">${y.label}</span><i aria-hidden="true"></i></button></li>`
   )}</ol></nav>`;
 }
 

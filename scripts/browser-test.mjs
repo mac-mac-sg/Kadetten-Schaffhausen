@@ -993,6 +993,19 @@ test('Saisonrückblick auf kleinen Handys (320 × 568): keine Karte läuft unten
   await page.close();
 });
 
+test('Ausgefallene Bilder: Wappen im Fanshop, kein kaputtes Bildsymbol in der Geschichte', async () => {
+  const page = await open('/verein/geschichte');
+  await page.locator('.tl').nth(4).scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector('.tl figure .img-off'));
+  assert.equal(await page.locator('.tl figure:has(.img-off)').first().isVisible(), false);
+  await page.evaluate(() => (location.hash = '#/shop'));
+  await page.waitForSelector('.pt-img img');
+  await page.evaluate(() => (document.querySelector('.pt-img img').src = 'https://www.kadettensh.ch/fehlt.webp'));
+  await page.waitForFunction(() => /kadetten-wappen/.test(document.querySelector('.pt-img .img-off')?.src || ''));
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 test('Fanshop: Grösse wählen, in den Warenkorb, Menge ändern, Kasse bis vor die Zahlung', async () => {
   const page = await open('/ich');
   await page.click('a[href="#/shop"] >> nth=0');
