@@ -31,6 +31,43 @@ export const focusEvents = events => events.filter(e => eventKind(e));
 /** Welche Mannschaft: 'home', 'away' oder null, wenn die Quelle es nicht angibt. */
 const sideOf = e => (e.homeAction ? 'home' : e.awayAction ? 'away' : null);
 
+/** Ein Ereignis als Zeile: Minute, Art und Mannschaft, Namen, Stand. */
+function eventRow(e, label) {
+  const kind = eventKind(e);
+  const side = sideOf(e);
+  const team = side && kind !== 'ende' && label[side] ? shortTeam(label[side]) : '';
+  const own = side && isOwn(label[side]);
+  const score = Array.isArray(e.score) && e.score.length === 2 && e.score.every(v => Number.isInteger(v) && v >= 0);
+  return html`<li class="event" data-event-id="${e.key}"${kind ? html` data-kind="${kind}"` : ''}${side ? html` data-side="${own ? 'own' : 'opp'}"` : ''}><span class="event-minute num">${Math.floor(e.seconds / 60)}:${String(e.seconds % 60).padStart(2, '0')}</span><span class="event-body"><strong>${e.action}${team ? html` <em>${team}</em>` : ''}</strong>${
+    e.homePlayer || e.awayPlayer ? html`<span>${[e.homePlayer, e.awayPlayer].filter(Boolean).map(displayName).join(' · ')}</span>` : ''
+  }</span>${
+    kind === 'strafe' && /zeitstrafe|2\s?min/i.test(e.action)
+      ? html`<b class="event-score pen num">2′</b>`
+      : score
+        ? html`<b class="event-score num">${e.score[0]}:${e.score[1]}</b>`
+        : ''
+  }</li>`;
+}
+
+const HALF = 1800;
+/** Stand zur Pause: aus der Quelle, sonst nach dem letzten Ereignis der ersten Halbzeit mit Stand. */
+function halfScore(match, first) {
+  const score =
+    Array.isArray(match?.half) && match.half.every(Number.isInteger) ? match.half : first.find(e => Array.isArray(e.score))?.score;
+  return score ? `${score[0]}:${score[1]}` : '';
+}
+
+/** «Zuletzt»: die drei neusten Tore und Strafen, zuoberst im Live-Reiter; ohne erkannte Tore die drei neusten Ereignisse. */
+export function renderLatest(match) {
+  const every = tickerEvents(match),
+    focus = focusEvents(every),
+    events = (focus.length ? focus : every).slice(0, 3);
+  if (!events.length) return '';
+  const label = {home: match?.home, away: match?.away};
+  return html`<section class="sec latest" aria-labelledby="g-latest">${sectionHead('Zuletzt', '', '', 'g-latest')}
+    <ol class="event-list">${events.map(e => eventRow(e, label))}</ol></section>`;
+}
+
 /**
  * Ticker mit Fokus auf Tore und Strafen (Standard); «Alle Ereignisse» zeigt zusätzlich Paraden, Fehlwürfe, Time-outs und so weiter.
  * all: alle Ereignisse zeigen. Erkennt die Quelle keine Tore oder Strafen (zum Beispiel EHF), erscheint immer die ganze Liste.
@@ -42,6 +79,11 @@ export function renderTicker(match, {all = false} = {}) {
   const showAll = all || !filterable;
   const events = showAll ? every : focus;
   const label = {home: match?.home, away: match?.away};
+  // Ab der zweiten Halbzeit ist die erste eingeklappt, damit die Liste kurz bleibt.
+  const later = events.filter(e => e.seconds >= HALF),
+    second = later.length ? later : events,
+    first = later.length ? events.filter(e => e.seconds < HALF) : [];
+  const rows = list => list.map(e => eventRow(e, label));
   return html`<section class="sec ticker-section" aria-labelledby="g-ticker">${sectionHead('Liveticker', '', '', 'g-ticker')}
     ${match?.details?.ok === false ? notice('Die Ereignisquelle ist verzögert. Angezeigt wird der letzte verfügbare Stand.') : ''}
     ${
@@ -61,24 +103,7 @@ export function renderTicker(match, {all = false} = {}) {
           }
       <p class="fine">${showAll ? 'Bestätigte Ereignisse' : 'Tore und Zeitstrafen'} · neuestes zuerst</p>
       <ol class="event-list">
-      ${events.map(e => {
-        const kind = eventKind(e);
-        const side = sideOf(e);
-        const team = side && kind !== 'ende' && label[side] ? shortTeam(label[side]) : '';
-        const own = side && isOwn(label[side]);
-        const score = Array.isArray(e.score) && e.score.length === 2 && e.score.every(v => Number.isInteger(v) && v >= 0);
-        return html`<li class="event" data-event-id="${e.key}"${kind ? html` data-kind="${kind}"` : ''}${side ? html` data-side="${own ? 'own' : 'opp'}"` : ''}><span class="event-minute num">${Math.floor(e.seconds / 60)}:${String(e.seconds % 60).padStart(2, '0')}</span><span class="event-body"><strong>${e.action}${team ? html` <em>${team}</em>` : ''}</strong>${
-          e.homePlayer || e.awayPlayer
-            ? html`<span>${[e.homePlayer, e.awayPlayer].filter(Boolean).map(displayName).join(' · ')}</span>`
-            : ''
-        }</span>${
-          kind === 'strafe' && /zeitstrafe|2\s?min/i.test(e.action)
-            ? html`<b class="event-score pen num">2′</b>`
-            : score
-              ? html`<b class="event-score num">${e.score[0]}:${e.score[1]}</b>`
-              : ''
-        }</li>`;
-      })}</ol>`
+      ${rows(second)}</ol>${first.length ? html`<details class="more-card ticker-half" id="ticker-half"><summary>1. Halbzeit<span class="num muted">${halfScore(match, first)}</span></summary><ol class="event-list">${rows(first)}</ol></details>` : ''}`
         : notice(
             /EHL|European League/.test(match?.league || '')
               ? 'Die EHF liefert während des Spiels keine einzelnen Ereignisse. Spielstand, Team- und Spielerwerte laufen live unter Statistik; Tore und Strafen folgen im Rückblick nach dem Schlusspfiff.'

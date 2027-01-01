@@ -71,6 +71,13 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 | Live | Spielstand, Phase und Spielzeit, Halbzeitstand, Live-Tabelle, «Stand vor x Sekunden» |
 | Bericht | Endresultat und Halbzeit, Torschützen, Paraden, 7-m, Zeitstrafen, Teamvergleich, Artikel zum Spiel |
 
+### Reihenfolge, Ausfall und Halbzeit (1. Januar 2027)
+
+- **Zuletzt zuoberst:** Der Live-Reiter beginnt mit den drei neusten Toren und Strafen (`renderLatest` in `js/ticker.js`), damit das letzte Tor ohne Blättern sichtbar ist. Danach folgen Gewinnscore (Erklärung eingeklappt unter «So gerechnet»), Fan-Wahl und der ganze Ticker. «Spielstand teilen» ist das Zeichen oben rechts, wie beim beendeten Spiel.
+- **Halbzeiten:** Sobald Ereignisse nach 30:00 vorliegen, ist die erste Halbzeit eingeklappt und trägt den Halbzeitstand (`match.half`, sonst das letzte Ereignis mit Stand vor 30:00).
+- **Ausfall der Quelle:** Die Marke zeigt statt Phase und Uhr «Stand 19:30» (`staleLabel` in `js/live.js`); der Live-Punkt entfällt im Titelbereich, im Reiter, auf der Startseite und in der Live-Kachel.
+- **Teilbilder:** Halbzeit und Spielstand verwenden die Bildsprache des Siegerplakats, aber ohne Strahlen und Stempel (`drawRunning`).
+
 ### Live-Kachel
 
 Läuft ein Kadetten-Spiel, zeigt eine schmale dunkle Kachel über der Navigation Stand, Phase und Minute (`js/views/live-kachel.js`). Sie erscheint nicht auf der Titelseite, nicht in der Ansicht des laufenden Spiels und nicht in Ansichten ohne Navigation. Antippen öffnet `#/spiel/<id>/live`. Steigt der Stand der Kadetten, steht 45 Sekunden «Tor Kadetten» und die Zahl in Orange. Spiele anderer Mannschaften zeigen keine Kachel. Die Vorlage war die Live-Leiste der archivierten Matchday-App (`archive/matchday/client/v2/matchday.js`, `v2SyncLiveBar`), die Form folgt dem Schnitt (Streifenrand, schräge Marken).
@@ -363,7 +370,7 @@ Konzept: Design-Canvas, Brett «Teilbilder · kräftig und ruhig». Umgesetzt is
 
 - **Drei Anlässe, ein Format:** Halbzeit, Spielstand (mit Minute) und Endstand als Story-Bild 1080 × 1920 (9:16), auf dem Gerät gezeichnet, ohne Upload (`matchImage`, Inhalt aus `matchImageModel` in `js/share-image.js`). Orange Kante mit Streifenband, kursive Barlow-Zahlen, die Zahl der Kadetten in Orange, Wappen und Fusszeile «Kadetten Fan-App · inoffiziell». Wichtiges liegt zwischen y 250 und 1650, damit Instagram nichts überdeckt. Zweistellige Zahlen werden auf die Breite verkleinert.
 - **Endstand:** der bisherige Weg «Resultat teilen» (letzte Karte der Spiel-Story, Spielbericht, Titelseite). Bei einem Sieg ein Stempel («Sieg!», im Cup «Weiter im Cup!»), bei Niederlage oder Remis eine Marke. Das frühere 4:5-Resultatbild (`resultImage`) entfällt; der Saisonrückblick bleibt 1080 × 1350.
-- **Live:** im Live-Reiter der Knopf «Spielstand teilen», in der Pause «Halbzeitstand teilen» (`data-share-live`, `isHalftime` in `js/gewinnscore.js`; Phase genau «Halbzeit» oder «Pause»). Nur mit gültigem Spielstand; die Minute stammt aus der Spieluhr.
+- **Live:** im Live-Reiter oben rechts das Zeichen «Spielstand teilen», in der Pause «Halbzeitstand teilen» (`data-share-live`, `isHalftime` in `js/gewinnscore.js`; Phase genau «Halbzeit» oder «Pause»). Nur mit gültigem Spielstand; die Minute stammt aus der Spieluhr.
 - Teilen über den Systemdialog, sonst Download.
 
 ## Laufendes Spiel: zwei Reiter (24. November 2026)

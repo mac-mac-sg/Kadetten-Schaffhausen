@@ -1,12 +1,12 @@
 // Spielseite: Mittelpunkt der App. Zustand Vorschau → Live → Bericht wechselt automatisch.
 import {html} from '../text.js';
-import {renderTicker} from '../ticker.js';
+import {renderLatest, renderTicker} from '../ticker.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {API_ORIGIN} from '../config.js';
 import {OWN_TEAM, form, standings, shortTeam, outcome, hasScore, kickoff, dayLabel, shortDate} from '../logic.js';
 import {findGame, gamePhase, withFinished, sameTeam, isOwn} from '../match.js';
-import {waitingForLive} from '../live.js';
+import {staleLabel, waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
 import {shortCards, personalCards} from '../kurz.js';
 import {
@@ -254,7 +254,7 @@ const voteCard = (game, ui, load) =>
 /** Stand als Story-Bild teilen: in der Pause als Halbzeit, sonst mit der Minute (nur mit gültigem Spielstand). */
 const liveShare = match =>
   Array.isArray(match?.score) && match.score.every(Number.isInteger)
-    ? html`<section class="sec tight"><button class="btn wide" type="button" data-share-live>${icon('share')}${isHalftime(match) ? 'Halbzeitstand teilen' : 'Spielstand teilen'}</button></section>`
+    ? html`<button class="icb" type="button" data-share-live aria-label="${isHalftime(match) ? 'Halbzeitstand teilen' : 'Spielstand teilen'}">${icon('share')}</button>`
     : '';
 
 /** Reiter «Ticker» eines laufenden Spiels (vor Anpfiff gibt es keine Reiter, danach nur Statistik und Rückblick). */
@@ -274,7 +274,8 @@ function liveTab({game, data, state, ui, load, api}) {
     /European League|EHL/.test(live?.league || '') && /^\d{15}$/.test(String(live?.id || '')) && api?.ehfLive
       ? load('ehflive:' + live.id, () => api.ehfLive(live.id), 25000)
       : null;
-  return html`${duellBlock(game, data.games, scoreFor(game, live))}${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${liveShare(live)}${renderTicker(withEhfEvents(live, ehf), {all: ui.tickerAll === '1'})}<section class="sec">
+  const match = withEhfEvents(live, ehf);
+  return html`${duellBlock(game, data.games, scoreFor(game, live))}${renderLatest(match)}${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${renderTicker(match, {all: ui.tickerAll === '1'})}<section class="sec">
     <a class="btn wide" href="${href.spiel(game.id, 'bericht')}">Alle Spielwerte</a></section>`;
 }
 
@@ -420,9 +421,12 @@ export function renderSpiel({route, state, now, load, api, ui}) {
   if (phase === 'live' && tab === 'vorschau') tab = 'live';
   const title = `${shortTeam(game.home)} – ${shortTeam(game.away)}`;
   if (tab === 'kurz') return kurz({game, data, load, api, ui, now});
-  const share = hasScore(game)
-    ? html`<button class="icb" type="button" data-share-image="${game.id}" aria-label="Resultat als Bild teilen">${icon('share')}</button>`
-    : '';
+  const share =
+    phase === 'live'
+      ? liveShare(live.match)
+      : hasScore(game)
+        ? html`<button class="icb" type="button" data-share-image="${game.id}" aria-label="Resultat als Bild teilen">${icon('share')}</button>`
+        : '';
   const hero =
     phase === 'live'
       ? liveHero(live.match, game, state, false)
@@ -435,7 +439,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
     id,
     label,
     href.spiel(game.id, id),
-    id === 'live' && phase === 'live' ? html`<i class="dot"></i>` : ''
+    id === 'live' && phase === 'live' && !staleLabel(state, game) ? html`<i class="dot"></i>` : ''
   ]);
   const vote = tab === 'wahl' && ui.votes ? load('votes:' + game.id, () => ui.votes.status(game.id), 30000) : null;
   if (tab === 'wahl')

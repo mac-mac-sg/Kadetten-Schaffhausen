@@ -21,14 +21,14 @@ test('Live-Kachel: zeigt Stand, Minute und führt zur Live-Ansicht', () => {
   assert.match(out, /3 : 2/);
   assert.match(out, /1\. Halbzeit · 32&#39;|1\. Halbzeit · 32'/);
   assert.match(out, /href="#\/spiel\/7\/live"/);
-  assert.match(out, /aria-label="Live: /);
   assert.equal((out.match(/class="crest/g) || []).length, 2, 'beide Wappen');
   assert.doesNotMatch(
-    out.replace(/aria-label="[^"]*"/, ''),
+    out.replace(/<span class="sr">[^<]*<\/span>/, ''),
     /lt-team|Pfadi|Winterthur|Kadetten Schaffhausen/,
-    'keine Teamnamen sichtbar; sie stehen im aria-label'
+    'keine Teamnamen sichtbar; sie stehen nur für Screenreader da'
   );
-  assert.match(out, /aria-label="Live: Kadetten Schaffhausen gegen Pfadi Winterthur, 3 zu 2/);
+  assert.match(out, /class="sr">Live: Kadetten Schaffhausen gegen Pfadi Winterthur, 3 zu 2/);
+  assert.match(out, /^<aside aria-label="Laufendes Spiel">/, 'eigener Bereich für Screenreader');
 });
 
 test('Live-Kachel: Tor der Kadetten wird kurz hervorgehoben', () => {

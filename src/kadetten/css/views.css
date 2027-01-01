@@ -738,8 +738,8 @@ a.sk:active { transform: scale(.97); }
 .tag-ink.sm { padding: 2px 7px; font-size: var(--fs-micro); }
 .ort .lead { color: var(--c-accent-text); }
 .gscore { padding: var(--s-4); }
-.gs-big { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; }
-.gs-big b { font: italic 600 52px/0.9 var(--f-display); color: var(--c-accent-text); }
+.gs-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); margin: 0; }
+.gs-big b { white-space: nowrap; font: italic 600 52px/0.9 var(--f-display); color: var(--c-accent-text); }
 .gs-big span { font: 500 var(--fs-small)/1.3 var(--f-text); color: var(--c-text-muted); }
 .gs-big em { margin-left: auto; font: 600 var(--fs-small)/1.3 var(--f-text); font-style: normal; color: var(--c-text-muted); }
 .gs-big em.up { color: var(--c-accent-text); }
@@ -1299,3 +1299,16 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .fan.stage:has(.is-top.r-spezial)::before { opacity: .55; }
 .fan.stage:has(.is-top.r-legende)::before { opacity: 1; animation: rb-spin 60s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .fan.stage::before, .fan.stage:has(.is-top.r-legende)::before { animation: none; transition: none; } }
+
+/* Live-Spiel: «Zuletzt» zuoberst, Filter bündig und in Tinte, erste Halbzeit eingeklappt, Ausfall der Quelle ohne Live-Zeichen. */
+.latest .event-list { margin-top: 0; }
+.latest .event:first-child { border-top: 0; }
+.latest .event { padding: var(--s-3) 0; }
+.ticker-section .chips { margin: 0 0 var(--s-3); }
+.ticker-section .chip.on { --fill: var(--c-text); color: var(--c-bg); }
+.ticker-half { margin-top: 0; padding: 0; border: solid var(--c-line); border-width: 1px 0; }
+.ticker-half .event:first-child { border-top: 1px solid var(--c-line); }
+.ticker-half summary .num { margin-left: auto; font: italic 600 var(--fs-title)/1 var(--f-display); }
+.hs-status { display: block; margin-top: 2px; }
+.band .hero .pill.stale { --fill: var(--c-ink-glass-strong); color: var(--c-on-ink); }
+.gscore > .gs-more { margin-bottom: calc(-1 * var(--s-3)); }

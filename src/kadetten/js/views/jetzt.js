@@ -19,7 +19,7 @@ import {
   ticketUrl
 } from '../logic.js';
 import {findGame, withFinished, isOwn} from '../match.js';
-import {liveNotice, liveScoreTime, waitingForLive} from '../live.js';
+import {liveNotice, liveScoreTime, staleLabel, waitingForLive} from '../live.js';
 import {tipPoints} from '../moments.js';
 import {tips, myGames, recapMarks} from '../personal.js';
 import {recapEvent} from '../rueckblick.js';
@@ -56,14 +56,16 @@ function liveFoot(game, state) {
     Array.isArray(game.half) && game.half.every(Number.isInteger)
       ? html`<span class="num">Halbzeit ${game.half[0]}:${game.half[1]}</span>`
       : ''
-  }${time ? html`<span>Stand von ${time} Uhr</span>` : ''}${status || !hasScore(game) ? html`<span role="status">${status || 'Wartet auf Live-Daten'}</span>` : ''}</p>`;
+  }${time && !status ? html`<span>Stand von ${time} Uhr</span>` : ''}${status || !hasScore(game) ? html`<span role="status">${status || 'Wartet auf Live-Daten'}</span>` : ''}</p>`;
 }
 
 export function liveHero(match, game, state, link = true) {
+  const stale = staleLabel(state, game || match);
   return heroCard({
     meta: [game?.cupStage ? competitionName(game) : match.league || game?.league, venueName(game)].filter(Boolean).join(' · '),
-    pill: [match.phase, match.clock].filter(Boolean).join(' · ') || 'Live',
+    pill: stale || [match.phase, match.clock].filter(Boolean).join(' · ') || 'Live',
     live: true,
+    stale: Boolean(stale),
     home: game?.home || match.home,
     away: game?.away || match.away,
     middle: scoreLine(
@@ -182,16 +184,19 @@ function nextPlace({match, next, final4}, state, now) {
       away = next?.away || match.away;
     const scored = hasScore(match),
       time = scored ? liveScoreTime(state, match) : null,
+      stale = staleLabel(state, match),
       status = liveNotice(state, match) || (scored ? '' : 'Wartet auf Live-Daten');
     const half = Array.isArray(match.half) && match.half.every(Number.isInteger) ? `Halbzeit ${match.half[0]}:${match.half[1]}` : '';
     const body = html`<span class="vs">${side(home)}${scoreLine(match.score, scored ? `Spielstand ${match.score[0]} zu ${match.score[1]}` : 'Spielstand noch offen')}${side(away)}</span>
-      <span class="hs-m">${[league(next?.cupStage ? next : match), half, time ? `Stand von ${time} Uhr` : ''].filter(Boolean).join(' · ')}${
-        status ? html` <span role="status">${status}</span>` : ''
+      <span class="hs-m">${[league(next?.cupStage ? next : match), half, time && !stale ? `Stand von ${time} Uhr` : ''].filter(Boolean).join(' · ')}${
+        status ? html`<span class="hs-status" role="status">${status}</span>` : ''
       }</span>`;
     return st(
       'j-next',
       'Match live',
-      html`<span class="pill live"><i class="dot"></i>${[match.phase, match.clock].filter(Boolean).join(' · ') || 'Live'}</span>`,
+      stale
+        ? html`<span class="pill q">${stale}</span>`
+        : html`<span class="pill live"><i class="dot"></i>${[match.phase, match.clock].filter(Boolean).join(' · ') || 'Live'}</span>`,
       next
         ? html`<a class="hs-g" href="${href.spiel(next.id)}">${body}<span class="sr">Zum Spiel</span></a>${twoButtons(button('Live-Ticker', href.spiel(next.id, 'live'), true), tipButton(next, now))}`
         : html`<div class="hs-g">${body}</div>${PLAN_BUTTONS}`,

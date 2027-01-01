@@ -102,6 +102,13 @@ export function liveNotice({live, liveError}, game) {
   return live?.sources?.[name]?.ok === false ? `Live-Daten von ${name} derzeit nicht erreichbar` : null;
 }
 
+/** Quelle ausgefallen: Der letzte bestätigte Stand ist nicht mehr live. Liefert die Beschriftung der Marke («Stand 19:30») oder null. */
+export function staleLabel(state, game) {
+  if (!liveNotice(state, game)) return null;
+  const time = liveScoreTime(state, game);
+  return time ? `Stand ${time}` : 'Stand verzögert';
+}
+
 export function waitingForLive(game, state, now) {
   const start = kickoff(game);
   if (start === null || start > now || now > start + AFTER) return null;
