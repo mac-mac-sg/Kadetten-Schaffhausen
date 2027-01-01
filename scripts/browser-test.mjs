@@ -360,6 +360,19 @@ test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Fluch
   assert.match(notes[1], /^618 Zuschauer · Schiedsrichter: /);
   assert.match(notes[2], /^Quelle: /);
   await page.close();
+
+  // Gleichstand: überall «Unentschieden», und die Marke passt auch bei 320 px in die Karte
+  const last = data.games.filter(g => g.score && g.date < '2026-11-19').sort((a, b) => b.date.localeCompare(a.date))[0];
+  page = await open('/', {games: data.games.map(g => (g.id === last.id ? {...g, score: [30, 30]} : g))});
+  await page.setViewportSize({width: 320, height: 700});
+  const tag = page.locator('[aria-labelledby="j-last"] .tag-ink, .tag-ink.sm').first();
+  assert.equal(await tag.textContent(), 'Unentschieden');
+  assert.ok(await tag.evaluate(el => el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await page.goto(origin + '/#/spiel/' + last.id);
+  await page.waitForSelector('.band .score');
+  assert.equal(await page.locator('.band .pill').first().textContent(), 'Unentschieden');
+  await page.close();
 });
 
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {

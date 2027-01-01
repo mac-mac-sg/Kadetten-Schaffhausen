@@ -237,7 +237,7 @@ function nextPlace({match, next, final4}, state, now) {
 }
 
 const JUST_ENDED = 4 * 3600000; // «Eben beendet» bis vier Stunden nach Anpfiff
-const RESULT_WORD = {S: 'Sieg', U: 'Remis', N: 'Niederlage'};
+const RESULT_WORD = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
 /** Platz 2: der letzte Match mit Resultat, immer mit denselben drei Wegen. */
 function lastPlace({phase, last}, now) {
   if (!last) return st('j-last', 'Letzter Match', '', html`<p class="hs-none">In dieser Saison ist noch kein Match gespielt.</p>`);
