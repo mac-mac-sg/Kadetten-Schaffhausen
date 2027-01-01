@@ -300,6 +300,42 @@ test('Darstellung und Filter-Chips', async () => {
   await page.close();
 });
 
+test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabelle ohne Wischen', async () => {
+  for (const name of [null, 'Pfadi Winterthur', 'SG BBM Bietigheim', 'HC Kriens-Luzern']) {
+    const games = data.games.map(g => (name && g.id === '508342' ? {...g, away: name} : g));
+    const page = await open('/spiel/508342', {games});
+    await page.setViewportSize({width: 320, height: 700});
+    await page.evaluate(() => document.fonts.ready);
+    const found = await page.evaluate(() => {
+      const box = node => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return range.getBoundingClientRect();
+      };
+      const problems = [];
+      for (const team of document.querySelectorAll('.band .team')) {
+        const text = box([...team.childNodes].find(n => n.nodeType === 3 && n.data.trim())),
+          cell = team.getBoundingClientRect();
+        if (text.left < cell.left - 1 || text.right > cell.right + 1) problems.push('Name ragt hinaus: ' + team.textContent.trim());
+        if (getComputedStyle(team).hyphens !== 'manual') problems.push('Name mit Silbentrennung');
+      }
+      for (const row of document.querySelectorAll('.cmp.skala')) {
+        const label = row.querySelector('.bar > span'),
+          mark = label.querySelector('.nb');
+        if (box(row.lastElementChild).right > row.getBoundingClientRect().right + 1) problems.push('Zahl im Rand: ' + label.textContent);
+        if (mark && mark.querySelector('.rule').getBoundingClientRect().top > box(mark.firstChild).bottom)
+          problems.push('«?» allein: ' + label.textContent);
+      }
+      for (const table of document.querySelectorAll('.tbl-scroll'))
+        if (table.scrollWidth > table.clientWidth) problems.push('Tabelle breiter als die Karte');
+      return {problems, rows: document.querySelectorAll('.cmp.skala').length, tables: document.querySelectorAll('.tbl-scroll').length};
+    });
+    assert.deepEqual(found.problems, [], name || 'Wacker Thun');
+    if (!name) assert.ok(found.rows > 5 && found.tables, 'Teamvergleich und Spielertabelle sind da');
+    await page.close();
+  }
+});
+
 test('Lieblingsspieler, Tipp und «Ich war in der Halle»', async () => {
   const page = await open('/team/10');
   await page.click('[data-favourite="10"]');
