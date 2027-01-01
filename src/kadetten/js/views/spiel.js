@@ -425,6 +425,7 @@ export function renderSpiel({route, state, now, load, api, ui}) {
       selected: ui.voteSelections?.[game.id] ?? pickFor(game.id)?.id,
       pickId: pickFor(game.id)?.id ?? null,
       message: ui.voteGame === String(game.id) ? ui.voteMessage : '',
+      failed: ui.voteGame === String(game.id) && Boolean(ui.voteError),
       data
     })}`;
   const report = part => bericht({game, phase, data, load, api, ui, state, now, part});

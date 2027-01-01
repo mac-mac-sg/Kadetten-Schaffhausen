@@ -274,11 +274,13 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 /* Fan-Wahl */
 .vote .rl { text-align: left; }
 .vote button.rl > .icon { color: var(--c-text-muted); }
-.vote .mine { background: var(--c-highlight); margin: 0 calc(-1 * var(--s-4)); padding-left: var(--s-4); padding-right: var(--s-4); }
+.vote .mine { background: var(--c-highlight); width: auto; margin: 0 calc(-1 * var(--s-4)); padding-left: var(--s-4); padding-right: var(--s-4); }
 .vbar { display: block; height: 4px; margin-top: var(--s-2); border-radius: var(--r-line); background: var(--c-surface-2); overflow: hidden; }
 .vbar b { display: block; height: 100%; background: var(--c-text-muted); }
-.vote .mine .vbar b { background: var(--c-accent); }
-.vote .tag { margin-left: var(--s-2); }
+.vote .won .vbar b { background: var(--c-accent); }
+.vote .won .res { color: var(--c-accent-text); }
+.vote-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); margin-top: var(--s-1); }
+.vote-tags .tag-ink { margin: 0 2px; }
 
 /* Spielkarte im Kopfband der Spielseite: Tinte auf Orange, keine eigene Karte */
 .band-match { padding-bottom: calc(var(--cut) + var(--s-5)); }
@@ -342,7 +344,6 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 .event-score { font: italic 600 var(--fs-h3)/1 var(--f-display); }
 
 /* Fan-Wahl (Variante C): Vorschläge nach Spieldaten als Zeilen mit Begründung, weitere Spieler eingeklappt, Auswahl und Bestätigung getrennt */
-.vote-panel > .card { background: none; border: 0; padding: 0; }
 .vote-rows .h4 { margin: var(--s-2) 0 var(--s-3); }
 .vote-player { position: relative; display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 80px; margin-bottom: var(--s-2); padding: var(--s-2) var(--s-3) var(--s-2) var(--s-5); text-align: left; border-radius: var(--r-card); background: var(--c-surface); border: 1px solid var(--c-line); overflow: hidden; }
 .vote-player.selected { background: var(--c-highlight); border-color: transparent; }
@@ -368,6 +369,11 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 .vote-rest .vote-player { background: var(--c-surface-2); }
 .vote-confirm { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: var(--s-3) 0; background: var(--c-bg); }
 .vote-confirm .btn { min-height: 52px; font-size: var(--fs-lead); }
+.vote-error { display: flex; gap: var(--s-2); margin: 0 var(--s-1) var(--s-2); font: 600 var(--fs-small)/1.35 var(--f-text); color: var(--c-text); }
+.vote-error .icon { flex: none; color: var(--c-accent-text); }
+.vote-done > .icon { flex: none; color: var(--c-accent-text); }
+.vote-done .s { margin: 0 0 2px; }
+.vote-note { margin: var(--s-3) 0 0; font: 400 var(--fs-body)/1.4 var(--f-text); }
 @media (max-width: 370px) { .vote-player { gap: var(--s-2); } .pk { min-width: 72px; padding: 0 var(--s-3); } .band-t { font-size: 68px; } .band-home .band-t { font-size: 68px; } }
 @media (max-width: 340px) { .band-sub .band-t.sm { font-size: 46px; } }
 

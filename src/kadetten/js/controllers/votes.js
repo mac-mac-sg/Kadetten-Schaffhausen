@@ -5,13 +5,15 @@ export function createVotesController({ui, store, render}) {
   async function cast(player) {
     const id = parseRoute(location.hash).id;
     if (!id || ui.voteBusy) return;
-    Object.assign(ui, {voteGame: String(id), voteBusy: true, voteMessage: 'Stimme wird gespeichert …'});
+    Object.assign(ui, {voteGame: String(id), voteBusy: true, voteError: false, voteMessage: 'Stimme wird gespeichert …'});
     render();
     try {
       await ui.votes.vote(id, player);
-      ui.voteMessage = 'Deine Stimme ist gezählt.';
+      ui.voteMessage = '';
     } catch (error) {
-      ui.voteMessage = error.message;
+      // Ohne Antwort des Datendienstes ist offen, ob die Stimme ankam; der Browser meldet das nur auf Englisch.
+      ui.voteMessage = error.data ? error.message : 'Keine Verbindung. Deine Stimme ist noch nicht bestätigt, bitte versuche es nochmals.';
+      ui.voteError = true;
     }
     ui.voteBusy = false;
     store.invalidate('votes:' + id);
@@ -26,6 +28,7 @@ export function createVotesController({ui, store, render}) {
           const id = parseRoute(location.hash).id;
           ui.voteSelections[id] = el.dataset.voteSelect;
           ui.voteMessage = '';
+          ui.voteError = false;
           render();
         }
       ],

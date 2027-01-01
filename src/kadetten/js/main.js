@@ -51,6 +51,7 @@ const ui = {
   votes: createVotes({origin: API_ORIGIN}),
   voteBusy: false,
   voteMessage: '',
+  voteError: false,
   voteSelections: {},
   voteGame: '',
   calendarUrl: '',
