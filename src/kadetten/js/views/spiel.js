@@ -1,19 +1,19 @@
 // Spielseite: Mittelpunkt der App. Zustand Vorschau → Live → Bericht wechselt automatisch.
 import {html} from '../text.js';
-import {renderLatest, renderTicker} from '../ticker.js';
+import {renderTicker} from '../ticker.js';
 import {icon} from '../icons.js';
 import {href} from '../router.js';
 import {API_ORIGIN} from '../config.js';
 import {OWN_TEAM, form, standings, shortTeam, outcome, hasScore, kickoff, dayLabel, shortDate} from '../logic.js';
 import {findGame, gamePhase, withFinished, sameTeam, isOwn} from '../match.js';
-import {staleLabel, waitingForLive} from '../live.js';
+import {staleLabel, liveScoreTime, waitingForLive} from '../live.js';
 import {normalizeReport, fitsGame, goalTimeline} from '../report.js';
 import {shortCards, personalCards} from '../kurz.js';
 import {
   storyShell,
   storyWait,
-  storyTeaser,
   storyState,
+  storyHeadline,
   storyHeadlineMixed,
   storyWinDecor,
   storyPoster,
@@ -26,20 +26,19 @@ import {myGames, pickFor, favourite, tips} from '../personal.js';
 import {
   backLink,
   subBand,
-  matchBand,
   sectionHead,
   formRow,
   formBadge,
   notice,
   loading,
   listRow,
-  segment,
   crest,
   venueInfo,
   playerPhoto,
   venueShort
 } from './parts.js';
-import {liveHero, resultHero, previewHero, tipFor} from './jetzt.js';
+import {tipFor} from './jetzt.js';
+import {liveStage, resultStage, previewStage} from './buehne.js';
 import {preScore, gewinnCard, gewinnLive} from './gewinnscore.js';
 import {isScored, isSwissCup, isHalftime} from '../gewinnscore.js';
 import {leadStory, travelInfo} from '../vorschau.js';
@@ -48,7 +47,6 @@ import {leadBlock, cupStakes, anreiseBlock, reiseBlock} from './vorschau.js';
 import {tieFor, aggregate, aggregateText} from '../duell.js';
 import {fokusBlock} from './fokus.js';
 import {highlightBlock} from './highlights.js';
-import {competitionName} from '../cup.js';
 import {numberFor} from '../wahl.js';
 
 // Laufendes Spiel: «Live» (Gewinnchance, Fan-Wahl, Teilen, Ticker) und «Statistik» (alle Werte). Die frühere «Übersicht»
@@ -59,6 +57,17 @@ const LIVE_TABS = [
 ];
 // Abgeschlossene Spiele (QHL, EHL, Cup, Test): nur «Statistik» (alle Zahlen), kein Ticker und keine Textberichte.
 const FINISHED_TABS = [['bericht', 'Statistik']];
+
+/** Reiter des laufenden Spiels mit dem Zeitpunkt des Stands. */
+const liveTabs = (game, current, time) =>
+  html`<div class="sec tabs"><nav aria-label="Spielseite">${LIVE_TABS.map(
+    ([id, label]) => html`<a href="${href.spiel(game.id, id)}"${id === current ? html` class="on" aria-current="page"` : ''}>${label}</a>`
+  )}</nav>${time ? html`<span class="tl-s">Stand von ${time} Uhr</span>` : ''}</div>`;
+
+/** Nach dem Schlusspfiff: Schlagzeile, Spiel-Story und Teilen; der Spielbericht folgt direkt darunter. */
+const nachSpiel =
+  game => html`<section class="sec after" aria-labelledby="g-after"><h2 class="lead-h" id="g-after">${storyHeadline(game)}</h2>
+    <div class="hs-a"><a class="btn pri" href="${href.spiel(game.id, 'kurz')}">Spiel-Story</a><button class="btn" type="button" data-share-image="${game.id}">${icon('share', 18)}Teilen</button></div></section>`;
 
 function opponentOf(game) {
   return isOwn(game.home) ? game.away : game.home;
@@ -90,27 +99,46 @@ function outcomeByName(g, team) {
 const perGame = (value, played) => (Number.isFinite(value) && played > 0 ? Math.round((value / played) * 10) / 10 : null);
 const comma = v => (v === null ? '–' : String(v).replace('.', ','));
 
-/** Gegner-Check (QHL, EHL): Tore und Gegentore pro Spiel beider Teams aus der Tabelle. */
-export function gegnerCheck({game, own, opp}) {
+/** Kachel «Form»: Siege in Folge, sonst die Siege aus den letzten Spielen, darunter die Resultate. */
+export function formTile(results) {
+  const list = (results || []).filter(Boolean);
+  if (!list.length) return '';
+  const first = list.findIndex(r => r !== 'S'),
+    run = first < 0 ? list.length : first,
+    wins = list.filter(r => r === 'S').length;
+  const [n, text] =
+    run > 1
+      ? [run, 'Siege in Folge']
+      : [wins, `${wins === 1 ? 'Sieg' : 'Siege'} aus ${list.length} ${list.length === 1 ? 'Spiel' : 'Spielen'}`];
+  return html`<section class="card tl-c" aria-labelledby="g-form"><h2 class="tl-k" id="g-form">Form</h2>
+    <span class="tl-n num">${n}</span><span class="tl-s">${text}</span>${formRow(list, true)}</section>`;
+}
+
+/** «Kadetten gegen …»: Rang und Punkte beider Teams, Form des Gegners, Tore und Gegentore pro Spiel aus der Tabelle als Balken. */
+export function vergleich({game, own, opp, oppForm}) {
   const name = shortTeam(opponentOf(game));
   const rows =
     own && opp
       ? [
-          ['Tore pro Spiel', perGame(own.goalsFor, own.played), perGame(opp.goalsFor, opp.played), 1],
-          ['Gegentore pro Spiel', perGame(own.goalsAgainst, own.played), perGame(opp.goalsAgainst, opp.played), -1]
+          ['Tore pro Spiel', perGame(own.goalsFor, own.played), perGame(opp.goalsFor, opp.played)],
+          ['Gegentore pro Spiel', perGame(own.goalsAgainst, own.played), perGame(opp.goalsAgainst, opp.played)]
         ].filter(r => r[1] !== null && r[2] !== null)
       : [];
-  if (!rows.length) return '';
-  const ownHome = isOwn(game.home);
-  return html`<section class="sec" aria-labelledby="g-check">${sectionHead('Gegner-Check', '', '', 'g-check')}
-    <div class="card list">
-      <div class="cmp head"><span>${ownHome ? 'Kadetten' : name}</span><span></span><span>${ownHome ? name : 'Kadetten'}</span></div>
-      ${rows.map(([label, k, o, dir]) => {
-        const left = ownHome ? k : o,
-          right = ownHome ? o : k,
-          better = (k - o) * dir > 0;
-        return html`<div class="cmp"><b${ownHome && better ? html` class="own"` : ''}>${comma(left)}</b><span class="cmp-label">${label}</span><b${!ownHome && better ? html` class="own"` : ''}>${comma(right)}</b></div>`;
-      })}</div>
+  const place = r =>
+    r ? `${r.rank}. Platz${Number.isFinite(r.points) ? `, ${r.points} ${r.points === 1 ? 'Punkt' : 'Punkte'}` : ''}` : '';
+  const known = (oppForm || []).filter(Boolean);
+  if (!rows.length && !own && !opp && !known.length) return '';
+  return html`<section class="sec vg" aria-labelledby="g-lage">${sectionHead(`Kadetten gegen ${name}`, '', '', 'g-lage')}
+    <div class="vg-h"><span><span class="sr">Kadetten: </span>${place(own)}</span><span><span class="sr">${name}: </span>${place(opp)}</span></div>
+    ${known.length ? html`<div class="vg-f"><span class="tl-s">Form ${name}</span>${formRow(known, true)}</div>` : ''}
+    ${rows.map(
+      ([
+        label,
+        k,
+        o
+      ]) => html`<div class="vg-r"><b class="num own"><span class="sr">Kadetten </span>${comma(k)}</b><span class="tl-s">${label}</span><b class="num"><span class="sr">${name} </span>${comma(o)}</b>
+      <span class="vg-bar" aria-hidden="true"><i class="w" data-style="${'flex:' + k}"></i><i data-style="${'flex:' + o}"></i></span></div>`
+    )}
     ${
       game.league === 'EHL' && own?.played && opp?.played
         ? html`<p class="fine pad-top">Gruppenphase der European League nach ${own.played === opp.played ? own.played : own.played + ' bzw. ' + opp.played} ${own.played === 1 && opp.played === 1 ? 'Spiel' : 'Spielen'}.</p>`
@@ -118,18 +146,13 @@ export function gegnerCheck({game, own, opp}) {
     }</section>`;
 }
 
-/** Zeile «Spielort» in der Vorschau: Halle, Ort oder Adresse und ein Link in die Karten-App (Google Maps, ohne Schlüssel). */
+/** «Spielort» in der Vorschau: Hallenfoto mit Glaslegende, die in die Karten-App führt (Google Maps, ohne Schlüssel); ohne Foto als Zeile. */
 export function spielort(game) {
   const v = venueInfo(game?.venue);
   if (!v) return '';
-  return html`<section class="sec" aria-labelledby="g-ort">${sectionHead('Spielort', '', '', 'g-ort')}
-    <div class="card ort">
-      <div class="ort-row">${
-        v.image
-          ? html`<img class="ort-img" src="${v.image}" alt="" width="96" height="72" loading="lazy" decoding="async">`
-          : html`<span class="lead">${icon('pin')}</span>`
-      }<span class="grow"><span class="t">${v.name}${v.home ? html`<span class="tag-ink sm">Heim</span>` : ''}</span>${v.place ? html`<span class="s">${v.place}</span>` : ''}<a class="ort-map" href="${v.url}" target="_blank" rel="noopener noreferrer">In Karten öffnen${icon('ext', 14)}</a></span></div>
-    </div></section>`;
+  return html`<section class="sec ort${v.image ? '' : ' plain'}" aria-label="Spielort">${
+    v.image ? html`<img class="ort-img" src="${v.image}" alt="" width="716" height="440" loading="lazy" decoding="async">` : ''
+  }<a class="ort-c" href="${v.url}" target="_blank" rel="noopener noreferrer"><span class="grow"><b>${v.name}</b>${v.place ? html`<span class="tl-s">${v.place}</span>` : ''}</span>${icon('pin')}<span class="sr">In Karten öffnen</span></a></section>`;
 }
 
 function vorschau({game, data, load, api, now}) {
@@ -156,30 +179,13 @@ function vorschau({game, data, load, api, now}) {
     duels: duels?.value?.games || []
   });
   return html`
-    ${leadBlock(lead)}
+    ${leadBlock(lead && ownForm.length ? {...lead, facts: lead.facts.filter(f => !/in Folge$/.test(f.text))} : lead)}
     ${duellBlock(game, data.games)}
     ${isSwissCup(game) ? cupStakes(game) : ''}
-    ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game)}${anreiseBlock(travelInfo(game))}`}
-    <section class="sec" aria-labelledby="g-lage">${sectionHead('Ausgangslage', '', '', 'g-lage')}
-      <div class="card list">
-        ${listRow({
-          title: 'Kadetten',
-          sub: own ? `${own.rank}. · ${own.points} Punkte` : competitionName(game),
-          end: formRow(ownForm),
-          lead: crest(OWN_TEAM, 'xs')
-        })}
-        ${listRow({
-          title: shortTeam(opponentOf(game)),
-          sub: opp ? `${opp.rank}. · ${opp.points} Punkte` : competitionName(game),
-          end: oppForm === undefined ? html`<span class="muted">…</span>` : formRow(oppForm || []),
-          lead: crest(opponentOf(game), 'xs')
-        })}
-      </div>
-
-    </section>
-    ${['QHL', 'EHL'].includes(game.league) ? gegnerCheck({game, own, opp}) : ''}
-    ${gewinnCard(pre)}
+    ${pre ? gewinnCard(pre, formTile(ownForm)) : ownForm.length ? html`<div class="sec tl one">${formTile(ownForm)}</div>` : ''}
+    ${vergleich({game, own, opp, oppForm})}
     ${tipFor(game, now)}
+    ${reise ? reiseBlock(reise, {game, travel: travelInfo(game)}) : html`${spielort(game)}${anreiseBlock(travelInfo(game))}`}
     ${
       duels?.value?.games?.length
         ? html`<section class="sec" aria-labelledby="g-duel">
@@ -275,8 +281,7 @@ function liveTab({game, data, state, ui, load, api}) {
       ? load('ehflive:' + live.id, () => api.ehfLive(live.id), 25000)
       : null;
   const match = withEhfEvents(live, ehf);
-  return html`${duellBlock(game, data.games, scoreFor(game, live))}${renderLatest(match)}${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}${renderTicker(match, {all: ui.tickerAll === '1'})}<section class="sec">
-    <a class="btn wide" href="${href.spiel(game.id, 'bericht')}">Alle Spielwerte</a></section>`;
+  return html`${duellBlock(game, data.games, scoreFor(game, live))}${renderTicker(match, {all: ui.tickerAll === '1'})}${gewinnLive(pre, live, game)}${voteCard(game, ui, load)}`;
 }
 
 function bericht({game, phase, data, load, api, ui, state, now, part = 'alles'}) {
@@ -427,20 +432,16 @@ export function renderSpiel({route, state, now, load, api, ui}) {
       : hasScore(game)
         ? html`<button class="icb" type="button" data-share-image="${game.id}" aria-label="Resultat als Bild teilen">${icon('share')}</button>`
         : '';
-  const hero =
+  const back = backLink('Zurück', ui.backTarget || href.jetzt(), true);
+  const head =
     phase === 'live'
-      ? liveHero(live.match, game, state, false)
+      ? liveStage(live.match, game, state, {back, action: share})
       : phase === 'bericht'
-        ? resultHero(game, now, {link: false, celebrate: outcome(game) === 'S'})
-        : previewHero(game, now, {link: false, status: waitingForLive(game, state, now)});
+        ? resultStage(game, now, {back, action: share})
+        : previewStage(game, now, {back, status: waitingForLive(game, state, now)});
   const visited = myGames().includes(String(game.id));
   const started = kickoff(game) !== null && kickoff(game) <= now;
-  const tabs = (twoTabs ? FINISHED_TABS : LIVE_TABS).map(([id, label]) => [
-    id,
-    label,
-    href.spiel(game.id, id),
-    id === 'live' && phase === 'live' && !staleLabel(state, game) ? html`<i class="dot"></i>` : ''
-  ]);
+  const time = phase === 'live' && !staleLabel(state, game) ? liveScoreTime(state, live.match) : null;
   const vote = tab === 'wahl' && ui.votes ? load('votes:' + game.id, () => ui.votes.status(game.id), 30000) : null;
   if (tab === 'wahl')
     return html`${subBand(backLink('Zum Spiel', href.spiel(game.id)), 'Spieler des Matchs', title)}${voteSection({
@@ -465,15 +466,9 @@ export function renderSpiel({route, state, now, load, api, ui}) {
         : html`${vorschau({game, data, load, api, now, ui})}${
             started ? '' : html`<section class="sec"><p class="fine">Der Liveticker und die Spielwerte erscheinen ab Anpfiff.</p></section>`
           }`;
-  return html`${matchBand(
-    backLink('Zurück', ui.backTarget || href.jetzt(), true),
-    share,
-    html`<h1 class="sr">${title}</h1>
-    <section class="match-score${phase === 'live' ? ' match-live' : ''}">
-    ${hero}</section>`
-  )}
-    ${preOnly || twoTabs ? '' : segment(tabs, tab, 'Spielseite')}
-    ${twoTabs && tab === 'bericht' ? storyTeaser(game) : ''}
+  return html`${head}
+    ${preOnly || twoTabs ? '' : liveTabs(game, tab, time)}
+    ${twoTabs && tab === 'bericht' ? nachSpiel(game) : ''}
     ${!twoTabs || tab === 'bericht' ? highlightBlock(game, data, ui) : ''}
     ${twoTabs && tab === 'bericht' ? tipFor(game, now) : ''}
     ${twoTabs && tab === 'bericht' ? duellBlock(game, data.games) : ''}

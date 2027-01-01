@@ -1,6 +1,7 @@
 // Saisonstreifen der Startseite: Auswahl der Spiele, Bilanz, Zeichnung und Bedienung.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {tableTile} from '../src/kadetten/js/views/jetzt.js';
 import {parseHTML} from 'linkedom';
 import {
   seasonGames,
@@ -74,7 +75,8 @@ test('Saisonstreifen: gewähltes Spiel bleibt beim Neuzeichnen und führt zum Sp
   assert.match(link.textContent, /38:32.*Kriens.* – Kadetten.*QHL · Niederlage/);
   assert.equal(d.querySelector('[role="slider"]').getAttribute('aria-valuenow'), '2');
   const m = seasonModel({games, now});
-  assert.match(doc(seasonFoot(m, null, now)).body.textContent, /2 Siege1 Remis1 Niederlagenoch 1 Spiel$/);
+  assert.match(doc(seasonFoot(m, null, now)).body.textContent, /2 Siege1 Remis1 Niederlage$/);
+  assert.match(doc(seasonStrip({games, now})).querySelector('.hs-h').textContent, /noch 1 Spiel$/);
   assert.match(stripeText(m.list[4], now), /gegen Pfadi Winterthur, QHL, Heim, 18:00 Uhr/);
 });
 
@@ -85,10 +87,8 @@ test('Saisonstreifen: Berührung trifft den Streifen darunter, auch an den Ränd
   assert.equal(stripeAt(1.4, 40), 39);
 });
 
-test('Saisonstreifen: ohne Spiele und ohne Tabelle entfällt er, ohne Spiele bleibt der Hinweis', () => {
-  assert.equal(String(seasonStrip({games: [], tables: {}, now})), '');
-  assert.match(
-    String(seasonStrip({games: [], tables: {QHL: [[OWN, 0, 0, 0, 0]]}, now})),
-    /1\. Platz · 0 Punkte[\s\S]*Spielplan der neuen Saison folgt/
-  );
+test('Saisonstreifen: ohne Spiele bleibt der Hinweis, der Rang steht in der Tabellen-Kachel', () => {
+  assert.match(String(seasonStrip({games: [], now})), /Spielplan der neuen Saison folgt/);
+  assert.equal(String(tableTile({}, null)), '', 'ohne Tabelle keine Kachel');
+  assert.match(String(tableTile({QHL: [[OWN, 0, 0, 0, 0]]}, null)), />1\.<[\s\S]*0 Punkte/);
 });

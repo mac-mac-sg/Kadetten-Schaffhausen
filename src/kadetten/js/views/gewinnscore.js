@@ -3,7 +3,6 @@ import {html} from '../text.js';
 import {OWN_TEAM, form, standings, shortTeam} from '../logic.js';
 import {sameTeam, isOwn} from '../match.js';
 import {gewinnscore, liveScore, percents, isScored, MODEL} from '../gewinnscore.js';
-import {sectionHead} from './parts.js';
 
 const signed = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + String(Math.abs(Math.round(v * 10) / 10)).replace('.', ',');
 const points = list => (list || []).slice(0, 5).reduce((a, x) => a + (x === 'S' ? 2 : x === 'U' ? 1 : 0), 0);
@@ -39,15 +38,14 @@ const bar = (p, s) =>
         : html`<span>Sieg ${p[0]} %</span><span>Remis ${p[1]} %</span><span>Niederlage ${p[2]} %</span>`
   }</span>`;
 
-/** Vorschau: Siegchance, Balken und die Gründe dahinter. */
-export function gewinnCard(score) {
+/** Vorschau: Siegchance und Balken als Kachel, daneben die Form (form: [Zahl, Text, Zeile]); die Gründe klappen darunter auf. */
+export function gewinnCard(score, form) {
   if (!score) return '';
   const p = percents(score);
   const opp = shortTeam(score.opponent);
-  return html`<section class="sec" aria-labelledby="g-score">${sectionHead('Kadetten-Gewinnscore', '', '', 'g-score')}
-    <div class="card gscore">
-      <p class="gs-big"><b class="num">${p[0]} %</b><span>${onward(score) ? 'Weiterkommen' : 'Siegchance'}</span></p>
-      ${bar(p, score)}
+  return html`<section class="sec" aria-labelledby="g-score">
+    <div class="tl${form ? '' : ' one'}"><div class="card tl-c gscore"><h2 class="tl-k" id="g-score">${onward(score) ? 'Weiterkommen' : 'Siegchance'}</h2>
+      <span class="tl-n acc num">${p[0]} %</span>${bar(p, score)}</div>${form || ''}</div>
       <details class="more-card gs-more" id="g-score-more"><summary>So gerechnet</summary>
       <dl class="gs-why">
         <div><dt>Heimvorteil</dt><dd>${score.home ? `${score.home > 0 ? 'Kadetten' : opp} +${String(Math.abs(score.home)).replace('.', ',')} Tore` : 'keiner, neutraler Ort'}</dd></div>
@@ -64,8 +62,7 @@ export function gewinnCard(score) {
           ? html`<p class="fine">Gerechnet aus der QHL-Tabelle, Vorsaison, Form und Heimvorteil (im Cup ${String(MODEL.cupHome).replace('.', ',')} Tore). Im Cup gibt es kein Remis: Gleichstand nach 60 Minuten geht in die Verlängerung, diese Chance ist je zur Hälfte auf Weiterkommen und Ausscheiden verteilt. Nur bei Spielen zwischen zwei QHL-Teams. Aus 31 solchen Cup-Spielen 2022 bis 2025 hatte der Favorit in 3 von 4 Fällen recht (24 von 31). Verletzungen und Aufstellung kennt die Rechnung nicht.</p>`
           : html`<p class="fine">Gerechnet aus Tabelle, Vorsaison, Form und Heimvorteil. In der Saison 2025/26 lag der Favorit so in 3 von 4 Spielen richtig. Verletzungen und Aufstellung kennt die Rechnung nicht.</p>`
       }
-      </details>
-    </div></section>`;
+      </details></section>`;
 }
 
 /** Live-Reiter: Siegchance aus Spielstand und Restzeit, mit Veränderung seit Anpfiff. */
@@ -75,13 +72,10 @@ export function gewinnLive(pre, match, game) {
   const p = percents(now),
     start = percents(pre)[0],
     delta = p[0] - start;
-  return html`<section class="sec" aria-labelledby="g-score">${sectionHead('Gewinnscore live', '', '', 'g-score')}
-    <div class="card gscore">
-      <p class="gs-big"><b class="num">${p[0]} %</b><span>${onward(now) ? 'Weiterkommen' : 'Siegchance'}</span>${
-        delta ? html`<em class="${delta > 0 ? 'up' : 'down'}">${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} seit Anpfiff</em>` : ''
-      }</p>
-      ${bar(p, now)}
-      <details class="more-card gs-more" id="g-score-live"><summary>So gerechnet</summary>
-      <p class="fine">Vor dem Spiel ${start} %. Der Vorsprung zählt voll, die Erwartung nur noch für die Restzeit.</p></details>
-    </div></section>`;
+  const other = onward(now) ? [`Ausscheiden ${p[2]} %`] : now.cup ? [`Niederlage ${p[2]} %`] : [`Remis ${p[1]} %`, `Niederlage ${p[2]} %`];
+  return html`<section class="sec gs-open" aria-labelledby="g-score">
+    <div class="gs-row"><b class="gs-n num">${p[0]} %</b><div><h2 class="tl-k" id="g-score">${onward(now) ? 'Weiterkommen' : 'Siegchance'} live</h2>
+      <p class="tl-s">${other.map(x => html`<span>${x}</span>`)}${delta ? html`<span>${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)} seit Anpfiff</span>` : ''}</p></div></div>
+    <details class="more-card gs-more" id="g-score-live"><summary>So gerechnet</summary>
+      <p class="fine">Vor dem Spiel ${start} %. Der Vorsprung zählt voll, die Erwartung nur noch für die Restzeit.</p></details></section>`;
 }

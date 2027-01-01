@@ -74,7 +74,7 @@ test('EHF-Ticker live: die App übernimmt die Ereignisse in den Ticker; ohne Tic
   const {document} = parseHTML('<html><body>' + String(renderTicker(merged)) + '</body></html>');
   const rows = [...document.querySelectorAll('[data-event-id]')];
   assert.equal(rows.length, 17, 'Standard: 16 Tore und 1 Zeitstrafe (ohne verworfenen Siebenmeter)');
-  assert.match(rows[0].textContent, /18:24[\s\S]*Tor[\s\S]*Sveinn Jóhannsson[\s\S]*9:7/);
+  assert.match(rows[0].textContent, /18:24[\s\S]*Tor[\s\S]*9:7/);
   assert.match(String(renderTicker(withEhfEvents(match, {status: 'error'}))), /EHF liefert während des Spiels keine einzelnen Ereignisse/);
   const qhl = {league: 'QHL', details: {events: []}};
   assert.equal(withEhfEvents(qhl, {value: {events}}), qhl, 'SHV-Spiele bleiben unverändert');

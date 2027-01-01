@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
 import {parseTickets, withTickets, ticketLink} from '../server/update.mjs';
 import {ticketUrl} from '../src/kadetten/js/logic.js';
-import {previewHero} from '../src/kadetten/js/views/jetzt.js';
+import {renderJetzt} from '../src/kadetten/js/views/jetzt.js';
+import {previewStage} from '../src/kadetten/js/views/buehne.js';
 
 const TM = 'https://www.ticketmaster.ch/event/kadetten-vs-chambery-tickets/761426654';
 
@@ -63,20 +64,19 @@ test('App: Ticket-Link nur bei Heimspielen vor Anpfiff und nur mit gültigem Lin
   assert.equal(ticketUrl({...game, tickets: undefined}, before), null);
 });
 
-test('Spieltagskarte: Marke «Tickets» neben dem Countdown, eigener Link, kein Link im Link', () => {
-  const d = parseHTML('<html><body>' + String(previewHero(game, before)) + '</body></html>').document;
-  const tk = d.querySelector('.meta .pills a.pill.tk');
-  assert.ok(tk, 'Marke in der Kopfzeile');
+test('Platte und Spielseite: Marke «Tickets» als eigener Link, kein Link im Link', () => {
+  const page = markup => parseHTML('<html><body>' + String(markup) + '</body></html>').document;
+  const start = g => page(renderJetzt({state: {data: {games: [g], tables: {}}}, now: before, load: () => ({}), api: {}, ui: {}}));
+  const d = start(game),
+    tk = d.querySelector('.plate a.pill.tk');
   assert.equal(tk.getAttribute('href'), TM);
   assert.equal(tk.getAttribute('target'), '_blank');
   assert.match(tk.getAttribute('rel'), /noopener/);
   assert.match(tk.getAttribute('aria-label'), /Tickets für Kadetten/);
-  assert.ok(d.querySelector('.meta .pills .pill:not(.tk)'), 'Countdown bleibt');
+  assert.match(d.querySelector('.plate-k').textContent, /Nächster Match, in 5 Tagen/, 'Countdown bleibt');
   assert.equal(d.querySelectorAll('a a').length, 0);
-  assert.equal(d.querySelector('a.hero-link.cover').getAttribute('href'), '#/spiel/508403', 'Karte führt weiter zur Vorschau');
-  const plain = parseHTML('<html><body>' + String(previewHero({...game, tickets: undefined}, before)) + '</body></html>').document;
-  assert.ok(!plain.querySelector('.pill.tk') && !plain.querySelector('.cover'), 'ohne Link wie bisher');
-  assert.ok(plain.querySelector('a.hero-link .meta'));
-  const page = parseHTML('<html><body>' + String(previewHero(game, before, {link: false})) + '</body></html>').document;
-  assert.ok(page.querySelector('.pill.tk') && !page.querySelector('.hero-link'), 'Spielseite: Marke ohne Kartenlink');
+  assert.equal(d.querySelector('a.plate-link').getAttribute('href'), '#/spiel/508403', 'die Platte führt weiter zur Vorschau');
+  assert.equal(start({...game, tickets: undefined}).querySelector('.pill.tk'), null, 'ohne Link keine Marke');
+  const stage = page(previewStage(game, before, {back: ''}));
+  assert.equal(stage.querySelector('.band-stage .pill.tk').getAttribute('href'), TM);
 });

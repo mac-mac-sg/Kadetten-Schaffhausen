@@ -100,11 +100,7 @@ export function seasonFoot(model, index, now, recap = null) {
   const picked = Number.isInteger(index) ? model.list[index] : null;
   if (!picked)
     return html`${word(model.wins, 'Sieg', 'Siege')}${word(model.draws, 'Remis', 'Remis')}${word(model.losses, 'Niederlage', 'Niederlagen')}${
-      recap
-        ? html`<a class="hs-lk ss-left" href="${href.rueckblick()}">Rückblick ›</a>`
-        : model.left
-          ? html`<span class="ss-left">noch ${model.left} ${model.left === 1 ? 'Spiel' : 'Spiele'}</span>`
-          : ''
+      recap ? html`<a class="hs-lk ss-left" href="${href.rueckblick()}">Rückblick ›</a>` : ''
     }`;
   const {game, kind} = picked;
   const value = kind === 'live' ? 'Live' : hasScore(game) ? `${game.score[0]}:${game.score[1]}` : game.time;
@@ -117,23 +113,25 @@ export function seasonFoot(model, index, now, recap = null) {
     .join(' · ')}</span></span><span class="ss-go" aria-hidden="true">›</span><span class="sr">Zum Spiel</span></a>`;
 }
 
-/** Rang und Punkte in der QHL; während eines QHL-Spiels so, wie die Tabelle bei diesem Stand aussähe. */
-function rankText(tables, match) {
-  const live = match ? liveTable(tables?.QHL, match) : null;
-  const own = (live || standings(tables?.QHL)).find(r => sameTeam(r.team, OWN_TEAM));
-  if (!own) return '';
-  return `${live ? 'Live: ' : ''}${own.rank}. Platz${own.points === null ? '' : ` · ${own.points} Punkte`}`;
+/** Eigener Rang in der QHL mit Abstand zum nächsten Team davor (als Erster: dahinter); während eines QHL-Spiels als Live-Tabelle. */
+export function ownRank(tables, match) {
+  const live = match ? liveTable(tables?.QHL, match) : null,
+    table = live || standings(tables?.QHL);
+  const at = table.findIndex(r => sameTeam(r.team, OWN_TEAM));
+  if (at < 0) return null;
+  const own = table[at],
+    other = own.rank === 1 ? table[at + 1] : table[0];
+  const gap = other && Number.isFinite(other.points) && Number.isFinite(own.points) ? Math.abs(other.points - own.points) : null;
+  return {own, gap, team: other ? shortTeam(other.team) : '', live: Boolean(live)};
 }
 
-export function seasonStrip({games, tables, now, liveId = null, match = null, pick = null, recap = null}) {
+export function seasonStrip({games, now, liveId = null, pick = null, recap = null}) {
   const model = seasonModel({games, now, liveId});
-  const rank = rankText(tables, match),
-    count = model.list.length;
-  if (!count && !rank) return '';
+  const count = model.list.length;
   const chosen = model.list.findIndex(x => String(x.game.id) === String(pick));
   const at = chosen >= 0 ? chosen : model.current;
   return html`<section class="sec hs" aria-labelledby="j-saison"><div class="card hs-c">
-    <div class="hs-h"><h2 class="hs-k" id="j-saison">Unsere Saison</h2>${rank ? html`<a class="hs-lk" href="#/statistik">${rank} ›</a>` : ''}</div>
+    <div class="hs-h"><h2 class="tl-k" id="j-saison">Unsere Saison</h2>${count && model.left ? html`<span class="tl-s">noch ${model.left} ${model.left === 1 ? 'Spiel' : 'Spiele'}</span>` : ''}</div>
     ${
       count
         ? html`<div class="ss" role="slider" tabindex="0" data-season aria-label="Saison, Match für Match" aria-valuemin="1" aria-valuemax="${count}" aria-valuenow="${at + 1}" aria-valuetext="${stripeText(model.list[at], now)}">

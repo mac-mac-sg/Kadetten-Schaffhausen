@@ -73,8 +73,7 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 
 ### Reihenfolge, Ausfall und Halbzeit (1. Januar 2027)
 
-- **Zuletzt zuoberst:** Der Live-Reiter beginnt mit den drei neusten Toren und Strafen (`renderLatest` in `js/ticker.js`), damit das letzte Tor ohne Blättern sichtbar ist. Danach folgen Gewinnscore (Erklärung eingeklappt unter «So gerechnet»), Fan-Wahl und der ganze Ticker. «Spielstand teilen» ist das Zeichen oben rechts, wie beim beendeten Spiel.
-- **Halbzeiten:** Sobald Ereignisse nach 30:00 vorliegen, ist die erste Halbzeit eingeklappt und trägt den Halbzeitstand (`match.half`, sonst das letzte Ereignis mit Stand vor 30:00).
+- **Resultat im Mittelpunkt:** Oben steht der Spielstand gross im Titelbereich. Im Live-Reiter folgen die fünf neusten Tore und Strafen, darunter «Ganzen Verlauf anzeigen» mit den früheren Ereignissen und dem Filter (`renderTicker` in `js/ticker.js`). Jedes Ereignis steht genau einmal. Torschützen werden live nicht genannt, weil im Handball das nächste Tor zu schnell folgt; sie stehen in der Statistik. Danach kommen Siegchance und Fan-Wahl. «Spielstand teilen» ist das Zeichen oben rechts.
 - **Ausfall der Quelle:** Die Marke zeigt statt Phase und Uhr «Stand 19:30» (`staleLabel` in `js/live.js`); der Live-Punkt entfällt im Titelbereich, im Reiter, auf der Startseite und in der Live-Kachel.
 - **Teilbilder:** Halbzeit und Spielstand verwenden die Bildsprache des Siegerplakats, aber ohne Strahlen und Stempel (`drawRunning`).
 
@@ -301,7 +300,7 @@ Vorschau und Live-Reiter jedes QHL-Spiels zeigen die Siegchance der Kadetten mit
 
 ## Tickets in der Spieltagskarte
 
-Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spieltagskarte (Titelseite und Spielseite) neben dem Countdown die Marke «Tickets». Sie öffnet den Ticket-Shop in einem neuen Fenster; die Karte selbst führt weiter zur Vorschau. Mit Marke entfällt die Halle in der Kopfzeile (Heimspiele sind in der BBC Arena), die Karte bleibt gleich hoch.
+Bei Kadetten-Heimspielen vor Anpfiff steht auf der orangen Platte der Titelseite und im Titelbereich der Spielseite die Marke «Tickets». Sie öffnet den Ticket-Shop in einem neuen Fenster; die Karte selbst führt weiter zur Vorschau.
 
 - Quelle: `https://kadettensh.ch/wp-content/uploads/tickets.json`, dieselbe Datei, aus der die Kadetten-Homepage ihre Ticket-Knöpfe füllt (Spiel-ID des Matchcenters → Link). Der Datendienst liest sie bei jeder Spielplan-Aktualisierung mit (`server/update.mjs`: `parseTickets`, `withTickets`) und schreibt den Link ins Feld `tickets` des Spiels; Status unter `status.tickets`.
 - Übernommen werden nur https-Links auf ticketmaster.ch und ticketcorner.ch (Datendienst und App prüfen beide). Fehlt die Datei, bleiben die bisherigen Links; fehlt ein Eintrag, wird ein alter Link entfernt. Kein Ersatzlink.
@@ -478,14 +477,23 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - **Platz 3** (`recapPlace`): leuchtet bis zum Ansehen und ist gleich hoch wie der Saisonstreifen. Danach steht dort wieder der Streifen, mit dem kurzen Link «Rückblick». Weisse Streifen sind Spiele mit Hallenbesuch; ohne Hallenbesuch sind alle weiss und die Legende entfällt.
 - **Merker** `v2:app-rueckblick` (`intro`, `seen`) nur auf dem Gerät. Von der Startseite geöffnet, führt Schliessen dorthin zurück.
 
+## Gestaltung «Platte» (1. Januar 2027)
+
+Konzept: Design-Canvas «C+». Aufbau und Daten bleiben, die Form wird weicher; Regeln in der [Gestaltungsrichtlinie](kadetten-app-design.md), Code in `css/platte.css` und `js/views/buehne.js`.
+
+- **Startseite:** heller Titel, darunter die orange Platte mit dem nächsten Match und der Aktionsleiste aus Glas. Platz 2 sind zwei Kacheln: «Letzter Match» (führt zum Spielbericht) und «Tabelle QHL» (Rang, Punkte, Abstand; während eines QHL-Spiels der Rang bei diesem Stand). Platz 4 zeigt eine Meldung mit Bild über die ganze Breite.
+- **Spielseite vor Anpfiff:** Titelbereich mit grosser Anspielzeit, dann Schlagzeile, Siegchance und Form als Kachelpaar, «Kadetten gegen …» mit Platz, Punkten und Toren pro Spiel, «Mein Tipp», Spielort als Bild.
+- **Live:** siehe [Reihenfolge, Ausfall und Halbzeit](#reihenfolge-ausfall-und-halbzeit-1-januar-2027).
+- **Nach dem Schlusspfiff:** derselbe Titelbereich mit dem Endresultat und «Sieg», «Niederlage» oder «Unentschieden», darunter Schlagzeile, «Spiel-Story» und «Teilen», dann der Spielbericht.
+
 ## Startseite: vier feste Plätze mit Saisonstreifen (30. Dezember 2026)
 
 Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand (Alltag, Spieltag, Live, nach dem Spiel) dieselben vier Plätze in derselben Reihenfolge und Höhe; nur der Inhalt wechselt (`startModel` und `renderJetzt` in `js/views/jetzt.js`).
 
 1. **Nächster Match** (live: «Match live»): Wappen, Anpfiff oder Stand, eine Zeile Angaben und immer zwei Knöpfe. Vor Anpfiff «Vorschau» und «Tippen» bzw. «Dein Tipp» (öffnet das Spiel bei «Mein Tipp»), live «Live-Ticker» und der Tipp oder «Statistik». Die Marke «Tickets» bleibt. Ohne bekannten Gegner (Final4, Saisonende) steht «offen», mit den Knöpfen «Spielplan» und «Tabelle».
-2. **Letzter Match**: Resultat mit Spielbericht, Spiel-Story und Teilen. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
-3. **Unsere Saison**: der Saisonstreifen (`js/views/saison-streifen.js`, `js/controllers/saison-streifen.js`). Ein schräger Streifen je Pflichtspiel ab 1. Juli (QHL, Mobiliar-Cup, EHL; ohne Testspiele und Falkencup): Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz bis 16 Tore. Streichen, Tippen oder Pfeiltasten wählen ein Spiel, Escape führt zur Bilanz zurück. Rang und Punkte führen zur Tabelle; während eines QHL-Spiels gilt der Rang bei diesem Stand («Live: …»).
-4. **News**: eine grosse und zwei kleine Meldungen.
+2. **Letzter Match** und **Tabelle QHL**: zwei Kacheln. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
+3. **Unsere Saison**: der Saisonstreifen (`js/views/saison-streifen.js`, `js/controllers/saison-streifen.js`). Ein schräger Streifen je Pflichtspiel ab 1. Juli (QHL, Mobiliar-Cup, EHL; ohne Testspiele und Falkencup): Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz bis 16 Tore. Streichen, Tippen oder Pfeiltasten wählen ein Spiel, Escape führt zur Bilanz zurück. Der Rang steht in der Kachel «Tabelle QHL».
+4. **News**: eine Meldung mit grossem Bild, «Alle News» führt zur Liste.
 
 Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).
 

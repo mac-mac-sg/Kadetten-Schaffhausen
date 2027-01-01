@@ -107,12 +107,12 @@ const test = (name, fn) => (!only || name.includes(only)) && tests.push({name, f
 test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link', async () => {
   const page = await open('/');
   assert.deepEqual(await page.locator('nav.nav a').allTextContents(), ['Start', 'Spiele', 'Tabelle', 'Kader', 'Ich']);
-  const marke = page.locator('.match-score a.pill.tk');
+  const marke = page.locator('.plate a.pill.tk');
   assert.equal(await marke.getAttribute('href'), TICKET);
   assert.equal(await marke.getAttribute('target'), '_blank');
-  assert.equal(await page.locator('.match-score a a').count(), 0, 'kein Link im Link');
-  await page.locator('.match-score .hs-g').click();
-  assert.equal(await hash(page), '#/spiel/' + CHAMBERY, 'die Karte führt zur Vorschau');
+  assert.equal(await page.locator('.plate a a').count(), 0, 'kein Link im Link');
+  await page.locator('.plate-link').click();
+  assert.equal(await hash(page), '#/spiel/' + CHAMBERY, 'die Platte führt zur Vorschau');
   assert.deepEqual(page.errors, []);
   await page.close();
 });
@@ -199,7 +199,7 @@ test('Zurück: von jedem Hauptreiter zum Start, aus Unteransichten zur übergeor
   await page.click('nav.nav a[href="#/saison"]');
   await settled(page, '#/saison');
   await page.goto(origin + '/#/spiel/508363/bericht');
-  await page.waitForSelector('.match-score');
+  await page.waitForSelector('.band-stage');
   await back(page, '#/saison');
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -207,7 +207,7 @@ test('Zurück: von jedem Hauptreiter zum Start, aus Unteransichten zur übergeor
 
 test('Zurück: Spiel von der Titelseite, dann Hauptreiter «Kader» führt zum Start, nicht zurück ins Spiel', async () => {
   const page = await open('/');
-  await page.locator('.match-score .hs-g').click();
+  await page.locator('.plate-link').click();
   await page.waitForFunction(() => location.hash.startsWith('#/spiel/'));
   await page.click('nav.nav a[href="#/team"]');
   await settled(page, '#/team');
@@ -218,7 +218,7 @@ test('Zurück: Spiel von der Titelseite, dann Hauptreiter «Kader» führt zum S
 
 test('Zurück: Direktaufruf einer Unteransicht (Mitteilung) führt über die Menüstruktur statt aus der App', async () => {
   const page = await open('/spiel/508363/bericht');
-  await page.waitForSelector('.match-score');
+  await page.waitForSelector('.band-stage');
   await back(page, '#/saison');
   await back(page, '#/');
   const einstellungen = await open('/ich/einstellungen');
@@ -336,20 +336,20 @@ test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabe
   }
 });
 
-test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Flucht, Legende getrennt von den Spielinfos', async () => {
+test('Start und Spielseite: Seitentitel, Resultat als Wort, Balken in einer Flucht, Legende getrennt von den Spielinfos', async () => {
   let page = await open('/');
   assert.equal(await page.title(), 'Start · Kadetten');
   await page.setViewportSize({width: 320, height: 700});
-  const cut = await page.locator('.hs-r small').evaluate(el => el.scrollWidth - el.clientWidth);
-  assert.ok(cut <= 0, 'Letzter Match: Angaben bei 320 px nicht gekürzt');
+  const cut = await page.locator('.tl-c').evaluateAll(list => list.map(el => el.scrollWidth - el.clientWidth));
+  assert.deepEqual(cut, [0, 0], 'Letzter Match und Tabelle: Angaben bei 320 px nicht gekürzt');
   await page.close();
 
   page = await open('/spiel/' + CHAMBERY);
-  const left = await page
-    .locator('[aria-labelledby="g-lage"] .rl .t')
-    .evaluateAll(list => list.map(el => Math.round(el.getBoundingClientRect().left)));
-  assert.equal(left.length, 2);
-  assert.equal(left[0], left[1], 'Ausgangslage: Namen in einer Flucht');
+  const bars = await page
+    .locator('.vg-bar')
+    .evaluateAll(list => list.map(el => [Math.round(el.getBoundingClientRect().left), Math.round(el.getBoundingClientRect().right)]));
+  assert.equal(bars.length, 2);
+  assert.deepEqual(bars[0], bars[1], 'Kadetten gegen …: beide Balken gleich breit');
   await page.close();
 
   page = await open('/spiel/508342');
@@ -366,12 +366,10 @@ test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Fluch
   const last = data.games.filter(g => g.score && g.date < '2026-11-19').sort((a, b) => b.date.localeCompare(a.date))[0];
   page = await open('/', {games: data.games.map(g => (g.id === last.id ? {...g, score: [30, 30]} : g))});
   await page.setViewportSize({width: 320, height: 700});
-  const tag = page.locator('[aria-labelledby="j-last"] .tag-ink, .tag-ink.sm').first();
-  assert.equal(await tag.textContent(), 'Unentschieden');
-  assert.ok(await tag.evaluate(el => el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8));
+  assert.match(await page.locator('.tl-c').first().textContent(), /30:30Unentschieden gegen /);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await page.goto(origin + '/#/spiel/' + last.id);
-  await page.waitForSelector('.band .score');
+  await page.waitForSelector('.band-stage .stage-n');
   assert.equal(await page.locator('.band .pill').first().textContent(), 'Unentschieden');
   await page.close();
 });
@@ -1088,32 +1086,36 @@ test('Liveticker im Cup: Teams mit Liga-Zusatz «(QHL)» werden erkannt, Live-Ka
     await kachel.close();
     const seite = await open('/spiel/cup-live', {live, extraGames: [game]});
     await seite.waitForSelector('.ticker-section .event-list');
-    const tabs = await seite.locator('.seg a.on, .seg button.on').allTextContents();
-    assert.ok(tabs.length, 'Reiter gewählt: ' + tabs);
-    assert.match(await seite.locator('.ticker-section .event-list').textContent(), /Olsen Mikkel|OLSEN Mikkel|Mikkel Olsen/i);
+    const tabs = await seite.locator('.tabs a[aria-current="page"]').allTextContents();
+    assert.deepEqual(tabs, ['Live']);
+    assert.doesNotMatch(await seite.locator('.ticker-section').textContent(), /Olsen/i, 'live ohne Torschützen');
     assert.match(await seite.locator('.ticker-section .event-list').textContent(), /3:2/);
-    assert.ok(await seite.locator('.gscore').count(), 'Gewinnscore live im Cup (beide Teams in der QHL)');
-    assert.match(await seite.locator('.gscore').textContent(), /Weiterkommen/);
+    assert.ok(await seite.locator('.gs-open').count(), 'Gewinnscore live im Cup (beide Teams in der QHL)');
+    assert.match(await seite.locator('.gs-open').textContent(), /Weiterkommen/);
     const place = await seite.evaluate(() => {
       const top = sel => document.querySelector(sel).getBoundingClientRect().top;
       const left = sel => document.querySelector(sel).getBoundingClientRect().left;
       return {
-        latest: top('.latest .event'),
+        latest: top('.ticker-section .event'),
         nav: top('nav.nav'),
-        score: top('.gscore'),
-        chips: left('.ticker-section .chips'),
+        score: top('.gs-open'),
+        stand: top('.stage-n'),
+        title: left('.ticker-section h2'),
         list: left('.ticker-section .event-list')
       };
     });
-    assert.ok(place.latest < place.nav && place.latest < place.score, 'neustes Ereignis ohne Blättern sichtbar: ' + JSON.stringify(place));
-    assert.ok(Math.abs(place.chips - place.list) < 1, 'Filter bündig mit der Liste');
+    assert.ok(
+      place.stand < place.latest && place.latest < place.nav && place.latest < place.score,
+      'neustes Ereignis ohne Blättern sichtbar: ' + JSON.stringify(place)
+    );
+    assert.ok(Math.abs(place.title - place.list) < 1, 'Titel bündig mit der Liste');
     assert.deepEqual(seite.errors, []);
     await seite.close();
     const down = {...live, sources: {SHV: {ok: false, stale: true, since: NOW.toISOString()}}};
     const ausfall = await open('/spiel/cup-live', {live: down, extraGames: [game]});
     await ausfall.waitForSelector('.pill.stale');
     assert.match(await ausfall.locator('.pill.stale').textContent(), /^Stand \d\d:\d\d$/);
-    assert.equal(await ausfall.locator('.band .dot, .seg .dot').count(), 0, 'kein Live-Punkt bei Ausfall');
+    assert.equal(await ausfall.locator('.band .dot, .tabs .dot').count(), 0, 'kein Live-Punkt bei Ausfall');
     await ausfall.close();
   }
 });
