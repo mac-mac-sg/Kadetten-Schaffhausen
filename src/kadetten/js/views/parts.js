@@ -68,8 +68,10 @@ export const clubTeaser = html`<section class="sec"><a class="card teaser club-t
     <span class="teaser-s">Geschichte, Titel, Heimhalle</span>${icon('go')}</a></section>`;
 
 /** Kopfband einer Hauptseite: Kicker, Titel, optional Symbolknöpfe oben rechts (Kader: Verein, Mein Bereich: Einstellungen). */
+/** Ein langer Titel reicht bis unter die Streifen, die nach rechts ansteigen: Das Band bekommt dann mehr Höhe. */
+const long = title => (String(title).length > 11 ? ' long' : '');
 export const topBar = (title, kicker = `Saison ${SEASON}`, action = '') =>
-  html`<header class="band">
+  html`<header class="band${long(title)}">
     ${action ? html`<div class="band-acts">${action}</div>` : ''}
     ${kicker ? html`<p class="band-k">${kicker}</p>` : ''}
     <h1 class="band-t">${title}</h1>
@@ -92,7 +94,7 @@ export const backLink = (label, target, returnToOrigin = false) =>
 
 /** Kopfband einer Unterseite mit Titel: Zurück oben, Kicker und Titel wie bei den Hauptseiten. */
 export const subBand = (back, title, kicker = '', action = '') =>
-  html`<header class="band band-sub">
+  html`<header class="band band-sub${long(title)}">
     <div class="band-bar">
     ${back}${action}</div>
     ${kicker ? html`<p class="band-k">${kicker}</p>` : ''}<h1 class="band-t sm">${title}</h1>

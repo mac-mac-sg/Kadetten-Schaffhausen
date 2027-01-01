@@ -499,3 +499,11 @@ Regel: Der Sieg ist laut, alles andere bleibt ruhig.
 - **Startseite:** Nach einem Sieg leuchtet Platz 2 bis vier Stunden nach Anpfiff (`winPlace` in `views/jetzt.js`), Hauptweg ist die Spiel-Story. Der leuchtende Rückblick auf Platz 3 wartet so lange, damit nie zwei Plätze zugleich laut sind.
 - **Neue Karten:** dunkle Bühne in beiden Themen (`.fan.stage`), Licht hinter Spezial- und Legendenkarten. Verdeckte Legenden sind nicht mehr am Rahmen zu erkennen.
 - **Resultat teilen (Endstand, 1080 × 1920):** Der Sieg ist ein Plakat wie die Siegerkarte: Resultat auf Orange, unten der beste Werfer im 8°-Schnitt mit Bildnachweis «Foto: kadettensh.ch», Stempel an der Kante. Ohne Spielerbild stehen dort die Mannschaften. Niederlage und Unentschieden sind dunkel. Das Teilen wartet höchstens 1,2 Sekunden auf den Spielbericht (`reportFacts` in `controllers/sharing.js`), weil iOS den Teilen-Dialog nur kurz nach dem Antippen erlaubt. Halbzeit- und Spielstandbild sind unverändert.
+
+## Feinschliff der übrigen Seiten (1. Januar 2027)
+
+- **Sammlung:** Gesammelte Karten stehen gross zuoberst, fehlende darunter als kleine Felder mit Nummer und Art (`.sk-miss`, orange Kante bei Legenden und Spezialkarten). Die ganze Sammlung eines neuen Fans ist damit rund 2600 statt 22'000 px lang. «Kader» steht nur noch einmal auf der Karte, die kleinste Schrift ist 11 px.
+- **Mitteilungen:** Solange sie nicht eingeschaltet sind, stehen alle Schalter auf «aus» und sind gesperrt. Beim Einschalten gilt die frühere Auswahl, beim ersten Mal sind es alle Arten; danach ist jede einzeln wählbar.
+- **Kopfband:** Titel ab zwölf Zeichen bekommen mehr Höhe (`.band.long`), damit sie nicht in die Streifen laufen.
+- **Ausgefallene Bilder** (`error` in `main.js`): im Fanshop steht das Wappen, in der Geschichte und auf Sammelkarten entfällt das Bild.
+- **Quiz:** «Ergebnis teilen» ist erst ab zwei richtigen Antworten orange.

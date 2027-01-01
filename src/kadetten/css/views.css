@@ -615,11 +615,11 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 .sk-no { position: absolute; left: 6cqw; top: 4cqw; font: italic 600 22cqw/1 var(--f-display); color: var(--c-accent); text-shadow: 0 1px 4px #0006; }
 .sk-big { position: absolute; left: 6cqw; right: 6cqw; top: 14cqw; font: italic 600 30cqw/.9 var(--f-display); color: var(--c-accent); overflow-wrap: anywhere; }
 .sk-wap { position: absolute; right: 7cqw; bottom: 7cqw; width: 14cqw; opacity: .9; }
-.sk-tag { position: absolute; right: 6cqw; top: 6cqw; padding: 1.8cqw 4cqw; font: 600 6cqw/1 var(--f-text); color: var(--c-on-ink); --fill: var(--c-ink-glass-strong); }
+.sk-tag { position: absolute; right: 6cqw; top: 6cqw; padding: 1.8cqw 4cqw; font: 600 max(var(--fs-micro), 6cqw)/1 var(--f-text); color: var(--c-on-ink); --fill: var(--c-ink-glass-strong); }
 .sk-txt { position: absolute; left: 7cqw; right: 7cqw; bottom: 14cqw; display: grid; gap: 1.5cqw; }
-.sk-k { font: 500 6.4cqw/1.2 var(--f-text); opacity: .8; }
+.sk-k { font: 500 max(var(--fs-micro), 6.4cqw)/1.2 var(--f-text); opacity: .8; }
 .sk-t { font: italic 600 12cqw/1 var(--f-display); overflow-wrap: anywhere; }
-.sk-f { position: absolute; left: 7cqw; right: 7cqw; bottom: 5cqw; display: flex; justify-content: space-between; font: 500 5.6cqw/1 var(--f-text); opacity: .75; }
+.sk-f { position: absolute; left: 7cqw; right: 7cqw; bottom: 5cqw; display: flex; justify-content: space-between; font: 500 max(var(--fs-micro), 5.6cqw)/1 var(--f-text); opacity: .75; }
 .sk.typo .sk-f, .sk.typo .sk-txt { right: 25cqw; }
 /* Papier: Geschichte und Orte */
 .sk.a-geschichte, .sk.a-ort { background: var(--c-paper); color: var(--c-ink); }
@@ -637,14 +637,9 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 .sk.legende::after { content: ''; position: absolute; inset: 0; border: 3.5cqw solid transparent; border-image: repeating-linear-gradient(120deg, var(--c-accent) 0 2.4cqw, var(--c-ink) 2.4cqw 4.8cqw) 1; border-radius: var(--r-card); pointer-events: none; }
 .sk.legende .sk-big { font-size: 26cqw; }
 /* Noch nicht gesammelt */
-.sk.lock { background: none; color: var(--c-text-muted); border: 2px dashed var(--c-line-strong); box-shadow: none; }
-.sk-q { position: absolute; inset: 0; display: grid; place-items: center; font: italic 600 40cqw/1 var(--f-display); opacity: .3; }
-.sk.lock .sk-tag { --fill: var(--c-chip-soft); color: var(--c-text-muted); }
-.sk.lock .sk-t { font-size: 9cqw; }
-.sk.lock .sk-k, .sk.lock .sk-f { opacity: 1; }
 /* Grösse */
 .sk.sm { border-radius: var(--r-tile); box-shadow: 0 2px 8px var(--c-ink-shadow-s); }
-.sk.sm .sk-k, .sk.sm .sk-f { display: none; }
+.sk.sm .sk-k, .sk.sm .sk-f, .sk.sm .sk-tag { display: none; }
 .sk.sm .sk-txt { bottom: 7cqw; }
 .sk.lg { max-width: 320px; margin: 0 auto; }
 .sk-view .acts { margin-top: var(--s-4); }
@@ -920,28 +915,24 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .sk.quer .sk-no { left: 3.5cqw; top: 2.5cqw; font-size: 11cqw; }
 .sk.quer .sk-big { left: 4cqw; right: 22cqw; top: 6cqw; font-size: 15cqw; }
 .sk.quer .sk-wap { right: 4cqw; bottom: 4cqw; width: 8cqw; }
-.sk.quer .sk-tag { right: 3.5cqw; top: 3.5cqw; padding: 1cqw 2.2cqw; font-size: 3cqw; }
+.sk.quer .sk-tag { right: 3.5cqw; top: 3.5cqw; padding: 1cqw 2.2cqw; font-size: max(var(--fs-micro), 3cqw); }
 .sk.quer .sk-txt { left: 4cqw; right: 24cqw; bottom: 8cqw; gap: 0.8cqw; }
-.sk.quer .sk-k { font-size: 3.2cqw; }
+.sk.quer .sk-k { font-size: max(var(--fs-micro), 3.2cqw); }
 .sk.quer .sk-t { font-size: 7cqw; }
-.sk.quer .sk-f { left: 4cqw; right: 4cqw; bottom: 3cqw; font-size: 2.8cqw; }
+.sk.quer .sk-f { left: 4cqw; right: 4cqw; bottom: 3cqw; font-size: max(var(--fs-micro), 2.8cqw); }
 .sk.quer.typo .sk-f, .sk.quer.typo .sk-txt { right: 16cqw; }
 .sk.quer.legende::after { border-width: 2cqw; }
-.sk.lock.quer .sk-q { font-size: 20cqw; }
-.sk.lock.quer .sk-tag { font-size: 3cqw; padding: 1cqw 2.2cqw; }
-.sk.lock.quer .sk-t { font-size: 4.6cqw; }
-.sk.lock.quer .sk-k { font-size: 3cqw; }
 /* Kartenansicht: Querkarten bleiben gross und drehen sich quer um. */
 .sk-flip.quer { aspect-ratio: 3 / 2; }
 .sk-flip.lg.quer, .sk.lg.quer { max-width: 560px; }
 .sk.rueck.quer .sk-in { padding: 4.5cqw 5cqw 9cqw; gap: 1.4cqw; overflow-y: auto; }
 .sk.rueck.quer::before { height: 7cqw; }
 .sk.rueck.quer .sk-bt { font-size: 6cqw; }
-.sk.rueck.quer .sk-bk { font-size: 2.8cqw; }
-.sk.rueck.quer .sk-bx { font-size: 2.8cqw; }
-.sk.rueck.quer .sk-dl { font-size: 2.6cqw; gap: 0.8cqw; }
+.sk.rueck.quer .sk-bk { font-size: max(var(--fs-micro), 2.8cqw); }
+.sk.rueck.quer .sk-bx { font-size: max(var(--fs-micro), 3cqw); }
+.sk.rueck.quer .sk-dl { font-size: max(var(--fs-micro), 2.6cqw); gap: 0.8cqw; }
 .sk.rueck.quer .sk-dl div { padding-top: 0.8cqw; }
-.sk.rueck.quer .sk-src { font-size: 2.4cqw; }
+.sk.rueck.quer .sk-src { font-size: max(var(--fs-micro), 2.4cqw); }
 .rb-pause { position: absolute; z-index: 3; top: calc(max(env(safe-area-inset-top), 16px) + 14px); right: calc(var(--s-3) + var(--tap)); width: var(--tap); height: var(--tap); display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
 .rb-pause:focus-visible, .rb-close:focus-visible { outline: 3px solid currentColor; outline-offset: -6px; border-radius: 50%; }
 
@@ -1354,3 +1345,12 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
   .rb-low .rb-marks i, .rb-low .rb-marks:not(.rb-seen) i { height: 40px; }
   .rb-poster.top ~ .rb-body .rb-bar { height: 6px; }
 }
+
+/* Sammlung: fehlende Karten als kleine Felder statt als volle Karten. */
+.sk-miss { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: var(--s-2); }
+.sk-miss li { display: grid; gap: 4px; align-content: center; justify-items: center; min-height: 60px; border: 1px dashed var(--c-line-strong); border-radius: var(--r-tile); color: var(--c-text-muted); font: 500 var(--fs-caption)/1.1 var(--f-text); }
+.sk-miss b { font: italic 600 var(--fs-title)/1 var(--f-display); }
+.sk-miss .rare { border: 1px solid var(--c-accent); }
+/* Ausgefallene Bilder (main.js): Wappen im Fanshop, kein leerer Rahmen in der Geschichte. */
+.tl figure:has(.img-off) { display: none; }
+.sk-img .img-off { visibility: hidden; }

@@ -66,17 +66,15 @@ export function cardFront(card, {size = '', link = true, quer = false} = {}) {
   const body = html`${img}${shine}${card.image ? html`<span class="sk-no num" aria-hidden="true">${card.big}</span>` : ''}
     <span class="sk-tag">${card.art === 'kader' ? 'Kader' : RARITY_LABEL[rarity]}</span>
     <span class="sk-txt"><span class="sk-k">${card.kicker}</span><span class="sk-t">${card.title}</span></span>
-    <span class="sk-f"><span>${no ? '#' + pad(no) : 'Moment'}</span><span>${ART_LABEL[card.art]}</span></span>`;
+    <span class="sk-f"><span>${no ? '#' + pad(no) : 'Moment'}</span>${card.art === 'kader' ? '' : html`<span>${ART_LABEL[card.art]}</span>`}</span>`;
   const cls = `sk ${rarity} a-${card.art}${card.image ? '' : ' typo'}${size ? ' ' + size : ''}${quer ? ' quer' : ''}`;
-  return link
-    ? html`<a class="${cls}" href="${href.karte(card.id)}" aria-label="${`${card.title}, ${ART_LABEL[card.art]}, ${RARITY_LABEL[rarity]}`}">${body}</a>`
-    : html`<span class="${cls}">${body}</span>`;
+  return link ? html`<a class="${cls}" href="${href.karte(card.id)}">${body}</a>` : html`<span class="${cls}">${body}</span>`;
 }
-function cardLocked(card) {
-  return html`<div class="sk lock${isWide(card) ? ' quer' : ''}" aria-label="${`Karte ${pad(NUMBER.get(card.id))}, noch nicht gesammelt`}">
-    <span class="sk-q" aria-hidden="true">?</span>
-    <span class="sk-tag">#${pad(NUMBER.get(card.id))}</span>
-    <span class="sk-txt"><span class="sk-k">${ART_LABEL[card.art]} · ${RARITY_LABEL[rarityOf(card)]}</span><span class="sk-t">Noch nicht gesammelt</span></span></div>`;
+/** Fehlende Karte: kleines Feld mit Nummer und Art; Legenden und Spezialkarten tragen eine orange Kante. */
+function cardMissing(card) {
+  const rarity = rarityOf(card),
+    rare = rarity === 'legende' || rarity === 'spezial';
+  return html`<li class="${rare ? 'rare' : ''}"><b class="num">${pad(NUMBER.get(card.id))}</b><span>${ART_LABEL[card.art]}</span></li>`;
 }
 function cardBack(card, data, quer = false) {
   const season = card.art === 'kader' ? data?.playerSeason?.players?.[card.number] : null;
@@ -157,7 +155,7 @@ function rarityText(prog) {
     return [arts.reduce((n, a) => n + prog.per[a].have, 0), arts.reduce((n, a) => n + prog.per[a].total, 0)];
   };
   const [legend, spec] = [count('legende'), count('spezial')];
-  return `${legend[0]} ${RARITY_LABEL.legende} · ${spec[0]} ${RARITY_LABEL.spezial}`;
+  return `${legend[0]} ${legend[0] === 1 ? 'Legende' : 'Legenden'} · ${spec[0]} ${spec[0] === 1 ? 'Spezialkarte' : 'Spezialkarten'}`;
 }
 
 export function renderMein({state, now, ui = {}}) {
@@ -215,17 +213,27 @@ export function renderSammlung({state, ui}) {
     .map(id => cardById(id, games))
     .filter(Boolean);
   const list = [...DECK, ...moments].filter(c => (art === 'alle' || c.art === art) && (!mine || cards[c.id]));
-  const prog = progress();
+  const prog = progress(),
+    owned = list.filter(c => cards[c.id]),
+    missing = mine ? [] : list.filter(c => !cards[c.id]);
   return html`${subBand(backLink('Mein Bereich', href.ich()), 'Sammlung', `${prog.have} von ${prog.total} Karten`)}
     <div class="seg" role="group" aria-label="Ansicht">
       <button type="button" data-ui="sMine:0" aria-pressed="${String(!mine)}"${mine ? '' : html` class="on"`}>Alle Karten</button><button type="button" data-ui="sMine:1" aria-pressed="${String(mine)}"${mine ? html` class="on"` : ''}>Meine Karten</button></div>
     ${chips('sArt', [['alle', 'Alle'], ...ARTS.filter(([id]) => id !== 'moment' || moments.length).map(([id, label]) => [id, label])], art, 'Kartenart')}
-    <section class="sec" aria-label="Karten">
-      ${
-        list.length
-          ? html`<div class="sk-grid${ui.enter ? ' enter' : ''}">${list.map(c => (cards[c.id] ? cardFront(c, {quer: isWide(c)}) : cardLocked(c)))}</div>`
-          : notice(mine ? 'In dieser Art hast du noch keine Karte.' : 'Keine Karten in dieser Art.', 'star')
-      }</section>`;
+    ${
+      owned.length
+        ? html`<section class="sec" aria-label="Gesammelte Karten"><div class="sk-grid${ui.enter ? ' enter' : ''}">${owned.map(c => cardFront(c, {quer: isWide(c)}))}</div></section>`
+        : missing.length
+          ? ''
+          : html`<section class="sec">${notice(mine ? 'In dieser Art hast du noch keine Karte.' : 'Keine Karten in dieser Art.', 'star')}</section>`
+    }
+    ${
+      missing.length
+        ? html`<section class="sec" aria-labelledby="s-fehlt">${sectionHead(`Noch nicht gesammelt (${missing.length})`, '', '', 's-fehlt')}
+      <ul class="sk-miss" role="list">${missing.map(cardMissing)}</ul>
+      <p class="fine pad-top">Orange Kante: Legende oder Spezialkarte. Karten gibt es für das Quiz der Woche, für Tipps, für Heimspiele in der Halle und wenn du ein Spiel live in der App verfolgst.</p></section>`
+        : ''
+    }`;
 }
 
 /** Rückseite einer neuen Karte, solange sie verdeckt ist. */
@@ -243,11 +251,11 @@ export function renderKarte({route, state, ui}) {
   // Beide Seiten liegen übereinander; «Umdrehen» dreht die Karte in 3D (main.js setzt nur die Klasse, ohne neu zu zeichnen).
   return html`${subBand(backLink('Sammlung', href.sammlung(), true), card.title, `${ART_LABEL[card.art]} · ${RARITY_LABEL[rarityOf(card)]}`)}
     <section class="sec sk-view">
-      <div class="sk-flip lg${quer ? ' quer' : ''}${back ? ' is-back' : ''}${ui.enter ? ' enter' : ''}" data-flipcard="${card.id}" role="button" tabindex="0" aria-pressed="${String(back)}" aria-label="${`${card.title}: Karte umdrehen`}">
+      <div class="sk-flip lg${quer ? ' quer' : ''}${back ? ' is-back' : ''}${ui.enter ? ' enter' : ''}" data-flipcard="${card.id}" role="button" tabindex="0" aria-pressed="${String(back)}"><span class="sr">Karte umdrehen:</span>
         <div class="sk-face" aria-hidden="${String(back)}">${cardFront(card, {size: 'lg', link: false, quer})}</div>
         <div class="sk-face rear" aria-hidden="${String(!back)}">${cardBack(card, state.data, quer)}</div>
       </div>
-      <div class="acts single"><button class="btn" type="button" data-flip="${card.id}" aria-pressed="${String(back)}">${icon('share')}<span>${back ? 'Vorderseite' : 'Umdrehen'}</span></button></div>
+      <div class="acts single"><button class="btn" type="button" data-flip="${card.id}" aria-pressed="${String(back)}"><span>${back ? 'Vorderseite' : 'Umdrehen'}</span></button></div>
       ${card.art === 'kader' ? html`<div class="card list pad-top">${listRow({title: 'Zum Spielerprofil', link: href.spieler(card.number)})}</div>` : ''}
       ${card.art === 'moment' && card.game ? html`<div class="card list pad-top">${listRow({title: 'Zum Spiel', link: href.spiel(card.game)})}</div>` : ''}
     </section>`;
@@ -260,14 +268,14 @@ export function renderNeu({state, ui}) {
   const open = new Set(ui.revealed || []);
   const n = Math.min(fresh.length, 12);
   const all = fresh.length > 0 && fresh.every(c => open.has(c.id));
-  return html`${subBand(backLink('Mein Bereich', href.ich()), fresh.length === 1 ? 'Neue Karte' : 'Neue Karten', fresh.length ? `${fresh.length} ${fresh.length === 1 ? 'Karte' : 'Karten'} für deine Sammlung` : '')}
+  return html`${subBand(backLink('Mein Bereich', href.ich()), fresh.length === 1 ? 'Neue Karte' : 'Neue Karten', fresh.length ? `${fresh.length} ${fresh.length === 1 ? 'Karte' : 'Karten'} für deine Sammlung` : 'Sammlung')}
     <section class="sec" aria-label="Neue Karten">
       ${
         fresh.length
           ? html`<div class="fan stage fn-${n}${ui.enter ? ' deal' : ''}${all && n > 1 ? ' spread' : ''}">${fresh.map((c, i) => {
               const shown = open.has(c.id);
-              return html`<button type="button" class="fan-c fi-${Math.min(i, 11)} r-${rarityOf(c)}${shown ? ' is-open' : ''}${shown && ui.fanTop === c.id ? ' is-top' : ''}" data-reveal="${c.id}" aria-label="${shown ? `${c.title}, ${ART_LABEL[c.art]}` : `Karte ${i + 1} aufdecken`}">
-                <span class="sk-flip"><span class="sk-face">${cover()}</span><span class="sk-face rear">${cardFront(c, {link: false})}</span></span></button>`;
+              return html`<button type="button" class="fan-c fi-${Math.min(i, 11)} r-${rarityOf(c)}${shown ? ' is-open' : ''}${shown && ui.fanTop === c.id ? ' is-top' : ''}" data-reveal="${c.id}"><span class="sr">${shown ? `${c.title}, ${ART_LABEL[c.art]}` : `Karte ${i + 1} aufdecken`}</span>
+                <span class="sk-flip" aria-hidden="true"><span class="sk-face">${cover()}</span><span class="sk-face rear">${cardFront(c, {link: false})}</span></span></button>`;
             })}</div>
           <p class="fine fan-hint" role="status">${
             fresh.length === 1

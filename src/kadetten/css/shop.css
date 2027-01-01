@@ -10,13 +10,14 @@
 .pt-p { font: italic 600 var(--fs-title)/1.1 var(--f-display); color: var(--c-accent-text); }
 .pg { display: flex; gap: var(--s-2); overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-4); scrollbar-width: none; }
 .pg::-webkit-scrollbar { display: none; }
-.pg-img { flex: none; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--c-white); border-radius: var(--r-card) var(--r-card) 0 0; clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%); scroll-snap-align: center; }
+.pg-img { flex: none; width: 100%; height: auto; aspect-ratio: 10 / 9; object-fit: cover; background: var(--c-white); border-radius: var(--r-card) var(--r-card) 0 0; clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%); scroll-snap-align: center; }
 .pg:has(.pg-img + .pg-img) .pg-img { width: 88%; }
 .pd-head { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); }
 .pd-p { margin: 0; font: italic 600 var(--fs-figure)/1 var(--f-display); color: var(--c-accent-text); }
 .pd-l { margin: 0 0 var(--s-2); font: 600 var(--fs-small)/1.3 var(--f-text); }
 .pd-l b { font-weight: 600; color: var(--c-accent-text); }
 .chips.opt { margin: 0; }
+.chips.opt .chip { min-width: var(--tap); justify-content: center; text-align: center; }
 .chip.out { color: var(--c-text-muted); text-decoration: line-through; --fill: transparent; --edge: inset 0 0 0 1px var(--c-line-strong); }
 .pd-note { margin: 0; font: 400 var(--fs-body)/1.55 var(--f-text); color: var(--c-text-muted); }
 .pd-note a, .pd-ext, .adr a, .shop-stop a { color: var(--c-accent-text); font-weight: 600; }
@@ -97,3 +98,4 @@
 .ft-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-accent); transform: skewX(var(--skew)); }
 .ft-num { position: absolute; top: var(--s-2); right: var(--s-2); min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-round); background: var(--c-accent); color: var(--c-on-accent); font: 600 var(--fs-caption)/22px var(--f-text); font-style: normal; text-align: center; }
 .pg:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.pt-img .img-off, .pg .img-off, .cl .img-off { object-fit: contain; padding: 26%; background: var(--c-chip); }
