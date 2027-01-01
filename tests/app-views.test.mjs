@@ -224,13 +224,11 @@ test('Live-Status steht beim Resultat auf Startseite und in allen Spielreitern',
   const stale = {...MOMENTS.live.live, checkedAt, sources: {SHV: {ok: false, stale: true, since: '2026-11-11T18:42:00Z'}}};
   for (const route of ['#/', '#/spiel/508393/live', '#/spiel/508393/bericht']) {
     assert.match(render(route, {now: MOMENTS.live.now, live: {...MOMENTS.live.live, checkedAt}}), /Stand von 20:09 Uhr/);
-    assert.match(
-      render(route, {now: MOMENTS.live.now, live: stale}),
-      /Stand von 19:42 Uhr[\s\S]*Live-Daten von SHV derzeit nicht erreichbar/
-    );
+    assert.match(render(route, {now: MOMENTS.live.now, live: stale}), /Stand 19:42<[\s\S]*Live-Daten von SHV derzeit nicht erreichbar/);
+    assert.doesNotMatch(render(route, {now: MOMENTS.live.now, live: stale}), /class="dot"/, 'kein Live-Punkt bei Ausfall');
     assert.match(
       render(route, {...MOMENTS.live, state: {liveError: Error('offline')}}),
-      /Stand von 20:09 Uhr[\s\S]*Live-Daten derzeit nicht erreichbar/
+      /Stand 20:09<[\s\S]*Live-Daten derzeit nicht erreichbar/
     );
   }
 });
