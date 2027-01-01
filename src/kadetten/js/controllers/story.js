@@ -74,7 +74,7 @@ export function createStory({app, ui, store, render, announce}, gestures) {
     announce('Bild wird erstellt …');
     if (r.half)
       await shareImage(
-        await recapCard({fan: `Bis jetzt: ${fan.name}`, tiles: recapTiles(r), title: 'Meine Halbzeit', sub: 'Hinrunde'}),
+        await recapCard({fan: fan.name, tiles: recapTiles(r), title: 'Meine Halbzeit', sub: 'Hinrunde'}),
         'kadetten-halbzeit.png',
         'Meine Kadetten-Halbzeit'
       );

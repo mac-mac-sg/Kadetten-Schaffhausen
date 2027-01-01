@@ -967,8 +967,29 @@ test('Saisonrückblick bei «Bewegung reduzieren»: keine Automatik, kein Pause-
   const n = await page.locator('.rb-bars i').count();
   for (let i = 1; i < n; i++) await page.keyboard.press('ArrowRight');
   assert.equal(await page.getAttribute('.rb-slide', 'data-rb-id'), 'fan', 'letzte Karte: Fan-Typ');
-  assert.ok(await page.locator('[data-rb-share]').count());
+  const wait = page.waitForEvent('download');
+  await page.click('[data-rb-share]');
+  const png = fs.readFileSync(await (await wait).path());
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1920], 'Teilen-Bild im Story-Format');
   assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Saisonrückblick auf kleinen Handys (320 × 568): keine Karte läuft unten oder seitlich aus dem Bild', async () => {
+  const page = await open('/rueckblick', {storage: GESCHICHTE, reduced: true});
+  await page.setViewportSize({width: 320, height: 568});
+  await page.waitForSelector('.rb');
+  const n = await page.locator('.rb-bars i').count();
+  for (let i = 0; i < n; i++) {
+    const out = await page.evaluate(() =>
+      [...document.querySelectorAll('.rb-body > *, .rb-low > *, .rb-share')]
+        .map(e => [e.className || e.tagName, e.getBoundingClientRect()])
+        .filter(([, r]) => r.width && (r.bottom > innerHeight + 1 || r.right > innerWidth + 1))
+        .map(([name]) => name)
+    );
+    assert.deepEqual(out, [], 'Karte ' + (i + 1));
+    if (i < n - 1) await page.keyboard.press('ArrowRight');
+  }
   await page.close();
 });
 

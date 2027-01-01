@@ -1,10 +1,8 @@
-// Teilen-Bild auf dem Gerät zeichnen: Story (1080 × 1920) mit Halbzeit, Spielstand oder Endstand, Saisonrückblick (1080 × 1350). Kein Dienst, kein Upload.
+// Teilen-Bild auf dem Gerät zeichnen: Story (1080 × 1920) mit Halbzeit, Spielstand, Endstand oder Saisonrückblick. Kein Dienst, kein Upload.
 import {SEASON} from './season.js';
 import {shortDate} from './logic.js';
 import {isOwn} from './match.js';
 import {competitionName, winStamp} from './cup.js';
-const W = 1080,
-  H = 1350;
 const load = src =>
   new Promise(resolve => {
     const img = new Image();
@@ -13,52 +11,12 @@ const load = src =>
     img.src = src;
   });
 
-function base(ctx, arena) {
-  ctx.fillStyle = '#141415';
-  ctx.fillRect(0, 0, W, H);
-  if (arena) {
-    const scale = Math.max(W / arena.width, (H * 0.62) / arena.height);
-    ctx.globalAlpha = 0.55;
-    ctx.drawImage(arena, (W - arena.width * scale) / 2, 0, arena.width * scale, arena.height * scale);
-    ctx.globalAlpha = 1;
-  }
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, 'rgba(12,12,13,.35)');
-  g.addColorStop(0.55, 'rgba(12,12,13,.9)');
-  g.addColorStop(1, '#141415');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-}
 function text(ctx, value, x, y, font, color = '#f5f5f5', align = 'center') {
   ctx.font = font;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(value, x, y);
-}
-function pill(ctx, value, x, y) {
-  ctx.font = '500 40px Inter, sans-serif';
-  const w = ctx.measureText(value).width + 64;
-  ctx.fillStyle = '#ff790e';
-  ctx.beginPath();
-  ctx.roundRect(x - w / 2, y - 52, w, 76, 12);
-  ctx.fill();
-  text(ctx, value, x, y, '500 40px Inter, sans-serif', '#171717');
-}
-function footer(ctx, logo) {
-  if (logo) ctx.drawImage(logo, 80, H - 150, 70, 70);
-  text(ctx, 'Kadetten Fan-App · inoffiziell', 170, H - 102, '400 34px Inter, sans-serif', '#d4d4d8', 'left');
-}
-
-async function canvasWith(draw) {
-  await document.fonts?.ready;
-  const canvas = Object.assign(document.createElement('canvas'), {width: W, height: H});
-  const ctx = canvas.getContext('2d');
-  const [arena, logo] = await Promise.all([load('assets/bbc-arena.webp'), load('assets/kadetten-logo.png')]);
-  base(ctx, arena);
-  await draw(ctx, logo);
-  footer(ctx, logo);
-  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
 
 // ---------- Story-Bilder «im Schnitt»: Halbzeit, Spielstand, Endstand (1080 × 1920) ----------
@@ -349,26 +307,49 @@ export async function matchImage(model, crests = []) {
   return finish();
 }
 
-/** Saison- oder Halbzeitrückblick als Bild: Fan-Typ und bis zu vier Kennzahlen. tiles: [[Wert, Beschriftung], …]. */
-export function recapCard({fan, tiles, title = 'Meine Saison', sub = ''}, season = SEASON) {
-  return canvasWith(async ctx => {
-    text(ctx, title, W / 2, 200, "600 120px 'Barlow Condensed', sans-serif");
-    text(ctx, `Kadetten Schaffhausen · ${sub ? `${sub} ` : ''}${season}`, W / 2, 275, '400 40px Inter, sans-serif', '#d4d4d8');
-    pill(ctx, fan.toUpperCase(), W / 2, 395);
-    const shown = tiles.slice(0, 4);
-    shown.forEach(([value, label], i) => {
-      // Eine einzelne Kachel in der letzten Reihe steht mittig.
-      const x = i === shown.length - 1 && i % 2 === 0 ? W / 2 : i % 2 ? 810 : 270,
-        y = 610 + Math.floor(i / 2) * 320;
-      ctx.fillStyle = 'rgba(255,255,255,.06)';
-      ctx.beginPath();
-      ctx.roundRect(x - 230, y - 160, 460, 280, 32);
-      ctx.fill();
-      // Lange Werte wie «Cupsieger» passen mit kleinerer Schrift in die Kachel.
-      text(ctx, String(value), x, y + 20, `600 ${String(value).length > 6 ? 100 : 140}px 'Barlow Condensed', sans-serif`);
-      text(ctx, label, x, y + 85, '400 32px Inter, sans-serif', '#d4d4d8');
-    });
+/**
+ * Saison- oder Halbzeitrückblick als Story-Bild 1080 × 1920: die erste Kennzahl gross auf Orange, der Fan-Typ als Stempel an der
+ * Kante, bis zu drei weitere Kennzahlen als Zeilen. tiles: [[Wert, Beschriftung], …].
+ */
+export async function recapCard({fan, tiles, title = 'Meine Saison', sub = ''}, season = SEASON) {
+  await Promise.all([document.fonts?.load("italic 600 100px 'Barlow Condensed'"), document.fonts?.load('600 34px Inter')].filter(Boolean));
+  await document.fonts?.ready;
+  const canvas = Object.assign(document.createElement('canvas'), {width: SW, height: SH});
+  const ctx = canvas.getContext('2d'),
+    logo = await load('assets/kadetten-logo.png'),
+    edge = 1150,
+    [hero, ...rest] = tiles.slice(0, 4);
+  winGround(ctx);
+  tag(ctx, `Kadetten · ${sub ? `${sub} ` : ''}${season}`, 80, 320);
+  text(ctx, title, 76, 480, display(fit(ctx, title, 140, 920)), INK, 'left');
+  if (hero) {
+    const value = String(hero[0]),
+      size = fit(ctx, value, 440, 920),
+      // Wörter wie «Cupsieger» haben Unterlängen und brauchen Abstand zur Beschriftung.
+      y = /\p{L}/u.test(value) ? 800 : 850;
+    text(ctx, value, 72, y + 14, display(size), 'rgba(255,255,255,.3)', 'left');
+    text(ctx, value, 72, y, display(size), INK, 'left');
+    text(ctx, hero[1], 80, 930, '600 46px Inter, sans-serif', INK, 'left');
+  }
+  ctx.save();
+  slice(ctx, edge, SH + CUT + 10);
+  ctx.clip();
+  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, SW, SH);
+  ctx.restore();
+  stripes(ctx, edge, 44);
+  stampAt(ctx, fan, SW - 80, edge - CUT + 20, fit(ctx, fan.toUpperCase(), 84, 480));
+  rest.forEach(([value, label], i) => {
+    const y = 1315 + i * 114;
+    if (i) {
+      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      ctx.fillRect(80, y - 80, SW - 160, 2);
+    }
+    text(ctx, label, 80, y - 8, '600 42px Inter, sans-serif', '#ffffff', 'left');
+    text(ctx, String(value), SW - 80, y, display(92), HOT, 'right');
   });
+  storyFooter(ctx, logo);
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
 }
 
 /** Bild teilen (Systemdialog) oder herunterladen. */
