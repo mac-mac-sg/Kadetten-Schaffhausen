@@ -35,7 +35,7 @@ function staffCard(m) {
   const parts = m.name.split(' ');
   return html`<div class="pc staff">
     <span class="ph"><img src="${staffPhoto(m.id)}" alt="" loading="lazy" decoding="async" width="300" height="200"></span>
-    <span class="pb"><span class="nm"><small>${parts.slice(0, -1).join(' ')}</small>${parts.slice(-1)[0]}<small>${m.role}</small></span></span></div>`;
+    <span class="pb"><span class="nm"><small>${parts.slice(0, -1).join(' ')}</small>${parts.slice(-1)[0]}<small>${m.role.split('/').map((part, i) => html`${i ? html`/<wbr>` : ''}${part}`)}</small></span></span></div>`;
 }
 
 export function renderTeam({ui = {}} = {}) {
