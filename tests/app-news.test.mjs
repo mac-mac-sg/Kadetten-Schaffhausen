@@ -97,21 +97,21 @@ test('Newscenter: Ansicht mit Filterreihen, Aufmacher je Bereich und Suche', () 
     [...doc.querySelectorAll('.news-comps .chip')].map(a => a.getAttribute('href')),
     ['#/news/mannschaft', '#/news/qhl', '#/news/europacup', '#/news/cup']
   );
-  assert.match(doc.querySelector('.lead-story').textContent, /QHL · 20\.12\.2026[\s\S]*Kantersieg/);
+  assert.match(doc.querySelector('.news-lead').textContent, /Kantersieg[\s\S]*QHL · 20\.12\.2026/);
   assert.equal(doc.querySelectorAll('.news-rows .rl').length, 2);
   assert.equal(doc.querySelector('.news-rows .topic').textContent, 'QHL');
 
   doc = page({view: 'news', filter: 'cup'});
   assert.equal(doc.querySelector('.news-comps [aria-current]').textContent, 'Cup');
-  assert.match(doc.querySelector('.lead-story').textContent, /Cup · 23\.11\.2026/);
+  assert.match(doc.querySelector('.news-lead').textContent, /Cup · 23\.11\.2026/);
 
   doc = page({view: 'news', filter: 'frauen'});
   assert.ok(!doc.querySelector('.news-comps'), 'Wettbewerbe nur unter der 1. Mannschaft');
-  assert.match(doc.querySelector('.lead-story').textContent, /SPL2-Damen/);
+  assert.match(doc.querySelector('.news-lead').textContent, /SPL2-Damen/);
 
   globalThis.localStorage.setItem('v2:newsFilter', JSON.stringify('espoirs'));
   doc = page({view: 'news'});
-  assert.match(doc.querySelector('.lead-story').textContent, /Espoirs/, 'ohne Filter in der Adresse die gemerkte Auswahl');
+  assert.match(doc.querySelector('.news-lead').textContent, /Espoirs/, 'ohne Filter in der Adresse die gemerkte Auswahl');
 
   doc = page({view: 'news', filter: 'nati'}, {}, STORIES.slice(0, 3));
   assert.match(doc.body.textContent, /In diesem Bereich gibt es seit Saisonbeginn keine News/);

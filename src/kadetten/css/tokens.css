@@ -75,9 +75,9 @@
   --tile-glow: radial-gradient(120% 150% at 100% 0%, #ff5d0061 0%, #ff5d002b 38%, transparent 70%);
   --tile-glow-soft: radial-gradient(90% 130% at 100% 0%, #ff5d0033 0%, transparent 75%);
   --c-chip-soft: #1414150f;
-  --card-shadow: 0 1px 2px #1414150d, 0 6px 18px #1414150f;
+  --card-shadow: 0 2px 4px #6b2c080d, 0 12px 24px #6b2c0817;
   /* Spieltagskachel: Platte, ihr Schein und die schwebende Leiste */
-  --c-plate: #ffffff; --soft-shadow: 0 2px 4px #6b2c080d, 0 12px 24px #6b2c0817; --chip-shadow: 0 2px 6px #5a2a0a12, 0 18px 40px #5a2a0a30;
+  --c-plate: #ffffff; --chip-shadow: 0 2px 6px #5a2a0a12, 0 18px 40px #5a2a0a30;
   --float-shadow: 0 -1px 2px #6b2c0808, 0 5px 5px -2px #6b2c080b, 0 10px 10px -2px #6b2c080e, 0 20px 20px -2px #6b2c0812, 0 40px 40px -2px #6b2c081a;
   --glass-float: #efeae2d9; --glass-rim: inset 0 0 0 1px #ffffff8c, inset 0 1px 1px #ffffff;
   --glass-edge: #ffffffb3;
@@ -92,9 +92,9 @@
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
   /* Drei Kachelarten (Fokus, Zeile, Kennzahl): feste Masse, siehe docs/kadetten-app.md */
   --tile-h: 76px; --kn-h: 96px; --tile-pad: var(--s-4);
-  /* Radien: Karte 12, Kachel, Bild und Eingabefeld 8, feine Balken 2, runde Zähler und «Zurück». Knöpfe und Chips haben keine Rundung.
-     Nur Startseite und Spielseite: Spieltagskachel 32, Glasleiste 22, Knöpfe darin 15, Karten darunter 24, übrige Knöpfe 11, Marken 7. */
-  --r-card: 12px; --r-tile: 8px; --r-line: 2px; --r-round: 999px; --r-ctl: 0px; --r-hero: 12px; --r-plate: 32px; --r-soft: 24px; --r-tag: 7px; --r-glass: 22px; --r-bar: 15px; --r-btn: 11px;
+  /* Radien: Spieltagskachel 32, Karte 24, Glasleiste 22, Knöpfe darin 15, Kachel, Bild und Eingabefeld 12, Knöpfe und Chips 11,
+     Marken 7, feine Balken 3, runde Zähler und «Zurück». */
+  --r-plate: 32px; --r-card: 24px; --r-glass: 22px; --r-bar: 15px; --r-tile: 12px; --r-ctl: 11px; --r-tag: 7px; --r-line: 3px; --r-round: 999px;
   --tap: 44px;
   --nav-h: 84px;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -105,8 +105,8 @@
   :root:not([data-theme='light']) {
     color-scheme: dark; --c-bg: #141415; --c-surface: #1c1c1e; --c-surface-2: #2a2a2d; --c-text: #ededed; --c-text-muted: #b0b0b6; --c-line: #ededed14; --c-line-list: #ededed26; --c-card: #232326; --c-card-edge: #ededed14; --c-card-edge-strong: #ededed26; --card-shadow-list: none;
     --c-accent-text: #ff8a4d; --c-highlight: #ff5d001f; --c-loss: #3a3a3d; --c-on-loss: #ededed; --c-figure: #b0b0b6; --c-on-figure: #141415; --c-live: #e5484d; --c-nav-bg: #1c1c1e; --c-chip: #2a2a2d; --c-tile: #2a2a2d; --c-line-strong: #ededed40; --c-graph-draw: #9aa1aa; --c-graph-loss: #6b7179;
-    --band-glow: #ff5d0033; --c-chip-soft: #ffffff14; --card-shadow: inset 0 1px 0 #ffffff0f, 0 6px 16px #00000047;
-    --glass-edge: #ffffff1f; --glass-nav: #1616189e; --glass-sheet: #1c1c1ee0; --c-plate: #232326; --soft-shadow: inset 0 1px 0 #ffffff0f, 0 12px 24px #00000047; --glass-float: #2a2a2dd9; --glass-rim: inset 0 0 0 1px #ffffff1f, inset 0 1px 1px #ffffff2e; --float-shadow: 0 5px 5px -2px #0000002c, 0 20px 20px -2px #00000048, 0 40px 40px -2px #00000068;
+    --band-glow: #ff5d0033; --c-chip-soft: #ffffff14; --card-shadow: inset 0 1px 0 #ffffff0f, 0 12px 24px #00000047;
+    --glass-edge: #ffffff1f; --glass-nav: #1616189e; --glass-sheet: #1c1c1ee0; --c-plate: #232326; --glass-float: #2a2a2dd9; --glass-rim: inset 0 0 0 1px #ffffff1f, inset 0 1px 1px #ffffff2e; --float-shadow: 0 5px 5px -2px #0000002c, 0 20px 20px -2px #00000048, 0 40px 40px -2px #00000068;
   }
 }
 /* Auch die Bühne beim Aufdecken neuer Karten ist immer dunkel (views/sammlung.js). */
@@ -114,8 +114,8 @@
 :root:has(.fan.stage) {
   color-scheme: dark; --c-bg: #141415; --c-surface: #1c1c1e; --c-surface-2: #2a2a2d; --c-text: #ededed; --c-text-muted: #b0b0b6; --c-line: #ededed14; --c-line-list: #ededed26; --c-card: #232326; --c-card-edge: #ededed14; --c-card-edge-strong: #ededed26; --card-shadow-list: none;
   --c-accent-text: #ff8a4d; --c-highlight: #ff5d001f; --c-loss: #3a3a3d; --c-on-loss: #ededed; --c-figure: #b0b0b6; --c-on-figure: #141415; --c-live: #e5484d; --c-nav-bg: #1c1c1e; --c-chip: #2a2a2d; --c-tile: #2a2a2d; --c-line-strong: #ededed40; --c-graph-draw: #9aa1aa; --c-graph-loss: #6b7179;
-    --band-glow: #ff5d0033; --c-chip-soft: #ffffff14; --card-shadow: inset 0 1px 0 #ffffff0f, 0 6px 16px #00000047;
-    --glass-edge: #ffffff1f; --glass-nav: #1616189e; --glass-sheet: #1c1c1ee0; --c-plate: #232326; --soft-shadow: inset 0 1px 0 #ffffff0f, 0 12px 24px #00000047; --glass-float: #2a2a2dd9; --glass-rim: inset 0 0 0 1px #ffffff1f, inset 0 1px 1px #ffffff2e; --float-shadow: 0 5px 5px -2px #0000002c, 0 20px 20px -2px #00000048, 0 40px 40px -2px #00000068;
+    --band-glow: #ff5d0033; --c-chip-soft: #ffffff14; --card-shadow: inset 0 1px 0 #ffffff0f, 0 12px 24px #00000047;
+    --glass-edge: #ffffff1f; --glass-nav: #1616189e; --glass-sheet: #1c1c1ee0; --c-plate: #232326; --glass-float: #2a2a2dd9; --glass-rim: inset 0 0 0 1px #ffffff1f, inset 0 1px 1px #ffffff2e; --float-shadow: 0 5px 5px -2px #0000002c, 0 20px 20px -2px #00000048, 0 40px 40px -2px #00000068;
 }
 
 @media (prefers-reduced-motion: reduce) {

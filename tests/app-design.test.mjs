@@ -329,7 +329,7 @@ test('Spiele: Datumsblock statt Gegnerwappen, wie in der Skizze; nächstes Spiel
 
 test('News: Aufmacher und schlichte Zeilen; Tabelle behält den Titel «Tabelle» auch bei den Spielerwerten', () => {
   const d = render('#/news');
-  assert.ok(d.querySelector('.lead-story h2'), 'Aufmacher');
+  assert.ok(d.querySelector('.news-lead h2'), 'Aufmacher');
   assert.ok(d.querySelectorAll('.plain-list.news-rows a.rl').length > 3);
   assert.equal(d.querySelectorAll('h1').length, 1);
   for (const hash of ['#/statistik', '#/statistik/spieler'])
