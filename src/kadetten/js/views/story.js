@@ -2,7 +2,8 @@
 // Schliessen, Pause, Tippflächen. Die Zeitsteuerung selbst (5 Sekunden je Karte) liegt in main.js.
 import {html} from '../text.js';
 import {icon} from '../icons.js';
-import {outcome, shortTeam} from '../logic.js';
+import {href} from '../router.js';
+import {outcome, shortTeam, hasScore} from '../logic.js';
 import {isOwn} from '../match.js';
 import {venueInfo} from './parts.js';
 import {competitionName, winStamp} from '../cup.js';
@@ -93,4 +94,12 @@ export const storyThemes = game => ({S: ['or', 'bk', 'cr'], U: ['cr', 'bk'], N: 
 /** Siegerkarte: Strahlen, Konfetti und Stempel («Weiter im Cup!», nach dem Final «Cupsieger!»). Reiner Schmuck, für Screenreader verborgen. */
 export function storyWinDecor(game, {stripe = true} = {}) {
   return html`<i class="rb-burst" aria-hidden="true"></i><i class="rb-confetti" aria-hidden="true"></i><span class="rb-stamp" aria-hidden="true">${winStamp(game)}</span>${stripe ? html`<i class="rb-stripe" aria-hidden="true"></i>` : ''}`;
+}
+
+/** Kachel «Spiel-Story» (Spielseite und Titelseite nach dem Spiel), gestaltet wie der Hinweis zum Saisonrückblick. */
+export function storyTeaser(game) {
+  if (!hasScore(game)) return '';
+  return html`<section class="sec tight"><a class="card teaser" href="${href.spiel(game.id, 'kurz')}">
+    <span class="teaser-k">Spiel-Story</span><span class="teaser-t">${storyHeadline(game)}</span>
+    <span class="teaser-s">Resultat, Wendepunkt, bester Werfer</span>${icon('go')}</a></section>`;
 }

@@ -1,10 +1,10 @@
 # Gestaltungsrichtlinie der Kadetten-App – «Schnitt»
 
-Stand: 1. Januar 2027. Diese Richtlinie ist die einzige gültige Beschreibung der Gestaltung; sie ersetzt die Fassung vom 7. November 2026 mit ihren Nachträgen und das frühere Brand-Kit. Massgebend im Code: `src/kadetten/css/tokens.css` (Werte) und `src/kadetten/css` (Bausteine). Aufbau und Daten der Seiten: [Spezifikation](kadetten-app.md).
+Stand: 2. Januar 2027. Diese Richtlinie ist die einzige gültige Beschreibung der Gestaltung; sie ersetzt die Fassung vom 7. November 2026 mit ihren Nachträgen und das frühere Brand-Kit. Massgebend im Code: `src/kadetten/css/tokens.css` (Werte) und `src/kadetten/css` (Bausteine). Aufbau und Daten der Seiten: [Spezifikation](kadetten-app.md).
 
 ## 1. Die Idee in einem Satz
 
-Die App sieht aus wie das Trikot: Kadettenorange, ein einziger schräger Schnitt und grosse Rückennummern auf ruhigem, hellem Grund. Die Formen sind weich, und der Inhalt schwebt über dem Orange.
+Die App sieht aus wie das Trikot: Kadettenorange, ein einziger schräger Schnitt und grosse Rückennummern auf ruhigem Grund.
 
 Vier Merkmale tragen sie auf jeder Seite:
 
@@ -12,7 +12,7 @@ Vier Merkmale tragen sie auf jeder Seite:
 |---|---|---|
 | **Schnitt, 8°** | die schräge «1791»-Platte im Wappen | Kopfband, Bilder, Knöpfe, Chips, Marken, Marker, kursive Ziffern. Es gibt keinen zweiten Winkel |
 | **Rückennummer** | die Nummern auf dem Trikot | Zahlen sind Grafik: gross, kursiv, Barlow Condensed |
-| **Streifen** | die Diagonalstreifen auf dem Trikot | Rand der eigenen Zeile, auslaufend in der Ecke einer Hinweis-Kachel; nie als volle Fläche |
+| **Streifen** | die Diagonalstreifen auf dem Trikot | Band an der Schnittkante, Rand der eigenen Zeile, auslaufend in der Ecke einer Hinweis-Kachel; nie als volle Fläche |
 | **Wappen-Anschnitt** | das grosse K im Wappen | als Tonwert im Kopfband jeder Seite |
 
 ## 2. Zwei Lautstärken
@@ -38,7 +38,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 | Orange `--c-accent` | `#ff5d00` | `#ff5d00` | aus dem Wappen gemessen: Kopfband, Auswahl, Hauptaktion, Siege, Kadetten-Anteil in Grafiken |
 | Tinte `--c-ink` | `#141415` | `#141415` | Schrift auf Orange |
 | Orange als Schrift `--c-accent-text` | `#b23c08` | `#ff8a4d` | Links, Überzeilen, hervorgehobene Zahlen |
-| Grund `--c-bg` | `#faf8f5` (Papier) | `#141415` | Seitenhintergrund |
+| Grund `--c-bg` | `#f6f3ee` (Papier) | `#141415` | Seitenhintergrund |
 | Karte `--c-card` | `#ffffff` | `#232326` | Karten; hell mit weichem Schatten, dunkel mit feinem Rand |
 | Kachel `--c-surface-2` | `#ece8e1` | `#2a2a2d` | ruhige Flächen auf Karten |
 | Text / Nebentext | `#141415` / `#525252` | `#ededed` / `#b0b0b6` | |
@@ -71,8 +71,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 ## 5. Raster und Form
 
 - Seitenrand 16 px, Abstand zwischen Abschnitten 24 px, Innenabstand der Karten 16 px, Zwischenräume in Schritten von 4 px (`--s-*`).
-- **Radien:** Platte 32 (`--r-plate`), Glasflächen 22 (`--r-glass`), Karte 20 (`--r-card`), Knöpfe in der Glasleiste 15 (`--r-bar`), Kachel, Bild und Eingabefeld 12 (`--r-tile`), Knöpfe und Chips 11 (`--r-ctl`), Marken 7 (`--r-tag`), feine Balken 3 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken bleiben schräg, nur ihre Ecken sind weich.
-- **Höhe:** drei Schatten. Karten liegen (`--card-shadow`), Glas und Wappen schweben (`--float-shadow`), die Platte leuchtet in Orange nach (`--plate-shadow`).
+- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung. Einzige Ausnahme ist die Spieltagskachel: Platte 32 (`--r-plate`), Glasleiste 22 (`--r-glass`), Knöpfe darin 15 (`--r-bar`).
 - **Rund** sind nur «Zurück» und Symbolknöpfe im Kopfband sowie Klubwappen.
 - Breite Knöpfe schliessen mit den Karten ab: links und rechts 4 px Luft für die Schräge.
 - Antippziele mindestens 44 px.
@@ -82,11 +81,9 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 | Baustein | Regel |
 |---|---|
 | **Kopfband** | Auf jeder Seite, mit genau einem Titel. **Hauptseite** (fünf Tabs und News): Zusatz und grosser Titel, kein Zurück. **Unterseite:** «Zurück» mit dem Namen des Ziels, Zusatz, Titel. **Ohne Titel im Band** nur, wo ein Bild oder Spielstand die Hauptrolle hat: Spielerprofil, Artikel, Spielseite |
-| **Platte** `.plate` | nur Startseite, genau eine: orange Fläche im 8°-Schnitt mit dem nächsten Match. Wappen ragen über die Kante, die Aktionsleiste `.glassbar` liegt auf dem unteren Rand |
-| **Titelbereich** `.band-stage` | nur Spielseite: Orange bis an den Rand, eine grosse Zahl (Anspielzeit, Spielstand, Endresultat), höchstens zwei Zeilen Angaben, beide Wappen auf der Schnittkante |
-| **Kachelpaar** `.tl` | zwei Karten nebeneinander: Beschriftung, grosse Zahl, höchstens drei kurze Zeilen. Fehlt eine, füllt die andere die Breite |
+| **Spieltagskachel** `.plate` | nur Startseite, genau eine: orange Platte im 8°-Schnitt unter dem hellen Titel, Anspielzeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als Glasleiste `.glassbar` auf dem unteren Rand (`css/platte.css`) |
 | **Abschnitt** | Titel mit orangem Marker, rechts höchstens ein Link. Ausnahme Startseite: Die drei festen Plätze tragen ihre Überzeile in der Karte |
-| **Karte** | weiss bzw. grau, 20 px Radius. Eine Karte, ein Gedanke |
+| **Karte** | weiss bzw. grau, 12 px Radius. Eine Karte, ein Gedanke |
 | **Liste** | **In einer Karte**, wenn sie kurz ist oder Werte zeigt (Spiele, Tabelle, Einstellungen, Verein). **Offen auf dem Grund mit Linien**, wenn man sie liest (News, Regeln, Live-Ticker) |
 | **Aufklappzeile** | Karte mit Pfeil nach unten, 12 px Luft oben und unten, offen wie geschlossen gleich |
 | **Hinweis-Kachel** `.teaser` | Orangeschein, Überzeile, kursive Schlagzeile, Pfeil im schrägen Feld. Führt zu etwas Besonderem, höchstens zwei pro Seite direkt untereinander |
@@ -97,7 +94,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 | **Kennzahl-Kacheln** | erste Kachel orange, die übrigen Tinte und Papier. Unterzeile nur mit echten Daten |
 | **Bild** | untere Kante im Schnitt. Text auf Fotos nur mit dunklem Verlauf |
 | **Wappen** | Schild ohne Sterne (`kadetten-wappen.png`) in der App; mit drei Sternen (`kadetten-logo.png`) nur auf hellem Grund in der Geschichte. Nie einfärben oder drehen, ausser als Tonwert im Kopfband |
-| **Navigation** | schwebende Leiste mit fünf Tabs aus Symbol und Wort, aktiv als orange Fläche |
+| **Navigation** | fünf Tabs mit Symbol und Wort, aktiv mit orangem Balken |
 
 ### Statistik und Spielerwahl im Detail
 
@@ -113,7 +110,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 
 ## 7. Glas und Bewegung
 
-- Milchglas nur über Farbe oder Bild: Aktionsleiste der Startseite, Navigation, Knöpfe im Kopfband, Legende am Spielort, News-Aufmacher. Nie auf Listen, Tabellen oder Fliesstext, höchstens drei Flächen pro Bildschirm. Ohne Unterstützung und bei «Transparenz reduzieren» gelten deckende Flächen (`css/glass.css`).
+- Milchglas nur über Farbe oder Bild: Aktionsleiste der Spieltagskachel, Navigation, Knöpfe im Kopfband, News-Aufmacher. Nie auf Listen, Tabellen oder Fliesstext, höchstens drei Flächen pro Bildschirm. Ohne Unterstützung und bei «Transparenz reduzieren» gelten deckende Flächen (`css/glass.css`).
 - Eine Kurve (`--ease`) für alle Bewegungen, Farbwechsel 150 ms, Druck 0,98. Längere Bewegungen nur in der lauten Form (Abschnitt 2).
 
 ## 8. Sprache
@@ -126,7 +123,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 
 ## 9. Nicht verwenden
 
-Zweite Akzentfarbe, zweiter Winkel, Knöpfe ohne Schräge, Torschützen im laufenden Spiel, dieselbe Angabe zweimal auf einem Bildschirm, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
+Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe ausserhalb der Spieltagskachel, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
 
 ## 10. Prüfen, bevor etwas Neues dazukommt
 

@@ -9,6 +9,8 @@
 .band { position: relative; isolation: isolate; overflow: hidden; min-height: calc(150px + var(--cut)); padding: calc(max(env(safe-area-inset-top), 24px) + 30px) var(--s-5) calc(var(--cut) + var(--s-5)); background: var(--band-bg), var(--c-accent); color: var(--c-ink); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
 /* Wappen-Anschnitt: der Schild (assets/kadetten-wappen.png) gross und angeschnitten, orange auf orange nur als Tonwert */
 .band::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('assets/kadetten-wappen.png') no-repeat right -96px top -36px / 300px auto; opacity: .2; }
+/* Streifen im Band: feiner als die Marker und nach links auslaufend, damit die Kante zum Hintergrund weich wird. */
+.band::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--stripes-band); -webkit-mask-image: linear-gradient(90deg, #0003, #000 72%); mask-image: linear-gradient(90deg, #0003, #000 72%); clip-path: polygon(0 calc(100% - 30px), 100% calc(100% - var(--cut) - 30px), 100% calc(100% - var(--cut)), 0 100%); }
 /* Schein unter dem Schnitt: das Orange läuft schwach in den Hintergrund aus (liegt hinter dem Inhalt nach dem Band). */
 .band + * { position: relative; }
 .band + *::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: calc(-1 * var(--cut) - 36px); height: 190px; background: radial-gradient(ellipse 95% 60% at 60% 25%, var(--band-glow), transparent 70%); pointer-events: none; }
@@ -43,14 +45,20 @@
 
 /* Parallelogramm-Bausteine */
 .btn, .chip, .seg > a, .seg > button, .pill, .f, .tag-ink, .rb-tag, .sk-tag { position: relative; isolation: isolate; border: 0; background: none; }
-.btn::before, .chip::before, .seg > a::before, .seg > button::before, .pill::before, .f::before, .tag-ink::before, .rb-tag::before, .sk-tag::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill, var(--c-chip-soft)); box-shadow: var(--edge, none); border-radius: var(--r-ctl); transform: skewX(var(--skew)); transition: background var(--t-fast) var(--ease); }
+.btn::before, .chip::before, .seg > a::before, .seg > button::before, .pill::before, .f::before, .tag-ink::before, .rb-tag::before, .sk-tag::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill, var(--c-chip-soft)); box-shadow: var(--edge, none); transform: skewX(var(--skew)); transition: background var(--t-fast) var(--ease); }
 .tag-ink { display: inline-block; padding: 4px 12px; font: 600 var(--fs-meta)/1.3 var(--f-text); margin: 0 5px; }
 .tag-ink { --fill: var(--c-accent-20); color: var(--c-accent-text); }
 .band .tag-ink { --fill: var(--c-sheen); color: var(--c-ink); }
 
+/* Spielkarte: der Moment der App. Zeit oder Spielstand gross, kursiv, wie eine Rückennummer. */
+.hero { position: relative; overflow: hidden; border-radius: var(--r-hero); padding: var(--s-4) var(--s-5) var(--s-5); background: var(--c-surface); border: 1px solid transparent; box-shadow: var(--card-shadow); color: var(--c-text); }
+.hero-link { display: block; }
+.meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); font: 400 var(--fs-small)/1.3 var(--f-text); color: var(--c-text-muted); }
 .pill { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 28px; padding: 0 var(--s-3); margin: 0 4px; font: 600 var(--fs-meta)/1 var(--f-text); --fill: var(--c-accent); color: var(--c-on-accent); white-space: nowrap; }
 .pill.q { --fill: var(--c-surface-2); color: var(--c-text); }
 .pill .dot { background: currentColor; }
+.vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-2); margin-top: var(--s-4); text-align: center; }
+.team { display: grid; justify-items: center; gap: var(--s-2); font: 500 var(--fs-body)/1.15 var(--f-text); overflow-wrap: break-word; hyphens: auto; min-width: 0; }
 .crest { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: var(--c-surface-2); color: var(--c-text); font: 600 var(--fs-body)/1 var(--f-display); }
 .crest img { width: 64%; height: auto; }
 .crest.sm { width: 36px; height: 36px; font-size: var(--fs-meta); }
@@ -65,6 +73,9 @@
 .crest.own.xxs, .card .crest.own.xxs { width: 17px; height: 20px; }
 .crest.logo, .card .crest.logo { background: var(--c-white); }
 .crest.logo img { width: 78%; }
+.kick, .score { font: italic 600 var(--fs-kick)/.9 var(--f-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.score { font-size: clamp(64px, 20vw, var(--fs-score)); }
+.kick small { display: block; margin-top: var(--s-2); font: 400 var(--fs-meta)/1.2 var(--f-text); letter-spacing: 0; color: var(--c-text-muted); }
 .fresh { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-1) var(--s-3); margin-top: var(--s-3); font: 400 var(--fs-small)/1.3 var(--f-text); color: var(--c-text-muted); }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); margin: var(--s-4) 6px 0; }
 
@@ -101,10 +112,6 @@
 /* In Kennzahlen eng gesetzt, damit drei Resultate auch auf schmalen Geräten in einer Zeile stehen. */
 .stat .form { gap: var(--s-1); }
 .stat .form .f { width: 22px; margin: 0; }
-/* In Kacheln fünf Resultate in einer Zeile, auch bei 320 px. */
-.tl .form { gap: 4px; margin-top: var(--s-2); }
-.tl .form .f { width: 22px; margin: 0; }
-@media (max-width: 350px) { .tl .form { gap: 3px; } .tl .form .f { width: 19px; } }
 .f-s { --fill: var(--c-win); color: var(--c-on-win); }
 .f-u { --fill: transparent; --edge: inset 0 0 0 1.5px var(--c-text-muted); color: var(--c-text); }
 .f-n { --fill: var(--c-loss); color: var(--c-on-loss); }
@@ -119,12 +126,12 @@
 .note { display: flex; align-items: flex-start; gap: var(--s-2); font: 400 var(--fs-small)/1.45 var(--f-text); color: var(--c-text-muted); }
 .note .icon { flex: none; margin-top: 1px; }
 
-/* Navigation: schwebende Glasleiste mit fünf Tabs; der aktive Tab ist eine weiche orange Schräge mit Symbol und Wort. */
-.nav { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 10; display: flex; width: calc(min(100vw, 560px) - 2 * var(--s-4)); margin-left: calc(-.5 * (min(100vw, 560px) - 2 * var(--s-4))); padding: 6px; border-radius: var(--r-glass); background: var(--c-nav-bg); box-shadow: var(--float-shadow); }
-.nav a { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 var(--fs-caption)/1 var(--f-text); color: var(--c-text-muted); }
-.nav a.on { flex: 1.5 1 0; flex-direction: row; gap: 7px; color: var(--c-on-accent); font-size: var(--fs-small); font-weight: 600; }
-.nav a.on::before { content: ''; position: absolute; z-index: -1; inset: 0 4px; border-radius: var(--r-ctl); background: var(--c-accent); transform: skewX(var(--skew)); }
-.nav .icon { width: 21px; height: 21px; flex: none; }
+/* Navigation: vier Tabs, aktiv mit schrägem Balken am oberen Rand */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 560px; margin: 0 auto; padding: var(--s-2) var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--c-nav-bg); border-top: 1px solid var(--c-line); }
+.nav a { position: relative; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 500 var(--fs-meta)/1 var(--f-text); color: var(--c-text-muted); }
+.nav a.on { color: var(--c-accent-text); font-weight: 600; }
+.nav a.on::before { content: ''; position: absolute; top: -9px; left: 50%; width: 30px; height: 4px; margin-left: -15px; background: var(--c-accent); transform: skewX(var(--skew)); }
+.nav .icon { width: 22px; height: 22px; }
 
 /* Fokus: Parallelogramme tragen einen schrägen Ring statt eines rechteckigen */
 .btn:focus-visible, .chip:focus-visible, .seg > :focus-visible, .tip-btn:focus-visible { outline: none; }
@@ -143,6 +150,12 @@
 .live-tile { outline: 1px solid var(--c-accent-67); box-shadow: 0 10px 30px var(--c-shade); }
 .live-tile:focus-visible { outline: 3px solid var(--c-accent); outline-offset: 2px; }
 html.has-tile main { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + var(--s-6) + 72px); }
-.pill.tk { position: relative; z-index: 2; gap: 6px; --fill: var(--c-ink); color: var(--c-on-ink-accent); }
+/* Ticket-Marke in der Spieltagskarte: gleiche Höhe wie der Countdown, die Karte wächst nicht. */
+.hero-link.cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.meta.has-tk > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meta .pills { display: inline-flex; flex: none; align-items: center; gap: 4px; }
+.meta .pills .pill { margin: 0 2px; padding: 0 10px; }
+.pill.tk { position: relative; z-index: 2; gap: 6px; --fill: var(--c-ink); --edge: inset 0 0 0 1px var(--c-card-edge-strong); color: var(--c-on-ink-accent); }
 .pill.tk::after { content: ''; position: absolute; inset: -8px -2px; }
 .pill.tk .icon { width: 16px; height: 16px; }
+.band .hero .pill.tk { --fill: var(--c-on-ink); --edge: none; color: var(--c-ink); }

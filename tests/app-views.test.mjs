@@ -129,7 +129,7 @@ for (const [name, moment] of Object.entries(MOMENTS)) {
   });
 }
 
-const FIXED = ['j-next', 'j-last', 'j-tabelle', 'j-saison', 'j-news'];
+const FIXED = ['j-next', 'j-last', 'j-saison', 'j-news'];
 test('Startseite: in jedem Zustand dieselben vier Plätze in derselben Reihenfolge', () => {
   for (const [name, moment] of Object.entries(MOMENTS)) {
     const out = render('#/', moment);
@@ -149,8 +149,8 @@ test('Startseite: in jedem Zustand dieselben vier Plätze in derselben Reihenfol
       2,
       name + ': zwei Knöpfe'
     );
-    assert.match(out, /class="card tl-c" href="#\/spiel\/[^"]+\/bericht"/, name + ': letzter Match als Kachel');
-    assert.equal((out.match(/class="news-lead/g) || []).length, 1, name + ': eine grosse Meldung');
+    assert.match(out, /Spielbericht<\/a>[\s\S]*Spiel-Story<\/a>[\s\S]*Teilen<\/button>/, name);
+    assert.match(out, /lead-story[\s\S]*news-rows[\s\S]*href="#\/news\//, name + ': grosse und kleine Meldungen');
   }
 });
 
@@ -164,7 +164,7 @@ test('Startseite: ein Spiel wandert nach dem Schlusspfiff von Platz 1 auf Platz 
     place(live, 'j-next'),
     /Match live[\s\S]*2\. Halbzeit · 47:12[\s\S]*Halbzeit 13:11[\s\S]*Stand von 20:09 Uhr[\s\S]*24:21[\s\S]*\/live">Live-Ticker/
   );
-  assert.match(live.split('id="j-tabelle"')[1].split('</a>')[0], /Tabelle live[\s\S]*>1\.</, 'Rang bei diesem Stand');
+  assert.match(place(live, 'j-saison'), /Live: 1\. Platz/, 'Rang bei diesem Stand');
   assert.match(place(live, 'j-saison'), /class="lv"/, 'laufendes Spiel im Saisonstreifen');
   assert.doesNotMatch(render('#/', MOMENTS.nachspiel), /Eben beendet/, 'nur bis vier Stunden nach Anpfiff');
   const nach = render('#/', {...MOMENTS.nachspiel, now: Date.parse('2026-11-11T20:30:00Z')});
@@ -193,8 +193,8 @@ test('Startseite ohne nächsten Match und ohne Resultat: die Plätze bleiben', (
 test('Spielseite wechselt Vorschau → Live → Bericht', () => {
   const before = render('#/spiel/508393', MOMENTS.alltag);
   assert.doesNotMatch(before, /aria-label="Spielseite"/, 'vor Anpfiff keine Reiterleiste');
-  assert.match(before, /Kadetten gegen Suhr Aarau/);
-  assert.match(render('#/spiel/508393', MOMENTS.live), /<i class="dot"><\/i>2\. Halbzeit[\s\S]*aria-current="page">Live/);
+  assert.match(before, /Ausgangslage/);
+  assert.match(render('#/spiel/508393', MOMENTS.live), /aria-current="page"><i class="dot"><\/i>Live/);
   const done = render('#/spiel/508393', MOMENTS.nachspiel);
   assert.doesNotMatch(done, /aria-label="Spielseite"/, 'abgeschlossenes QHL-Spiel: eine Ansicht ohne Reiter');
   assert.doesNotMatch(done, />Ticker<|>Übersicht<|>Rückblick</, 'abgeschlossenes QHL-Spiel: nur Statistik');
@@ -218,7 +218,7 @@ test('Live-Status steht beim Resultat auf Startseite und in allen Spielreitern',
     assert.match(render(route, {now: after, live: ehfDown}), /Wartet auf Live-Daten/);
     assert.match(render(route, {now: after, state: {liveError: Error('timeout')}}), /Live-Daten derzeit nicht erreichbar/);
     assert.doesNotMatch(render(route, MOMENTS.spieltag), /Wartet auf Live-Daten/);
-    assert.match(render(route, MOMENTS.nachspiel), route === '#/' ? /Letzter Match[\s\S]*33:27/ : /Endresultat 33 zu 27/);
+    assert.match(render(route, MOMENTS.nachspiel), route === '#/' ? /Letzter Match[\s\S]*33:27/ : /33:27[\s\S]*Endresultat bestätigt/);
   }
   const checkedAt = '2026-11-11T19:09:10Z';
   const stale = {...MOMENTS.live.live, checkedAt, sources: {SHV: {ok: false, stale: true, since: '2026-11-11T18:42:00Z'}}};
@@ -254,10 +254,10 @@ test('QHL, Cup und EHL wechseln über den bestätigten Live-Stand zum Endresulta
     assert.match(render(route, {now, state, live: {sources}}), /Wartet auf Live-Daten/);
     const match = {...fixture, score: [22, 19], phase: '2. Halbzeit', clock: '60:00'};
     assert.match(render(route, {now, state, live: {sources, match}}), /22:19[\s\S]*Stand von/);
-    assert.doesNotMatch(render(route, {now, state, live: {sources, match}}), /Endresultat/);
+    assert.doesNotMatch(render(route, {now, state, live: {sources, match}}), /Endresultat bestätigt/);
     const finished = {...fixture, score: [23, 19], status: 'finished'};
     const out = render(route, {now, state, live: {sources, match, finished}});
-    assert.match(out, /Endresultat 23 zu 19[\s\S]*Spiel-Story<\/a>[\s\S]*Teilen<\/button>/);
+    assert.match(out, /23:19[\s\S]*Endresultat bestätigt/);
     assert.doesNotMatch(out, />Ticker</);
   }
 });

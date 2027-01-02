@@ -184,13 +184,12 @@ test('Kader: Zugang zum Verein als dunkle Hinweis-Kachel unter den Filtern, bei 
   assert.equal(d.querySelectorAll('a[href="#/verein"]').length, 1, 'nur ein Weg zum Verein');
 });
 
-test('Unterseiten: schmales Kopfband mit Zurück; auf der Spielseite steht die Zahl gross im Titelbereich', () => {
+test('Unterseiten: schmales Kopfband mit Zurück; Spielkarte der Spielseite liegt im Band', () => {
   const player = render('#/team/10');
   assert.ok(player.querySelector('header.band-slim a.back[href="#/team"]'));
   assert.match(player.querySelector('.big-hero .no').textContent, /^10$/, 'Rückennummer gross');
   const game = render('#/spiel/508393');
-  assert.equal(game.querySelector('header.band-stage .stage-n').textContent, '19:15', 'Anspielzeit im Titelbereich');
-  assert.equal(game.querySelectorAll('header.band-stage .crest-chip').length, 2, 'beide Wappen auf der Schnittkante');
+  assert.ok(game.querySelector('header.band-match .match-score .hero'), 'Spielstand im Kopfband');
   assert.equal(game.querySelectorAll('h1').length, 1);
   assert.ok(game.querySelector('header.band-match a.back'));
 });
@@ -636,7 +635,7 @@ test('Abgeschlossenes QHL-Spiel (ebenso Cup und Test): eine Ansicht ohne Reiter,
     '#/spiel/508338/vorschau'
   ]) {
     const d = render(hash, {}, ready);
-    assert.equal(d.querySelectorAll('.tabs a').length, 0, hash + ': keine Reiterleiste');
+    assert.equal(d.querySelectorAll('nav.seg a').length, 0, hash + ': keine Reiterleiste');
     assert.ok(
       d.querySelector('[aria-labelledby="g-verlauf"]') &&
         d.querySelector('[aria-labelledby="g-cmp"]') &&
@@ -653,8 +652,8 @@ test('Abgeschlossenes QHL-Spiel (ebenso Cup und Test): eine Ansicht ohne Reiter,
 test('Vor Anpfiff gibt es keine Reiterleiste, nur die Vorschau', () => {
   for (const hash of ['#/spiel/508393', '#/spiel/508393/live', '#/spiel/508393/bericht']) {
     const next = render(hash);
-    assert.equal(next.querySelectorAll('.tabs a').length, 0, hash);
-    assert.match(next.body.textContent, /Kadetten gegen Suhr Aarau/, hash);
+    assert.equal(next.querySelectorAll('nav.seg a').length, 0, hash);
+    assert.match(next.body.textContent, /Ausgangslage/, hash);
     assert.match(next.body.textContent, /ab Anpfiff/, hash);
   }
 });
@@ -840,12 +839,10 @@ test('Tabelle: Bilanz als farbiger Balken statt Spalte S-U-N', () => {
   assert.equal(bars[0].querySelectorAll('i').length, 3);
 });
 
-test('Startseite: Kachel «Tabelle QHL» nennt Rang, Punkte und Abstand und führt zur Tabelle', () => {
-  const d = render('#/'),
-    link = d.querySelector('a.tl-c[href="#/statistik"]');
+test('Startseite: «Unsere Saison» schreibt den Platz aus und führt zur Tabelle', () => {
+  const link = render('#/').querySelector('.hs-lk[href="#/statistik"]');
   assert.ok(!link.hasAttribute('aria-label'), 'der sichtbare Text ist der Name (Sprachsteuerung)');
-  assert.match(link.textContent, /^Tabelle QHL\d+\.\d+ Punkte, (einer|\d+|gleich viele) (hinter|vor|wie) /);
-  assert.doesNotMatch(d.querySelector('[aria-labelledby="j-saison"]').textContent, /Platz/, 'der Rang steht nur einmal');
+  assert.match(link.textContent, /^\d+\. Platz · \d+ Punkte/);
 });
 
 test('Tipp-Karte vor Anpfiff ohne erklärenden Text', () => {
@@ -857,21 +854,24 @@ test('Tipp-Karte vor Anpfiff ohne erklärenden Text', () => {
   );
 });
 
-test('Feinschliff: Verlauf im Band bleibt lesbar, keine harten Streifen an der Kante, Schein und Karten mit Schatten (hell ohne Rand)', () => {
+test('Feinschliff: Verlauf im Band bleibt lesbar, Streifen laufen aus, Schein und Karten mit Schatten (hell ohne Rand)', () => {
   const stops = [...light['band-bg'].matchAll(/linear-gradient\(([^)]*)\)/g)].flatMap(m =>
     [...m[1].matchAll(/#[0-9a-f]{6}\b/g)].map(x => x[0])
   );
   assert.ok(stops.length >= 3 && stops.includes('#ff5d00'), 'Verlauf läuft durch das Wappenorange');
-  for (const stop of stops) assert.ok(contrast(light['c-ink'], stop) >= 4.5, `Tinte auf ${stop}`);
+  for (const stop of [...stops, ...[...light['stage-bg'].matchAll(/#[0-9a-f]{6}\b/g)].map(x => x[0])])
+    assert.ok(contrast(light['c-ink'], stop) >= 4.5, `Tinte auf ${stop}`);
   const components = read('src/kadetten/css/components.css');
   assert.match(
     components,
     /\.band \{[^}]*background: var\(--band-bg\), var\(--c-accent\)/,
     'Orange bleibt als Grundfarbe unter dem Verlauf'
   );
-  assert.doesNotMatch(components, /\.band::after/, 'die Kante des Bands trägt keine Streifen mehr');
-  for (const stop of light['stage-bg'].matchAll(/#[0-9a-f]{6}\b/g))
-    assert.ok(contrast(light['c-ink'], stop[0]) >= 4.5, `Platte und Titelbereich: Tinte auf ${stop[0]}`);
+  assert.match(
+    components,
+    /\.band::after \{[^}]*var\(--stripes-band\)[^}]*mask-image: linear-gradient\(90deg/,
+    'Streifen im Band laufen aus'
+  );
   assert.match(components, /\.band \+ \*::before \{[^}]*var\(--band-glow\)[^}]*pointer-events: none/, 'Schein unter dem Schnitt');
   assert.match(
     components,
@@ -880,7 +880,17 @@ test('Feinschliff: Verlauf im Band bleibt lesbar, keine harten Streifen an der K
   );
   assert.match(components, /var\(--fill, var\(--c-chip-soft\)\)/, 'nicht gewählte Knöpfe halbdurchsichtig');
   assert.match(light.stripes, /var\(--c-ink\) 0 6px/, 'Marker und Ränder behalten die harten Streifen');
-  for (const key of ['band-glow', 'c-chip-soft', 'card-shadow', 'float-shadow', 'glass-float', 'glass-rim', 'glass-sheet']) {
+  for (const key of [
+    'band-glow',
+    'c-chip-soft',
+    'card-shadow',
+    'float-shadow',
+    'glass-edge',
+    'glass-float',
+    'glass-rim',
+    'glass-nav',
+    'glass-sheet'
+  ]) {
     assert.ok(light[key], `hell: ${key}`);
     assert.notEqual(dark[key], light[key], `dunkel hat einen eigenen Wert für ${key}`);
     assert.equal(tokens.split(`--${key}:`).length - 1, 3, `${key}: hell, dunkel (System) und dunkel (gewählt)`);
@@ -897,7 +907,8 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   assert.match(supports, /^@supports \(\(-webkit-backdrop-filter: blur\(1px\)\) or \(backdrop-filter: blur\(1px\)\)\)/);
   const selectors = [...supports.matchAll(/^\s{2}([^{@]+)\{[^}]*backdrop-filter/gm)].map(m => m[1].trim());
   assert.deepEqual(selectors, [
-    '.glassbar, .nav, .sec.ort:not(.plain) .ort-c',
+    '.glassbar',
+    '.nav',
     '.icb:not(.on), .back',
     '.lead-story:has(> img) .lead-copy::before',
     '.sheet',
@@ -924,7 +935,8 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
     /\.lead-copy::before \{[^}]*mask-image: linear-gradient\(transparent, #000 70%\)/,
     'Glas im Aufmacher läuft zum Foto hin aus'
   );
-  assert.ok(render('#/').querySelector('.plate-sec > .plate + .glassbar'), 'die Aktionsleiste liegt auf der Platte');
+  assert.match(fallback, /\.nav \{ background: var\(--c-nav-bg\)/);
+  assert.ok(render('#/').querySelector('.plate-sec > .plate + .glassbar'), 'die Aktionsleiste liegt auf der Spieltagskachel');
 });
 
 test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens', () => {

@@ -22,12 +22,12 @@ const data = {
 };
 const ctx = {state: {data}, now, load: () => ({status: 'loading'}), api: {}, ui: {}};
 
-test('Titelseite: heller Titel, orange Platte mit Wappen, echte News, keine erfundenen Meldungen', () => {
+test('Titelseite: heller Titel, orange Spieltagskachel mit Wappen, echte News, keine erfundenen Meldungen', () => {
   const d = doc(renderJetzt(ctx));
   assert.equal(d.querySelectorAll('h1').length, 1);
   assert.equal(d.querySelector('h1').textContent, 'Kadetten');
-  assert.ok(d.querySelector('.band-home + .plate-sec .plate'), 'die Platte folgt direkt auf den Titel');
-  assert.equal(d.querySelectorAll('.plate .crest-chip').length, 2, 'beide Wappen ragen über die Platte');
+  assert.ok(d.querySelector('.band-home + .plate-sec .plate'), 'die Kachel folgt direkt auf den Titel');
+  assert.equal(d.querySelectorAll('.plate .crest-chip').length, 2, 'beide Wappen ragen über die Kachel');
   assert.ok(
     d.querySelector('.band-crest img') && !d.querySelector('a.band-crest'),
     'Wappen auf der Titelseite ohne Link; Verein über den Kader'
@@ -40,12 +40,12 @@ test('Titelseite: heller Titel, orange Platte mit Wappen, echte News, keine erfu
     '1791 ist die Gründung des Kadettencorps, nicht des Handballteams'
   );
   assert.doesNotMatch(d.body.textContent, /Handball seit 1791/);
-  assert.equal(d.querySelector('.plate-link').getAttribute('href'), '#/spiel/next', 'die ganze Platte führt zum Spiel');
-  assert.match(d.querySelector('.news-lead').textContent, /Aktuelle Geschichte/);
-  assert.equal(d.querySelector('.news-lead img').getAttribute('src'), 'https://example.org/photo.webp');
+  assert.equal(d.querySelector('.plate-link').getAttribute('href'), '#/spiel/next', 'die ganze Kachel führt zum Spiel');
+  assert.match(d.querySelector('.lead-story').textContent, /Aktuelle Geschichte/);
+  assert.equal(d.querySelector('.lead-story img').getAttribute('src'), 'https://example.org/photo.webp');
   assert.ok(!d.querySelector('.moments'));
   const empty = doc(renderJetzt({...ctx, state: {data: {...data, stories: []}}}));
-  assert.ok(!empty.querySelector('.news-lead'), 'ohne News keine erfundene Bildgeschichte');
+  assert.ok(!empty.querySelector('.lead-story'), 'ohne News keine erfundene Bildgeschichte');
 });
 test('Fünf Tabs: Start, Spiele, Tabelle, Kader, Ich; Verein über das Wappen', () => {
   assert.deepEqual(
@@ -107,7 +107,7 @@ test('Livetab zeigt Ereignisse, Statistik bleibt separat erreichbar', () => {
   assert.match(d.querySelector('.event-list').textContent, /Tor Kadetten/);
   assert.equal(d.querySelector('[aria-current="page"]').textContent.trim(), 'Live');
   assert.deepEqual(
-    [...d.querySelectorAll('.tabs a')].map(a => a.textContent.trim()),
+    [...d.querySelectorAll('.seg a')].map(a => a.textContent.trim()),
     ['Live', 'Statistik'],
     'keine doppelte Übersicht während des Spiels'
   );
