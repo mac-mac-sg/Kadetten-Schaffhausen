@@ -1,32 +1,27 @@
-/* Spieltagskachel der Startseite (docs/kadetten-app-design.md): das Orange schwebt als Platte im Schnitt von 8° unter dem hellen Titel.
+/* Spieltagskachel der Startseite (docs/kadetten-app-design.md): eine helle Platte im Schnitt von 8° schwebt über dem orangen Titelband.
    Nur hier gelten die weichen Ecken der Platte (32), der Glasleiste (22) und ihrer Knöpfe (15). */
 /* Wappen als runde Marke, die über eine Kante ragt */
-.crest-chip { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--c-white); box-shadow: var(--chip-shadow); }
-.plate .crest-chip .crest, .plate .crest-chip .crest.own { width: 54px; height: 54px; background: none; color: var(--c-ink); font-size: var(--fs-h2); }
+.crest-chip { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--c-white); box-shadow: var(--chip-shadow); }
+.plate .crest-chip .crest, .plate .crest-chip .crest.own { width: 44px; height: 44px; background: none; color: var(--c-ink); font-size: var(--fs-h2); }
 .plate .crest-chip .crest.logo img { width: 100%; height: 100%; object-fit: contain; }
-.plate .crest-chip .crest.own { width: 45px; height: 52px; }
+.plate .crest-chip .crest.own { width: 36px; height: 42px; }
 
-/* Startseite: Titel auf hellem Grund, darunter die Platte */
-.band-home { min-height: 0; padding: calc(max(env(safe-area-inset-top), 24px) + 20px) var(--s-6) 0; background: none; color: var(--c-text); clip-path: none; overflow: visible; }
-.band-home::before, .band-home::after, .band-home .band-crest, .band-home + *::before { display: none; }
-.band-home .band-t { font-size: 64px; }
-.band-home .band-s { margin-top: 6px; font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
-.plate-sec { --pw: calc(var(--page-w) - 2 * var(--s-4)); --rise: calc(var(--pw) * var(--slope)); margin-top: 74px; }
-.plate { position: relative; isolation: isolate; padding: calc(var(--rise) * .5 + 10px) 28px 54px; color: var(--c-ink); }
-.plate::before { content: ''; position: absolute; z-index: -2; inset: 0; border-radius: var(--r-plate); background: var(--stage-bg); box-shadow: var(--plate-shadow); transform: skewY(var(--skew)); }
-.plate::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: var(--r-plate); background: url('assets/kadetten-wappen.png') no-repeat right -60px top -50px / 270px auto; opacity: .1; transform: skewY(var(--skew)); }
-.plate-crests { position: absolute; z-index: 1; right: 0; top: -76px; display: block; width: 158px; height: 128px; pointer-events: none; }
-.plate-crests .crest-chip { position: absolute; right: 70px; top: 0; }
-.plate-crests .crest-chip + .crest-chip { right: 0; top: 42px; }
+/* Die Kachel ragt parallel zur Schnittkante ins orange Titelband. */
+.band-home { min-height: calc(196px + max(env(safe-area-inset-top), 24px) + var(--cut)); }
+.plate-sec { --pw: calc(var(--page-w) - 2 * var(--s-4)); --rise: calc(var(--pw) * var(--slope)); z-index: 1; margin-top: calc(var(--cut) * -.5 - 52px); }
+.plate { position: relative; isolation: isolate; padding: calc(var(--rise) * .5 + 10px) 28px 54px; color: var(--c-text); }
+.plate::before { content: ''; position: absolute; z-index: -2; inset: 0; border-radius: var(--r-plate); background: var(--c-plate); box-shadow: var(--float-shadow); transform: skewY(var(--skew)); }
+.plate-crests { position: absolute; z-index: 1; right: 12px; top: -38px; display: flex; pointer-events: none; }
+.plate-crests .crest-chip + .crest-chip { margin: -8px 0 8px -12px; }
 .plate-link { position: absolute; z-index: 1; inset: 0; border-radius: var(--r-plate); }
-.plate-k { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding-right: 76px; font: 600 var(--fs-body)/1.35 var(--f-text); }
-.plate-k .dot { background: var(--c-ink); }
+.plate-k { display: flex; align-items: center; gap: var(--s-2); margin: 0; font: 600 var(--fs-body)/1.35 var(--f-text); }
+.plate-k .dot { background: var(--c-live); }
 .plate-k .pill { margin: 0; }
-.plate-m { font: 500 var(--fs-small)/1.45 var(--f-text); }
+.plate-m { font: 400 var(--fs-small)/1.45 var(--f-text); color: var(--c-text-muted); }
 .plate-n { margin: 10px 0 0 -4px; font: italic 600 clamp(96px, 32.8vw, 168px)/.86 var(--f-display); letter-spacing: -.03em; white-space: nowrap; }
 .plate-n.sm { font-size: 80px; line-height: 1.1; }
 .plate .pill.tk { position: absolute; right: 14px; bottom: 66px; margin: 0; }
-.glassbar { position: relative; z-index: 2; gap: 2px; margin: -22px 0 0 56px; padding: 7px; border-radius: var(--r-glass); background: var(--c-card); box-shadow: var(--float-shadow); }
+.glassbar { position: relative; z-index: 2; gap: 2px; margin: -22px 0 0 56px; padding: 7px; border-radius: var(--r-glass); background: var(--c-surface-2); box-shadow: var(--float-shadow); }
 .glassbar .btn { min-height: 48px; margin: 0 3px; --fill: transparent; }
 .glassbar .btn.pri { --fill: var(--c-text); color: var(--c-bg); }
 .glassbar .btn::before { border-radius: var(--r-bar); }
@@ -34,7 +29,7 @@
 .plate-sec + .hs { margin-top: 28px; }
 
 @media (max-width: 350px) {
-  .crest-chip { width: 72px; height: 72px; }
+  .crest-chip { width: 60px; height: 60px; }
   .plate { padding-inline: 22px; }
   .glassbar { margin-left: 24px; }
 }

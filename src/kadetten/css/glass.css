@@ -16,7 +16,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glassbar { background: var(--c-card); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float-shadow); }
+  .glassbar { background: var(--c-surface-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float-shadow); }
   .nav { background: var(--c-nav-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-top-color: var(--c-line); }
   .icb:not(.on), .back { background: var(--c-ink-glass); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   .lead-story:has(> img) .lead-copy { padding-top: 64px; background: linear-gradient(transparent, var(--c-shade-strong)); }
