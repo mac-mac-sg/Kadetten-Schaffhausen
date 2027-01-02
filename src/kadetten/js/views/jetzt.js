@@ -255,10 +255,9 @@ export function renderNews({state, route, ui}) {
     ${
       lead
         ? html`<section class="sec${centre ? '' : ' after-band'}" aria-label="Aufmacher">
-      <a class="lead-story${image ? '' : ' no-photo'}" href="${href.artikel(lead.id)}">${
-        image ? html`<img src="${image}" alt="" width="800" height="520" decoding="async" fetchpriority="high">` : ''
-      }<span class="lead-copy"><span class="story-date">${label ? label + ' · ' : ''}${lead.date}</span><h2>${lead.title}</h2>
-      </span></a></section>`
+      <a class="news-lead" href="${href.artikel(lead.id)}">${
+        image ? html`<img src="${image}" alt="" width="800" height="440" decoding="async" fetchpriority="high">` : ''
+      }<h2>${lead.title}</h2><span class="news-date">${label ? label + ' · ' : ''}${lead.date}</span></a></section>`
         : ''
     }
     <section class="sec${lead || centre ? '' : ' after-band'}">

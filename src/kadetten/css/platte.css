@@ -1,5 +1,17 @@
-/* Spieltagskachel der Startseite (docs/kadetten-app-design.md): eine helle Platte im Schnitt von 8° schwebt über dem orangen Titelband.
-   Nur hier gelten die weichen Ecken der Platte (32), der Glasleiste (22) und ihrer Knöpfe (15). */
+/* Spieltagskachel (docs/kadetten-app-design.md): eine helle Platte im Schnitt von 8° schwebt über dem orangen Titelband.
+   Dazu die weichen Ecken, die in der ganzen App gelten. */
+/* Weiche Ecken für alle schrägen Knöpfe, Marken und feinen Balken der App; die Schräge selbst steht beim Baustein. */
+.btn::before, .chip::before, .seg > a::before, .seg > button::before, .tip-btn::before, .ft-btn::before, .lead-fact::before, .pk::before, .why::before, .fc-games button::before, a.teaser::after, .ev-b, .au-b, .hl-play { border-radius: var(--r-ctl); }
+.pill::before, .f::before, .tag-ink::before, .rb-tag::before, .sk-tag::before, .lead-story .story-date::before, .cv-diff::before, .pt-tag, .ev-n, .quiz-mark, .steps li span { border-radius: var(--r-tag); }
+.free-bar, .po-dots li, .qdots i, .rowcard .sub-bar { border-radius: var(--r-line); }
+
+/* Fotos im 8°-Schnitt: oben weich, unten die Schräge. Kleine Karten und Sammelkarten mit kleinerem Radius. */
+.article-img, .player-hero, .big-hero { border-radius: var(--r-card) var(--r-card) 0 0; }
+.vp-img, .hall img { border-radius: var(--r-tile) var(--r-tile) 0 0; }
+.start-pl, .sk:not(.sm), .sk.legende::after { border-radius: var(--r-bar); }
+.switch .tg { border-radius: var(--r-ctl); }
+.switch .tg::after { border-radius: var(--r-tag); }
+
 /* Wappen als runde Marke, die über eine Kante ragt */
 .crest-chip { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--c-white); box-shadow: var(--chip-shadow); }
 .plate .crest-chip .crest, .plate .crest-chip .crest.own { width: 44px; height: 44px; background: none; color: var(--c-ink); font-size: var(--fs-h2); }
@@ -26,11 +38,9 @@
 .glassbar .btn.pri { --fill: var(--c-text); color: var(--c-bg); }
 .glassbar .btn::before { border-radius: var(--r-bar); }
 /* Karten unter der Kachel: «Letzter Match», «Unsere Saison» und Rückblick mit weichen Ecken und schwebendem Schatten */
-.hs-c, .hs .ev { border-radius: var(--r-soft); }
-.hs-c { padding: 14px var(--s-5) var(--s-4); box-shadow: var(--soft-shadow); }
+.hs-c { padding: 14px var(--s-5) var(--s-4); }
 .hs-c .tag-ink { padding: 6px 12px; margin-right: 2px; font-size: var(--fs-small); }
 .hs-c .hs-r { margin-top: 6px; }
-.hs .ev-b, .hs .ev-n, .hs-c .tag-ink::before { border-radius: var(--r-tag); }
 
 /* Spielseite: schmales Titelband, darauf dieselbe Kachel; alle Karten darunter mit denselben weichen Ecken */
 .band-game { min-height: calc(138px + max(env(safe-area-inset-top), 24px) + var(--cut)); padding-bottom: 0; }
@@ -38,10 +48,7 @@
 .plate-sec:not(:has(.glassbar)) .plate { padding-bottom: calc(var(--rise) * .5 + 14px); }
 .glassbar.one { grid-template-columns: minmax(0, 1fr); margin-left: 50%; }
 .glassbar .btn .icon { margin-right: 6px; }
-.plate-sec ~ .sec:not(.hs) { --r-card: var(--r-soft); --r-tile: var(--r-bar); --card-shadow: var(--soft-shadow); }
-.plate-sec ~ .sec:not(.hs) :is(.btn, .chip, .tip-btn, .seg > a, .seg > button)::before { border-radius: var(--r-btn); }
-.plate-sec ~ .sec:not(.hs) :is(.tag-ink, .f)::before { border-radius: var(--r-tag); }
-.vg, .ticker-section, .gs-open { padding: 14px var(--s-5) var(--s-3); border-radius: var(--r-soft); background: var(--c-card); box-shadow: var(--soft-shadow); }
+.vg, .ticker-section, .gs-open { padding: 14px var(--s-5) var(--s-3); border-radius: var(--r-card); background: var(--c-card); box-shadow: var(--card-shadow); }
 
 /* Kacheln: kurze Kennzahl, ganze Fläche antippbar */
 .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
@@ -99,8 +106,8 @@
 .news-open .sh { padding-inline: var(--s-2); }
 .news-lead { display: block; margin: 10px calc(-1 * var(--s-4)) var(--s-4); color: inherit; }
 .news-lead img { display: block; width: 100%; aspect-ratio: 1.82; height: auto; object-fit: cover; object-position: 50% 30%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
-.news-lead h3, .news-date { display: block; padding: 0 var(--s-6); }
-.news-lead h3 { margin: 4px 0; font: italic 600 clamp(28px, 7.7vw, 36px)/1.04 var(--f-display); text-wrap: pretty; }
+.news-lead :is(h2, h3), .news-date { display: block; padding: 0 var(--s-6); }
+.news-lead :is(h2, h3) { margin: 4px 0; font: italic 600 clamp(28px, 7.7vw, 36px)/1.04 var(--f-display); text-wrap: pretty; }
 .news-date { font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
 
 /* Luft unter der schwebenden Leiste */

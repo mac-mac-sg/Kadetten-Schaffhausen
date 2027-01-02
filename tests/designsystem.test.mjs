@@ -50,13 +50,13 @@ test('Marken und Hinweis-Kacheln: eine gemeinsame schräge Basis, gerader Text',
 const ALL = [...FILES, 'shop.css', 'glass.css'];
 const rules = f => [...read(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({selector: m[1].trim(), body: m[2]}));
 
-test('Radien: nur die vier Stufen der Skala, keine festen Pixelwerte', () => {
+test('Radien: nur die Stufen der Skala, keine festen Pixelwerte', () => {
   const found = [];
   for (const f of ALL)
     for (const r of rules(f))
       for (const m of r.body.matchAll(/border(?:-[a-z]+)*-radius: ([^;]+)/g))
         if (/\d+px/.test(m[1].replace(/calc\(var\(--r-card\) - 1px\)/g, ''))) found.push(`${f} ${r.selector}: ${m[1]}`);
-  assert.deepEqual(found, [], 'var(--r-card), --r-tile, --r-line oder --r-round verwenden');
+  assert.deepEqual(found, [], 'eine Stufe --r-… aus tokens.css verwenden');
 });
 
 test('Überzeilen: jede Zeile in Grossbuchstaben nutzt dieselbe Schrift und Sperrung (Ausnahme: Stempel der Story)', () => {

@@ -477,6 +477,10 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - **Platz 3** (`recapPlace`): leuchtet bis zum Ansehen und ist gleich hoch wie der Saisonstreifen. Danach steht dort wieder der Streifen, mit dem kurzen Link «Rückblick». Weisse Streifen sind Spiele mit Hallenbesuch; ohne Hallenbesuch sind alle weiss und die Legende entfällt.
 - **Merker** `v2:app-rueckblick` (`intro`, `seen`) nur auf dem Gerät. Von der Startseite geöffnet, führt Schliessen dorthin zurück.
 
+## Weiche Formen in der ganzen App (2. Januar 2027)
+
+Alle Seiten nutzen dieselben weichen Ecken und Schatten wie Start- und Spielseite. Die Werte stehen in `css/tokens.css`, die Ecken der schrägen Knöpfe, Marken und Fotos oben in `css/platte.css`. Die News-Seite hat denselben Aufmacher wie die Startseite. Aufbau und Inhalt von Spielplan, Tabelle, Kader, Verein, «Ich», Sammlung, Quiz, Wissen und Fanshop sind unverändert.
+
 ## Spielseite mit Spieltagskachel (2. Januar 2027)
 
 Kopf in allen Zuständen gleich (`js/views/kachel.js`): oranges Titelband mit «Zurück», darüber die weisse Kachel der Startseite mit beiden Wappen, grosser Zahl und Glasleiste. Darunter Karten mit denselben weichen Ecken (`css/platte.css`).

@@ -71,7 +71,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 ## 5. Raster und Form
 
 - Seitenrand 16 px, Abstand zwischen Abschnitten 24 px, Innenabstand der Karten 16 px, Zwischenräume in Schritten von 4 px (`--s-*`).
-- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung. Ausnahme sind Startseite und Spielseite: Spieltagskachel 32 (`--r-plate`), Glasleiste 22 (`--r-glass`), Knöpfe darin 15 (`--r-bar`), Karten darunter 24 (`--r-soft`), übrige Knöpfe 11 (`--r-btn`), Marken 7 (`--r-tag`).
+- **Radien** (ganze App): Spieltagskachel 32 (`--r-plate`), Karte 24 (`--r-card`), Glasleiste 22 (`--r-glass`), Knöpfe darin, Sammelkarte und kleine Wahlkarte 15 (`--r-bar`), Kachel, Bild und Eingabefeld 12 (`--r-tile`), Knöpfe, Chips und Reiter 11 (`--r-ctl`), Marken 7 (`--r-tag`), feine Balken 3 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken bleiben schräg, nur ihre Ecken sind weich. Fotos im 8°-Schnitt sind oben weich und unten scharf. Vollbild-Story und Rückblick behalten ihre harten Plakatformen.
 - **Rund** sind nur «Zurück» und Symbolknöpfe im Kopfband sowie Klubwappen.
 - Breite Knöpfe schliessen mit den Karten ab: links und rechts 4 px Luft für die Schräge.
 - Antippziele mindestens 44 px.
@@ -83,9 +83,9 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 | **Kopfband** | Auf jeder Seite, mit genau einem Titel. **Hauptseite** (fünf Tabs und News): Zusatz und grosser Titel, kein Zurück. **Unterseite:** «Zurück» mit dem Namen des Ziels, Zusatz, Titel. **Ohne Titel im Band** nur, wo ein Bild oder Spielstand die Hauptrolle hat: Spielerprofil, Artikel, Spielseite |
 | **Spieltagskachel** `.plate` | Startseite und Spielseite, genau eine pro Seite: weisse Platte im 8°-Schnitt, die parallel zur Schnittkante ins orange Titelband ragt, Anspielzeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als beige Glasleiste `.glassbar` auf dem unteren Rand (`css/platte.css`) |
 | **Kachelpaar** `.duo` | Spielseite: zwei Karten nebeneinander mit Beschriftung, grosser Zahl und höchstens drei kurzen Zeilen. Fehlt eine, füllt die andere die Breite |
-| **News der Startseite** `.news-lead` | Bild über die ganze Breite im 8°-Schnitt, Titel und Datum darunter, kein Text auf dem Bild, danach vier Zeilen |
+| **News-Aufmacher** `.news-lead` (Startseite und News) | Bild über die ganze Breite im 8°-Schnitt, Titel und Datum darunter, kein Text auf dem Bild, danach Zeilen |
 | **Abschnitt** | Titel mit orangem Marker, rechts höchstens ein Link. Ausnahme Startseite: Die drei festen Plätze tragen ihre Überzeile in der Karte |
-| **Karte** | weiss bzw. grau, 12 px Radius. Eine Karte, ein Gedanke |
+| **Karte** | weiss bzw. grau, 24 px Radius, weicher Schatten. Eine Karte, ein Gedanke |
 | **Liste** | **In einer Karte**, wenn sie kurz ist oder Werte zeigt (Spiele, Tabelle, Einstellungen, Verein). **Offen auf dem Grund mit Linien**, wenn man sie liest (News, Regeln, Live-Ticker) |
 | **Aufklappzeile** | Karte mit Pfeil nach unten, 12 px Luft oben und unten, offen wie geschlossen gleich |
 | **Hinweis-Kachel** `.teaser` | Orangeschein, Überzeile, kursive Schlagzeile, Pfeil im schrägen Feld. Führt zu etwas Besonderem, höchstens zwei pro Seite direkt untereinander |
@@ -125,7 +125,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 
 ## 9. Nicht verwenden
 
-Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe ausserhalb von Startseite und Spielseite, Torschützen im laufenden Spiel, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
+Zweite Akzentfarbe, zweiter Winkel, Knöpfe ohne Schräge, Torschützen im laufenden Spiel, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
 
 ## 10. Prüfen, bevor etwas Neues dazukommt
 
