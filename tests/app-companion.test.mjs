@@ -22,7 +22,7 @@ const data = {
 };
 const ctx = {state: {data}, now, load: () => ({status: 'loading'}), api: {}, ui: {}};
 
-test('Titelseite: heller Titel, orange Spieltagskachel mit Wappen, echte News, keine erfundenen Meldungen', () => {
+test('Titelseite: oranges Titelband, helle Spieltagskachel mit Wappen, echte News, keine erfundenen Meldungen', () => {
   const d = doc(renderJetzt(ctx));
   assert.equal(d.querySelectorAll('h1').length, 1);
   assert.equal(d.querySelector('h1').textContent, 'Kadetten');

@@ -859,8 +859,7 @@ test('Feinschliff: Verlauf im Band bleibt lesbar, Streifen laufen aus, Schein un
     [...m[1].matchAll(/#[0-9a-f]{6}\b/g)].map(x => x[0])
   );
   assert.ok(stops.length >= 3 && stops.includes('#ff5d00'), 'Verlauf läuft durch das Wappenorange');
-  for (const stop of [...stops, ...[...light['stage-bg'].matchAll(/#[0-9a-f]{6}\b/g)].map(x => x[0])])
-    assert.ok(contrast(light['c-ink'], stop) >= 4.5, `Tinte auf ${stop}`);
+  for (const stop of stops) assert.ok(contrast(light['c-ink'], stop) >= 4.5, `Tinte auf ${stop}`);
   const components = read('src/kadetten/css/components.css');
   assert.match(
     components,

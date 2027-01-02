@@ -81,7 +81,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 | Baustein | Regel |
 |---|---|
 | **Kopfband** | Auf jeder Seite, mit genau einem Titel. **Hauptseite** (fünf Tabs und News): Zusatz und grosser Titel, kein Zurück. **Unterseite:** «Zurück» mit dem Namen des Ziels, Zusatz, Titel. **Ohne Titel im Band** nur, wo ein Bild oder Spielstand die Hauptrolle hat: Spielerprofil, Artikel, Spielseite |
-| **Spieltagskachel** `.plate` | nur Startseite, genau eine: orange Platte im 8°-Schnitt unter dem hellen Titel, Anspielzeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als Glasleiste `.glassbar` auf dem unteren Rand (`css/platte.css`) |
+| **Spieltagskachel** `.plate` | nur Startseite, genau eine: weisse Platte im 8°-Schnitt, die parallel zur Schnittkante ins orange Titelband ragt, Anspielzeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als beige Glasleiste `.glassbar` auf dem unteren Rand (`css/platte.css`) |
 | **Abschnitt** | Titel mit orangem Marker, rechts höchstens ein Link. Ausnahme Startseite: Die drei festen Plätze tragen ihre Überzeile in der Karte |
 | **Karte** | weiss bzw. grau, 12 px Radius. Eine Karte, ein Gedanke |
 | **Liste** | **In einer Karte**, wenn sie kurz ist oder Werte zeigt (Spiele, Tabelle, Einstellungen, Verein). **Offen auf dem Grund mit Linien**, wenn man sie liest (News, Regeln, Live-Ticker) |
