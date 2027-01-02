@@ -483,9 +483,9 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand (Alltag, Spieltag, Live, nach dem Spiel) dieselben vier Plätze in derselben Reihenfolge und Höhe; nur der Inhalt wechselt (`startModel` und `renderJetzt` in `js/views/jetzt.js`).
 
 1. **Nächster Match** (live: «Match live») als weisse Spieltagskachel (seit 2. Januar 2027, `plate` in `js/views/jetzt.js`): Anpfiff oder Stand gross, beide Wappen, Angaben und immer zwei Knöpfe in der Glasleiste. Sie ragt ins orange Titelband. Vor Anpfiff «Vorschau» und «Tippen» bzw. «Dein Tipp» (öffnet das Spiel bei «Mein Tipp»), live «Live-Ticker» und der Tipp oder «Statistik». Die Marke «Tickets» bleibt. Ohne bekannten Gegner (Final4, Saisonende) steht «offen», mit den Knöpfen «Spielplan» und «Tabelle».
-2. **Letzter Match**: Resultat mit Spielbericht, Spiel-Story und Teilen. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
+2. **Letzter Match**: Resultat gross mit Wappen und Name des Gegners, dazu Spielbericht, Spiel-Story und Teilen. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
 3. **Unsere Saison**: der Saisonstreifen (`js/views/saison-streifen.js`, `js/controllers/saison-streifen.js`). Ein schräger Streifen je Pflichtspiel ab 1. Juli (QHL, Mobiliar-Cup, EHL; ohne Testspiele und Falkencup): Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz bis 16 Tore. Streichen, Tippen oder Pfeiltasten wählen ein Spiel, Escape führt zur Bilanz zurück. Rang und Punkte führen zur Tabelle; während eines QHL-Spiels gilt der Rang bei diesem Stand («Live: …»).
-4. **News**: eine grosse und zwei kleine Meldungen.
+4. **News**: die fünf neusten Meldungen (`NEWS_ON_START`). Die erste mit Bild über die ganze Breite und Titel darunter, vier weitere als Zeilen.
 
 Nicht mehr auf der Startseite: Ausgangslage (Spielseite), Fan-Wahl und Werfer (Live-Ticker, Statistik), Quiz und Rückblick («Mein Bereich»).
 

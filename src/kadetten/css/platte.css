@@ -25,6 +25,23 @@
 .glassbar .btn { min-height: 48px; margin: 0 3px; --fill: transparent; }
 .glassbar .btn.pri { --fill: var(--c-text); color: var(--c-bg); }
 .glassbar .btn::before { border-radius: var(--r-bar); }
+/* Karten unter der Kachel: «Letzter Match», «Unsere Saison» und Rückblick mit weichen Ecken und schwebendem Schatten */
+.hs-c, .hs .ev { border-radius: var(--r-soft); }
+.hs-c { padding: 14px var(--s-5) var(--s-4); box-shadow: var(--soft-shadow); }
+.hs-c .tag-ink { padding: 6px 12px; margin-right: 2px; font-size: var(--fs-small); }
+.hs-c .hs-r { margin-top: 6px; }
+.hs .ev-b, .hs .ev-n, .hs-c .tag-ink::before { border-radius: var(--r-tag); }
+
+/* News: Bild über die ganze Breite im Schnitt, Titel darunter, dann vier weitere Meldungen */
+.news-open .h2 { font-size: var(--fs-figure); }
+.news-open .h2::before { display: none; }
+.news-open .sh { padding-inline: var(--s-2); }
+.news-lead { display: block; margin: 10px calc(-1 * var(--s-4)) var(--s-4); color: inherit; }
+.news-lead img { display: block; width: 100%; aspect-ratio: 1.82; height: auto; object-fit: cover; object-position: 50% 30%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
+.news-lead h3, .news-date { display: block; padding: 0 var(--s-6); }
+.news-lead h3 { margin: 4px 0; font: italic 600 clamp(28px, 7.7vw, 36px)/1.04 var(--f-display); text-wrap: pretty; }
+.news-date { font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
+
 /* Luft unter der schwebenden Leiste */
 .plate-sec + .hs { margin-top: 28px; }
 

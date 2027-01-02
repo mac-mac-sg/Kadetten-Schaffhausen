@@ -1144,10 +1144,10 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .hs-a .btn { min-height: 44px; margin: 0; padding: 0 var(--s-2); }
 .hs-r { display: flex; align-items: center; gap: 10px; min-height: 52px; color: inherit; }
 .hs-r .grow { min-width: 0; margin-left: var(--s-1); }
-.hs-sc { font: italic 600 var(--fs-h1)/1 var(--f-display); }
+.hs-sc { margin-right: var(--s-1); font: italic 600 clamp(40px, 12.3vw, 48px)/1 var(--f-display); letter-spacing: -.01em; }
 .hs-r b { display: block; font: 600 var(--fs-body)/1.25 var(--f-text); }
 .hs-r small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 var(--fs-small)/1.35 var(--f-text); color: var(--c-text-muted); }
-.hs-l { display: flex; gap: var(--s-5); margin-bottom: calc(-1 * var(--s-3)); border-top: 1px solid var(--c-line); }
+.hs-l { display: flex; gap: var(--s-6); margin-top: var(--s-2); margin-bottom: calc(-1 * var(--s-3)); border-top: 1px solid var(--c-line); }
 .hs-l > *, .hs-lk { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1 var(--f-text); color: var(--c-accent-text); }
 .hs-lk { margin: -8px 0; white-space: nowrap; }
 .hs-none { min-height: 97px; display: flex; align-items: center; margin-bottom: calc(-1 * var(--s-3)); font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
@@ -1161,7 +1161,6 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .ss .dr { fill: var(--c-graph-draw); }
 .ss .fu { fill: var(--c-line-strong); }
 .ss .lv { fill: var(--c-live); }
-.ss .ax { stroke: var(--c-line-strong); stroke-width: 1.5; }
 .ss-f { display: flex; align-items: center; gap: var(--s-1) 14px; min-height: 44px; margin-bottom: calc(-1 * var(--s-2)); font: 400 var(--fs-small)/1.3 var(--f-text); color: var(--c-text-muted); white-space: nowrap; }
 .ss-f b { font: italic 600 var(--fs-title)/1 var(--f-display); color: var(--c-text); }
 .ss-left { margin-left: auto; }
@@ -1177,17 +1176,14 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
   .match-score .vs { gap: var(--s-1); }
   /* «Letzter Match»: Datum, Wettbewerb und Ort bleiben lesbar */
   .hs-r { gap: 6px; }
-  .hs-sc { font-size: var(--fs-figure); }
   .hs-r small { white-space: normal; }
   .band .hero { margin-inline: calc(-1 * var(--s-3)); }
   .band .hero .score { font-size: var(--fs-kick); }
 }
 @media (max-width: 350px) { .ss-f { gap: var(--s-1) 6px; font-size: var(--fs-micro); } .hs-h .pill { padding: 0 var(--s-2); } .hs-a .btn { font-size: var(--fs-small); } }
-.hs-lead > img { aspect-ratio: 1.75; object-position: 50% 30%; }
-.hs-lead.no-photo { display: flex; align-items: flex-end; aspect-ratio: 1.75; background: var(--tile-glow), var(--c-surface-2); }
 
 /* Rückblick als Ereignis: Platz 3 der Startseite leuchtet (gleich hoch wie der Saisonstreifen), davor einmal der Auftakt. */
-.ev { display: flex; flex-direction: column; position: relative; box-sizing: border-box; min-height: calc(106px + (min(100vw, 560px) - 66px) * 0.2164); padding: var(--s-4) 17px; border-radius: var(--r-card); overflow: hidden; background: var(--band-bg); color: var(--c-ink); box-shadow: 0 10px 28px var(--c-accent-25); }
+.ev { display: flex; flex-direction: column; position: relative; box-sizing: border-box; min-height: calc(104px + (min(100vw, 560px) - 74px) * 0.2164); padding: var(--s-4) 17px; border-radius: var(--r-card); overflow: hidden; background: var(--band-bg); color: var(--c-ink); box-shadow: 0 10px 28px var(--c-accent-25); }
 .ev::before { content: ''; position: absolute; right: -40px; top: 0; width: 190px; height: 100%; background: repeating-linear-gradient(98deg, var(--c-white) 0 14px, transparent 14px 34px); opacity: 0.12; -webkit-mask-image: linear-gradient(90deg, transparent, #000); mask-image: linear-gradient(90deg, transparent, #000); }
 .ev > * { position: relative; }
 .ev-h { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }

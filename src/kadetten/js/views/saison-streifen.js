@@ -59,7 +59,7 @@ function bar({game, kind}, i, count) {
     U: ['dr', BASE - 3.5, 7],
     live: ['lv', BASE - 24, 24]
   }[kind] || ['fu', BASE - 8, 8];
-  return html`<rect class="${cls}" x="${x}" y="${near(y)}" width="${near(step * 0.62)}" height="${near(h)}"/>`;
+  return html`<rect class="${cls}" x="${x}" y="${near(y)}" width="${near(step * 0.62)}" height="${near(h)}" rx="2.5"/>`;
 }
 
 /** Gespielte Spiele als Zeichnung ohne Bedienung (Rückblick): Klasse «me» für Spiele, bei denen man in der Halle war. */
@@ -137,7 +137,7 @@ export function seasonStrip({games, tables, now, liveId = null, match = null, pi
     ${
       count
         ? html`<div class="ss" role="slider" tabindex="0" data-season aria-label="Saison, Match für Match" aria-valuemin="1" aria-valuemax="${count}" aria-valuenow="${at + 1}" aria-valuetext="${stripeText(model.list[at], now)}">
-      <svg viewBox="${-EDGE} 0 ${W + 2 * EDGE} ${H}" aria-hidden="true" focusable="false"><g transform="translate(0 ${BASE}) skewX(-8) translate(0 -${BASE})">${model.list.map((x, i) => bar(x, i, count))}</g><path class="ax" d="M${-EDGE} ${BASE + 1}H${W + EDGE}"/><path class="ss-mk" data-season-mark transform="translate(${markerX(at, count)} 0)" d="M-5 ${H - 1}h10l-5 -7z"/></svg></div>
+      <svg viewBox="${-EDGE} 0 ${W + 2 * EDGE} ${H}" aria-hidden="true" focusable="false"><g transform="translate(0 ${BASE}) skewX(-8) translate(0 -${BASE})">${model.list.map((x, i) => bar(x, i, count))}</g><path class="ss-mk" data-season-mark transform="translate(${markerX(at, count)} 0)" d="M-5 ${H - 1}h10l-5 -7z"/></svg></div>
     <div class="ss-f" data-season-foot>${seasonFoot(model, chosen >= 0 ? chosen : null, now, recap)}</div>`
         : html`<p class="fine pad-top">Der Spielplan der neuen Saison folgt.</p>`
     }</div></section>`;

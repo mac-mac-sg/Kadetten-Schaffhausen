@@ -290,7 +290,7 @@ function lastPlace({phase, last}, now) {
   const result = outcome(last),
     fresh = phase === 'nachspiel' && now - kickoff(last) < JUST_ENDED;
   const place = last.cupStage ? '' : isOwn(last.home) ? 'Heim' : 'auswärts';
-  const body = html`<a class="hs-r" href="${href.spiel(last.id, 'bericht')}">${crest(last.home, 'sm')}${html`<span class="hs-sc num" aria-label="${`Endresultat ${last.score[0]} zu ${last.score[1]}`}">${last.score[0]}:${last.score[1]}</span>`}${crest(last.away, 'sm')}<span class="grow"><b>${shortTeam(isOwn(last.home) ? last.away : last.home)}</b><small>${[
+  const body = html`<a class="hs-r" href="${href.spiel(last.id, 'bericht')}"><span class="hs-sc num" aria-label="${`Endresultat ${last.score[0]} zu ${last.score[1]}`}">${last.score[0]}:${last.score[1]}</span>${crest(isOwn(last.home) ? last.away : last.home, 'sm')}<span class="grow"><b>${shortTeam(isOwn(last.home) ? last.away : last.home)}</b><small>${[
     dayLabel(last, now),
     league(last),
     place
@@ -307,16 +307,17 @@ function lastPlace({phase, last}, now) {
   );
 }
 
-/** Platz 4: immer eine grosse und zwei kleine Meldungen. */
+const NEWS_ON_START = 5;
+/** Platz 4: die neuste Meldung mit Bild über die ganze Breite im 8°-Schnitt, darunter vier weitere als Zeilen. */
 function newsPlace(data) {
-  const [lead, ...rest] = (data.stories || []).slice(0, 3);
+  const [lead, ...rest] = (data.stories || []).slice(0, NEWS_ON_START);
   if (!lead) return '';
   const image = storyImage(lead);
-  return html`<section class="sec" aria-labelledby="j-news">${sectionHead('News', 'Alle News', href.news(), 'j-news')}
-    <a class="lead-story hs-lead${image ? '' : ' no-photo'}" href="${href.artikel(lead.id)}">${
-      image ? html`<img src="${image}" alt="" width="800" height="457" decoding="async" fetchpriority="high">` : ''
-    }<span class="lead-copy"><span class="story-date">${lead.date}</span><h3>${lead.title}</h3></span></a>
-    ${rest.length ? html`<div class="news-rows">${rest.map(s => storyRow(s))}</div>` : ''}</section>`;
+  return html`<section class="sec news-open" aria-labelledby="j-news">${sectionHead('News', 'Alle News', href.news(), 'j-news')}
+    <a class="news-lead" href="${href.artikel(lead.id)}">${
+      image ? html`<img src="${image}" alt="" width="800" height="440" decoding="async">` : ''
+    }<h3>${lead.title}</h3><span class="news-date">${lead.date}</span></a>
+    ${rest.length ? html`<div class="plain-list news-rows">${rest.map(s => storyRow(s))}</div>` : ''}</section>`;
 }
 
 /** Startseite: vier feste Plätze in jedem Zustand (nächster Match, letzter Match, Saison, News); nur der Inhalt wechselt. */
