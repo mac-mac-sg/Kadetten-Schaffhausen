@@ -41,11 +41,11 @@ test('Titelseite: oranges Titelband, helle Spieltagskachel mit Wappen, echte New
   );
   assert.doesNotMatch(d.body.textContent, /Handball seit 1791/);
   assert.equal(d.querySelector('.plate-link').getAttribute('href'), '#/spiel/next', 'die ganze Kachel führt zum Spiel');
-  assert.match(d.querySelector('.lead-story').textContent, /Aktuelle Geschichte/);
-  assert.equal(d.querySelector('.lead-story img').getAttribute('src'), 'https://example.org/photo.webp');
+  assert.match(d.querySelector('.news-lead').textContent, /Aktuelle Geschichte/);
+  assert.equal(d.querySelector('.news-lead img').getAttribute('src'), 'https://example.org/photo.webp');
   assert.ok(!d.querySelector('.moments'));
   const empty = doc(renderJetzt({...ctx, state: {data: {...data, stories: []}}}));
-  assert.ok(!empty.querySelector('.lead-story'), 'ohne News keine erfundene Bildgeschichte');
+  assert.ok(!empty.querySelector('.news-lead'), 'ohne News keine erfundene Bildgeschichte');
 });
 test('Fünf Tabs: Start, Spiele, Tabelle, Kader, Ich; Verein über das Wappen', () => {
   assert.deepEqual(
@@ -195,4 +195,27 @@ test('Der Saisonrückblick steht in «Mein Bereich», nicht auf der Startseite; 
   assert.match(end.querySelector('.match-score').textContent, /steht noch nicht im Spielplan/);
   const mein = doc(renderMein({...ctx, now: after, state}));
   assert.match(mein.querySelector('a.teaser[href="#/rueckblick"]').textContent, /Deine Saison ist da\./);
+});
+
+test('Startseite: die fünf neusten Meldungen, die erste gross mit Bild, vier weitere als Zeilen', () => {
+  const stories = n =>
+    Array.from({length: n}, (_, i) => ({
+      id: String(i + 1),
+      title: `Meldung ${i + 1}`,
+      date: '01.01.2027',
+      image: 'https://example.org/a.webp'
+    }));
+  const start = n =>
+    parseHTML(
+      '<html><body>' +
+        renderJetzt({state: {data: {games: [], tables: {}, stories: stories(n)}}, now: Date.parse('2027-01-02T12:00:00Z'), ui: {}}) +
+        '</body></html>'
+    ).document;
+  const d = start(8);
+  assert.match(d.querySelector('.news-lead').textContent, /Meldung 1/);
+  assert.deepEqual(
+    [...d.querySelectorAll('.news-open .news-rows a.rl .t')].map(x => x.textContent.trim()),
+    ['Meldung 2', 'Meldung 3', 'Meldung 4', 'Meldung 5']
+  );
+  assert.equal(start(1).querySelector('.news-open .news-rows'), null, 'eine Meldung: keine leere Liste');
 });

@@ -71,7 +71,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 ## 5. Raster und Form
 
 - Seitenrand 16 px, Abstand zwischen Abschnitten 24 px, Innenabstand der Karten 16 px, Zwischenräume in Schritten von 4 px (`--s-*`).
-- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung. Einzige Ausnahme ist die Spieltagskachel: Platte 32 (`--r-plate`), Glasleiste 22 (`--r-glass`), Knöpfe darin 15 (`--r-bar`).
+- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung. Einzige Ausnahme ist die Startseite: Spieltagskachel 32 (`--r-plate`), Glasleiste 22 (`--r-glass`), Knöpfe darin 15 (`--r-bar`), Karten darunter 24 (`--r-soft`), Marken 7 (`--r-tag`).
 - **Rund** sind nur «Zurück» und Symbolknöpfe im Kopfband sowie Klubwappen.
 - Breite Knöpfe schliessen mit den Karten ab: links und rechts 4 px Luft für die Schräge.
 - Antippziele mindestens 44 px.
@@ -82,6 +82,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 |---|---|
 | **Kopfband** | Auf jeder Seite, mit genau einem Titel. **Hauptseite** (fünf Tabs und News): Zusatz und grosser Titel, kein Zurück. **Unterseite:** «Zurück» mit dem Namen des Ziels, Zusatz, Titel. **Ohne Titel im Band** nur, wo ein Bild oder Spielstand die Hauptrolle hat: Spielerprofil, Artikel, Spielseite |
 | **Spieltagskachel** `.plate` | nur Startseite, genau eine: weisse Platte im 8°-Schnitt, die parallel zur Schnittkante ins orange Titelband ragt, Anspielzeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als beige Glasleiste `.glassbar` auf dem unteren Rand (`css/platte.css`) |
+| **News der Startseite** `.news-lead` | Bild über die ganze Breite im 8°-Schnitt, Titel und Datum darunter, kein Text auf dem Bild, danach vier Zeilen |
 | **Abschnitt** | Titel mit orangem Marker, rechts höchstens ein Link. Ausnahme Startseite: Die drei festen Plätze tragen ihre Überzeile in der Karte |
 | **Karte** | weiss bzw. grau, 12 px Radius. Eine Karte, ein Gedanke |
 | **Liste** | **In einer Karte**, wenn sie kurz ist oder Werte zeigt (Spiele, Tabelle, Einstellungen, Verein). **Offen auf dem Grund mit Linien**, wenn man sie liest (News, Regeln, Live-Ticker) |
@@ -123,7 +124,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 
 ## 9. Nicht verwenden
 
-Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe ausserhalb der Spieltagskachel, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
+Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe ausserhalb der Startseite, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
 
 ## 10. Prüfen, bevor etwas Neues dazukommt
 

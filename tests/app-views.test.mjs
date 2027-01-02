@@ -150,7 +150,7 @@ test('Startseite: in jedem Zustand dieselben vier Plätze in derselben Reihenfol
       name + ': zwei Knöpfe'
     );
     assert.match(out, /Spielbericht<\/a>[\s\S]*Spiel-Story<\/a>[\s\S]*Teilen<\/button>/, name);
-    assert.match(out, /lead-story[\s\S]*news-rows[\s\S]*href="#\/news\//, name + ': grosse und kleine Meldungen');
+    assert.match(out, /class="news-lead"[\s\S]*news-rows/, name + ': grosse Meldung, dann Zeilen');
   }
 });
 
