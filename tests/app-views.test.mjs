@@ -138,11 +138,11 @@ test('Startseite: in jedem Zustand dieselben vier Plätze in derselben Reihenfol
       FIXED,
       name
     );
-    assert.equal((out.match(/class="hs-a"/g) || []).length, 1, name + ': eine Knopfzeile');
+    assert.equal((out.match(/class="hs-a glassbar"/g) || []).length, 1, name + ': eine Knopfzeile');
     assert.equal(
       (
         out
-          .split('class="hs-a"')[1]
+          .split('class="hs-a glassbar"')[1]
           .split('</div>')[0]
           .match(/class="btn/g) || []
       ).length,
@@ -157,12 +157,12 @@ test('Startseite: in jedem Zustand dieselben vier Plätze in derselben Reihenfol
 test('Startseite: ein Spiel wandert nach dem Schlusspfiff von Platz 1 auf Platz 2', () => {
   const place = (out, id) => out.split(`id="${id}"`)[1].split('</section>')[0];
   const spieltag = render('#/', MOMENTS.spieltag);
-  assert.match(place(spieltag, 'j-next'), /Nächster Match[\s\S]*noch 3:45 h[\s\S]*Suhr Aarau[\s\S]*Vorschau[\s\S]*data-to-tip>Tippen/);
+  assert.match(place(spieltag, 'j-next'), /Nächster Match, noch 3:45 h[\s\S]*Suhr Aarau[\s\S]*Vorschau[\s\S]*data-to-tip>Tippen/);
   assert.doesNotMatch(place(spieltag, 'j-last'), /Suhr Aarau/);
   const live = render('#/', MOMENTS.live);
   assert.match(
     place(live, 'j-next'),
-    /Match live[\s\S]*2\. Halbzeit · 47:12[\s\S]*24:21[\s\S]*Halbzeit 13:11[\s\S]*Stand von 20:09 Uhr[\s\S]*\/live">Live-Ticker/
+    /Match live[\s\S]*2\. Halbzeit · 47:12[\s\S]*Halbzeit 13:11[\s\S]*Stand von 20:09 Uhr[\s\S]*24:21[\s\S]*\/live">Live-Ticker/
   );
   assert.match(place(live, 'j-saison'), /Live: 1\. Platz/, 'Rang bei diesem Stand');
   assert.match(place(live, 'j-saison'), /class="lv"/, 'laufendes Spiel im Saisonstreifen');

@@ -1,6 +1,6 @@
 # Gestaltungsrichtlinie der Kadetten-App – «Schnitt»
 
-Stand: 31. Dezember 2026. Diese Richtlinie ist die einzige gültige Beschreibung der Gestaltung; sie ersetzt die Fassung vom 7. November 2026 mit ihren Nachträgen und das frühere Brand-Kit. Massgebend im Code: `src/kadetten/css/tokens.css` (Werte) und `src/kadetten/css` (Bausteine). Aufbau und Daten der Seiten: [Spezifikation](kadetten-app.md).
+Stand: 2. Januar 2027. Diese Richtlinie ist die einzige gültige Beschreibung der Gestaltung; sie ersetzt die Fassung vom 7. November 2026 mit ihren Nachträgen und das frühere Brand-Kit. Massgebend im Code: `src/kadetten/css/tokens.css` (Werte) und `src/kadetten/css` (Bausteine). Aufbau und Daten der Seiten: [Spezifikation](kadetten-app.md).
 
 ## 1. Die Idee in einem Satz
 
@@ -71,7 +71,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 ## 5. Raster und Form
 
 - Seitenrand 16 px, Abstand zwischen Abschnitten 24 px, Innenabstand der Karten 16 px, Zwischenräume in Schritten von 4 px (`--s-*`).
-- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung.
+- **Radien:** Karte 12 (`--r-card`), Kachel, Bild und Eingabefeld 8 (`--r-tile`), feine Balken 2 (`--r-line`), runde Zähler und «Zurück» (`--r-round`). Knöpfe, Chips und Marken haben keine Rundung. Einzige Ausnahme ist die Spieltagskachel: Platte 32 (`--r-plate`), Glasleiste 22 (`--r-glass`), Knöpfe darin 15 (`--r-bar`).
 - **Rund** sind nur «Zurück» und Symbolknöpfe im Kopfband sowie Klubwappen.
 - Breite Knöpfe schliessen mit den Karten ab: links und rechts 4 px Luft für die Schräge.
 - Antippziele mindestens 44 px.
@@ -81,6 +81,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 | Baustein | Regel |
 |---|---|
 | **Kopfband** | Auf jeder Seite, mit genau einem Titel. **Hauptseite** (fünf Tabs und News): Zusatz und grosser Titel, kein Zurück. **Unterseite:** «Zurück» mit dem Namen des Ziels, Zusatz, Titel. **Ohne Titel im Band** nur, wo ein Bild oder Spielstand die Hauptrolle hat: Spielerprofil, Artikel, Spielseite |
+| **Spieltagskachel** `.plate` | nur Startseite, genau eine: orange Platte im 8°-Schnitt unter dem hellen Titel, Anspielzeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als Glasleiste `.glassbar` auf dem unteren Rand (`css/platte.css`) |
 | **Abschnitt** | Titel mit orangem Marker, rechts höchstens ein Link. Ausnahme Startseite: Die drei festen Plätze tragen ihre Überzeile in der Karte |
 | **Karte** | weiss bzw. grau, 12 px Radius. Eine Karte, ein Gedanke |
 | **Liste** | **In einer Karte**, wenn sie kurz ist oder Werte zeigt (Spiele, Tabelle, Einstellungen, Verein). **Offen auf dem Grund mit Linien**, wenn man sie liest (News, Regeln, Live-Ticker) |
@@ -109,7 +110,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 
 ## 7. Glas und Bewegung
 
-- Milchglas nur über Farbe oder Bild: Spielkarte der Startseite, Navigation, Knöpfe im Kopfband, News-Aufmacher. Nie auf Listen, Tabellen oder Fliesstext, höchstens drei Flächen pro Bildschirm. Ohne Unterstützung und bei «Transparenz reduzieren» gelten deckende Flächen (`css/glass.css`).
+- Milchglas nur über Farbe oder Bild: Aktionsleiste der Spieltagskachel, Navigation, Knöpfe im Kopfband, News-Aufmacher. Nie auf Listen, Tabellen oder Fliesstext, höchstens drei Flächen pro Bildschirm. Ohne Unterstützung und bei «Transparenz reduzieren» gelten deckende Flächen (`css/glass.css`).
 - Eine Kurve (`--ease`) für alle Bewegungen, Farbwechsel 150 ms, Druck 0,98. Längere Bewegungen nur in der lauten Form (Abschnitt 2).
 
 ## 8. Sprache
@@ -122,7 +123,7 @@ Faustregel: 70 % ruhige Fläche, 20 % Orange, 10 % Tinte. Es gibt **keine zweite
 
 ## 9. Nicht verwenden
 
-Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
+Zweite Akzentfarbe, zweiter Winkel, abgerundete Knöpfe ausserhalb der Spieltagskachel, aufrechte Zahlen in Barlow, Emoji, Serifen, Kapseln, Pastellverläufe, hellgraue Schrift unter 4,5:1, laute Elemente im Alltag.
 
 ## 10. Prüfen, bevor etwas Neues dazukommt
 

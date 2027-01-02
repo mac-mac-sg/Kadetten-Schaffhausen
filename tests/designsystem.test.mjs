@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 
 const read = f => readFileSync('src/kadetten/css/' + f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const FILES = ['views.css', 'components.css', 'base.css'];
+const FILES = ['views.css', 'components.css', 'platte.css', 'base.css'];
 const tokens = read('tokens.css');
 
 test('Schriftgrössen: Werte der Skala stehen als Token, nur layoutspezifische Zahlen sind fest', () => {

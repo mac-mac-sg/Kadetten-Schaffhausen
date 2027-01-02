@@ -368,8 +368,8 @@ test('Wappen: eigener Zuschnitt ohne Sterne und Rahmen; Spielort kurz', () => {
   assert.equal(venueShort('Sportska Dvorana Ljubuski, Ljubuski'), 'Sportska Dvorana Ljubuski');
   assert.equal(venueShort(undefined), '');
   const home = render('#/');
-  assert.match(home.querySelector('.match-score .hs-m').textContent, /BBC Arena/);
-  assert.doesNotMatch(home.querySelector('.match-score .hs-m').textContent, /Schaffhausen BBC/);
+  assert.match(home.querySelector('.plate').textContent, /BBC Arena/);
+  assert.doesNotMatch(home.querySelector('.plate').textContent, /Schaffhausen BBC/);
 });
 
 test('Statistik: Spielverlauf mit zwei Kurven, Legende mit Toren und Tordifferenz', () => {
@@ -859,7 +859,8 @@ test('Feinschliff: Verlauf im Band bleibt lesbar, Streifen laufen aus, Schein un
     [...m[1].matchAll(/#[0-9a-f]{6}\b/g)].map(x => x[0])
   );
   assert.ok(stops.length >= 3 && stops.includes('#ff5d00'), 'Verlauf läuft durch das Wappenorange');
-  for (const stop of stops) assert.ok(contrast(light['c-ink'], stop) >= 4.5, `Tinte auf ${stop}`);
+  for (const stop of [...stops, ...[...light['stage-bg'].matchAll(/#[0-9a-f]{6}\b/g)].map(x => x[0])])
+    assert.ok(contrast(light['c-ink'], stop) >= 4.5, `Tinte auf ${stop}`);
   const components = read('src/kadetten/css/components.css');
   assert.match(
     components,
@@ -879,7 +880,17 @@ test('Feinschliff: Verlauf im Band bleibt lesbar, Streifen laufen aus, Schein un
   );
   assert.match(components, /var\(--fill, var\(--c-chip-soft\)\)/, 'nicht gewählte Knöpfe halbdurchsichtig');
   assert.match(light.stripes, /var\(--c-ink\) 0 6px/, 'Marker und Ränder behalten die harten Streifen');
-  for (const key of ['band-glow', 'c-chip-soft', 'card-shadow', 'glass-bg', 'glass-edge', 'glass-shadow', 'glass-nav', 'glass-sheet']) {
+  for (const key of [
+    'band-glow',
+    'c-chip-soft',
+    'card-shadow',
+    'float-shadow',
+    'glass-edge',
+    'glass-float',
+    'glass-rim',
+    'glass-nav',
+    'glass-sheet'
+  ]) {
     assert.ok(light[key], `hell: ${key}`);
     assert.notEqual(dark[key], light[key], `dunkel hat einen eigenen Wert für ${key}`);
     assert.equal(tokens.split(`--${key}:`).length - 1, 3, `${key}: hell, dunkel (System) und dunkel (gewählt)`);
@@ -896,7 +907,7 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   assert.match(supports, /^@supports \(\(-webkit-backdrop-filter: blur\(1px\)\) or \(backdrop-filter: blur\(1px\)\)\)/);
   const selectors = [...supports.matchAll(/^\s{2}([^{@]+)\{[^}]*backdrop-filter/gm)].map(m => m[1].trim());
   assert.deepEqual(selectors, [
-    '.band-home + .match-score .hs-c',
+    '.glassbar',
     '.nav',
     '.icb:not(.on), .back',
     '.lead-story:has(> img) .lead-copy::before',
@@ -925,10 +936,7 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
     'Glas im Aufmacher läuft zum Foto hin aus'
   );
   assert.match(fallback, /\.nav \{ background: var\(--c-nav-bg\)/);
-  // Spielkarte ragt ins Band (Titelseite).
-  assert.match(outside, /\.band-home \+ \.match-score \{ margin-top: calc\(-1 \* var\(--cut\) - 14px\); z-index: 1; \}/);
-  // Gilt für alle Zustände der Titelseite: die Karte folgt immer direkt auf das Titelband.
-  assert.ok(render('#/').querySelector('.band-home + .match-score .hs-c'), 'Platz 1 schliesst ans Band an');
+  assert.ok(render('#/').querySelector('.plate-sec > .plate + .glassbar'), 'die Aktionsleiste liegt auf der Spieltagskachel');
 });
 
 test('Drei Kachelarten: Zeile, Kennzahl und Fokus mit festen Massen aus Tokens', () => {

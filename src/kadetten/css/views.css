@@ -1138,16 +1138,8 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .hs { margin-top: var(--s-4); }
 .hs-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 28px; }
 .hs-k { font: var(--over); letter-spacing: var(--over-ls); text-transform: uppercase; white-space: nowrap; color: var(--c-accent-text); }
-.match-score .hs-k { color: var(--c-text); }
-.hs-h .pills { display: flex; gap: var(--s-2); }
 .pill.live { --fill: var(--c-live); color: var(--c-white); }
 .pill.live .dot { background: currentColor; }
-.hs-g { display: block; color: inherit; }
-.hs-g .vs { margin-top: var(--s-3); align-items: start; }
-.hs-g .team { font-size: var(--fs-small); white-space: nowrap; }
-.hs-g .score, .hs-g .kick { font-size: var(--fs-kick); line-height: 1; }
-.hs-g .kick:not(.num) { font-size: var(--fs-h1); line-height: 56px; }
-.hs-m { display: block; margin-top: var(--s-2); text-align: center; font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
 .hs-a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin: var(--s-3) 4px 0; }
 .hs-a .btn { min-height: 44px; margin: 0; padding: 0 var(--s-2); }
 .hs-r { display: flex; align-items: center; gap: 10px; min-height: 52px; color: inherit; }
@@ -1179,9 +1171,7 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .ss-opp, .ss-sub { display: block; overflow: hidden; text-overflow: ellipsis; }
 .ss-opp { font-weight: 600; color: var(--c-text); }
 .ss-go { font: 600 var(--fs-title)/1 var(--f-text); color: var(--c-accent-text); }
-@media (max-width: 380px) { .hs-h .has-tk > .pill:not(.tk) { display: none; } }
 @media (max-width: 365px) {
-  .hs-g .team { white-space: normal; }
   /* Teamnamen brechen nur zwischen Wörtern um, nie mitten im Wort («Kadet-ten») */
   .match-score .team { font-size: var(--fs-caption); hyphens: manual; }
   .match-score .vs { gap: var(--s-1); }

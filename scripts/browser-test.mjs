@@ -107,11 +107,11 @@ const test = (name, fn) => (!only || name.includes(only)) && tests.push({name, f
 test('Titelseite: fünf Tabs, Spieltagskarte mit Tickets-Marke als eigener Link', async () => {
   const page = await open('/');
   assert.deepEqual(await page.locator('nav.nav a').allTextContents(), ['Start', 'Spiele', 'Tabelle', 'Kader', 'Ich']);
-  const marke = page.locator('.match-score a.pill.tk');
+  const marke = page.locator('.plate a.pill.tk');
   assert.equal(await marke.getAttribute('href'), TICKET);
   assert.equal(await marke.getAttribute('target'), '_blank');
-  assert.equal(await page.locator('.match-score a a').count(), 0, 'kein Link im Link');
-  await page.locator('.match-score .hs-g').click();
+  assert.equal(await page.locator('.plate a a').count(), 0, 'kein Link im Link');
+  await page.locator('.plate-link').click();
   assert.equal(await hash(page), '#/spiel/' + CHAMBERY, 'die Karte führt zur Vorschau');
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -207,7 +207,7 @@ test('Zurück: von jedem Hauptreiter zum Start, aus Unteransichten zur übergeor
 
 test('Zurück: Spiel von der Titelseite, dann Hauptreiter «Kader» führt zum Start, nicht zurück ins Spiel', async () => {
   const page = await open('/');
-  await page.locator('.match-score .hs-g').click();
+  await page.locator('.plate-link').click();
   await page.waitForFunction(() => location.hash.startsWith('#/spiel/'));
   await page.click('nav.nav a[href="#/team"]');
   await settled(page, '#/team');
@@ -235,6 +235,10 @@ test('Startseite: Saisonstreifen mit Finger und Pfeiltasten, «Tippen» springt 
     foot = page.locator('[data-season-foot]'),
     value = () => strip.getAttribute('aria-valuenow').then(Number);
   assert.match(await foot.textContent(), /Siege/);
+  // Der Streifen kann auf kleinen Bildschirmen unter der festen Navigation beginnen: zuerst in die Mitte rollen.
+  await strip.evaluate(el => {
+    el.scrollIntoView({block: 'center', behavior: 'instant'});
+  });
   const start = await value(),
     box = await strip.boundingBox();
   await page.mouse.move(box.x + box.width * 0.4, box.y + 30);

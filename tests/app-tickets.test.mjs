@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
 import {parseTickets, withTickets, ticketLink} from '../server/update.mjs';
 import {ticketUrl} from '../src/kadetten/js/logic.js';
-import {previewHero} from '../src/kadetten/js/views/jetzt.js';
+import {previewHero, renderJetzt} from '../src/kadetten/js/views/jetzt.js';
 
 const TM = 'https://www.ticketmaster.ch/event/kadetten-vs-chambery-tickets/761426654';
 
@@ -79,4 +79,23 @@ test('Spieltagskarte: Marke «Tickets» neben dem Countdown, eigener Link, kein 
   assert.ok(plain.querySelector('a.hero-link .meta'));
   const page = parseHTML('<html><body>' + String(previewHero(game, before, {link: false})) + '</body></html>').document;
   assert.ok(page.querySelector('.pill.tk') && !page.querySelector('.hero-link'), 'Spielseite: Marke ohne Kartenlink');
+});
+
+test('Spieltagskachel der Startseite: Marke «Tickets» als eigener Link, kein Link im Link', () => {
+  const start = g =>
+    parseHTML(
+      '<html><body>' +
+        renderJetzt({state: {data: {games: [g], tables: {}}}, now: before, load: () => ({}), api: {}, ui: {}}) +
+        '</body></html>'
+    ).document;
+  const d = start(game),
+    tk = d.querySelector('.plate a.pill.tk');
+  assert.equal(tk.getAttribute('href'), TM);
+  assert.equal(tk.getAttribute('target'), '_blank');
+  assert.match(tk.getAttribute('rel'), /noopener/);
+  assert.match(tk.getAttribute('aria-label'), /Tickets für Kadetten/);
+  assert.match(d.querySelector('.plate-k').textContent, /Nächster Match, in 5 Tagen/, 'Countdown bleibt');
+  assert.equal(d.querySelectorAll('a a').length, 0);
+  assert.equal(d.querySelector('a.plate-link').getAttribute('href'), '#/spiel/508403', 'die Kachel führt weiter zur Vorschau');
+  assert.equal(start({...game, tickets: undefined}).querySelector('.pill.tk'), null, 'ohne Link keine Marke');
 });

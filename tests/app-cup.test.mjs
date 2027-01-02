@@ -81,10 +81,10 @@ test('Final4: Startseite zeigt den zweiten Turniertag statt des nächsten Spiels
     ).document;
   const card = d => d.querySelector('.match-score').textContent.replace(/\s+/g, ' ');
   const nach = page(season([30, 28]), evening);
-  assert.match(card(nach), /Nächster Match ?Morgen.*Gegner folgt.*Cupfinal · Kriens Pilatus Arena/);
+  assert.match(card(nach), /Nächster Match, morgen.*Cupfinal · Kriens Pilatus Arena.*Gegner folgt/);
   assert.doesNotMatch(card(nach), /Elverum/, 'kein Hinweis auf Elverum');
   const heute = page(season([28, 30]), at('2026-12-27T13:00:00+01:00'));
-  assert.match(card(heute), /Heute.*Spiel um Platz 3/);
+  assert.match(card(heute), /heute.*Spiel um Platz 3/);
   assert.doesNotMatch(card(heute), /Elverum/, 'Elverum erst nach dem Turnier');
   const listed = [...season([30, 28]), g('c2', '2026-12-27', '15:00', OWN, 'HC Kriens-Luzern', null, CUP, KRIENS)];
   assert.match(card(page(listed, evening)), /Kriens/);

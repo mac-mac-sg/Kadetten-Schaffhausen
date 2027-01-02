@@ -301,7 +301,7 @@ Vorschau und Live-Reiter jedes QHL-Spiels zeigen die Siegchance der Kadetten mit
 
 ## Tickets in der Spieltagskarte
 
-Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spieltagskarte (Titelseite und Spielseite) neben dem Countdown die Marke «Tickets». Sie öffnet den Ticket-Shop in einem neuen Fenster; die Karte selbst führt weiter zur Vorschau. Mit Marke entfällt die Halle in der Kopfzeile (Heimspiele sind in der BBC Arena), die Karte bleibt gleich hoch.
+Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spielseite neben dem Countdown und auf der Spieltagskachel der Titelseite die Marke «Tickets». Sie öffnet den Ticket-Shop in einem neuen Fenster; die Karte selbst führt weiter zur Vorschau. Mit Marke entfällt die Halle in der Kopfzeile (Heimspiele sind in der BBC Arena), die Karte bleibt gleich hoch.
 
 - Quelle: `https://kadettensh.ch/wp-content/uploads/tickets.json`, dieselbe Datei, aus der die Kadetten-Homepage ihre Ticket-Knöpfe füllt (Spiel-ID des Matchcenters → Link). Der Datendienst liest sie bei jeder Spielplan-Aktualisierung mit (`server/update.mjs`: `parseTickets`, `withTickets`) und schreibt den Link ins Feld `tickets` des Spiels; Status unter `status.tickets`.
 - Übernommen werden nur https-Links auf ticketmaster.ch und ticketcorner.ch (Datendienst und App prüfen beide). Fehlt die Datei, bleiben die bisherigen Links; fehlt ein Eintrag, wird ein alter Link entfernt. Kein Ersatzlink.
@@ -482,7 +482,7 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 
 Konzept: Design-Canvas «Neue Startseite». Die Startseite hat in jedem Zustand (Alltag, Spieltag, Live, nach dem Spiel) dieselben vier Plätze in derselben Reihenfolge und Höhe; nur der Inhalt wechselt (`startModel` und `renderJetzt` in `js/views/jetzt.js`).
 
-1. **Nächster Match** (live: «Match live»): Wappen, Anpfiff oder Stand, eine Zeile Angaben und immer zwei Knöpfe. Vor Anpfiff «Vorschau» und «Tippen» bzw. «Dein Tipp» (öffnet das Spiel bei «Mein Tipp»), live «Live-Ticker» und der Tipp oder «Statistik». Die Marke «Tickets» bleibt. Ohne bekannten Gegner (Final4, Saisonende) steht «offen», mit den Knöpfen «Spielplan» und «Tabelle».
+1. **Nächster Match** (live: «Match live») als orange Spieltagskachel (seit 2. Januar 2027, `plate` in `js/views/jetzt.js`): Anpfiff oder Stand gross, beide Wappen, Angaben und immer zwei Knöpfe in der Glasleiste. Der Titel «Kadetten» steht darum auf hellem Grund, das orange Kopfband entfällt auf der Startseite. Vor Anpfiff «Vorschau» und «Tippen» bzw. «Dein Tipp» (öffnet das Spiel bei «Mein Tipp»), live «Live-Ticker» und der Tipp oder «Statistik». Die Marke «Tickets» bleibt. Ohne bekannten Gegner (Final4, Saisonende) steht «offen», mit den Knöpfen «Spielplan» und «Tabelle».
 2. **Letzter Match**: Resultat mit Spielbericht, Spiel-Story und Teilen. Nach dem Schlusspfiff rückt ein Spiel sofort hierhin, «Eben beendet» steht bis vier Stunden nach Anpfiff.
 3. **Unsere Saison**: der Saisonstreifen (`js/views/saison-streifen.js`, `js/controllers/saison-streifen.js`). Ein schräger Streifen je Pflichtspiel ab 1. Juli (QHL, Mobiliar-Cup, EHL; ohne Testspiele und Falkencup): Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz bis 16 Tore. Streichen, Tippen oder Pfeiltasten wählen ein Spiel, Escape führt zur Bilanz zurück. Rang und Punkte führen zur Tabelle; während eines QHL-Spiels gilt der Rang bei diesem Stand («Live: …»).
 4. **News**: eine grosse und zwei kleine Meldungen.
