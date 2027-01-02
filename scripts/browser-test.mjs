@@ -199,7 +199,7 @@ test('Zurück: von jedem Hauptreiter zum Start, aus Unteransichten zur übergeor
   await page.click('nav.nav a[href="#/saison"]');
   await settled(page, '#/saison');
   await page.goto(origin + '/#/spiel/508363/bericht');
-  await page.waitForSelector('.match-score');
+  await page.waitForSelector('.plate-sec');
   await back(page, '#/saison');
   assert.deepEqual(page.errors, []);
   await page.close();
@@ -218,7 +218,7 @@ test('Zurück: Spiel von der Titelseite, dann Hauptreiter «Kader» führt zum S
 
 test('Zurück: Direktaufruf einer Unteransicht (Mitteilung) führt über die Menüstruktur statt aus der App', async () => {
   const page = await open('/spiel/508363/bericht');
-  await page.waitForSelector('.match-score');
+  await page.waitForSelector('.plate-sec');
   await back(page, '#/saison');
   await back(page, '#/');
   const einstellungen = await open('/ich/einstellungen');
@@ -260,6 +260,11 @@ test('Startseite: Saisonstreifen mit Finger und Pfeiltasten, «Tippen» springt 
     const box = document.querySelector('[id^="tip-"]')?.getBoundingClientRect();
     return box && box.top > 0 && box.bottom < innerHeight - 84;
   });
+  // Auf der Spielseite selbst rollt «Tippen» ohne Seitenwechsel zum Tipp.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('.glassbar a[data-to-tip]').click();
+  const tip = await page.locator('[id^="tip-"]').first().boundingBox();
+  assert.ok(tip.y > 0 && tip.y < 700, 'Tipp im Bild: ' + tip.y);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
@@ -310,6 +315,7 @@ test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabe
     const page = await open('/spiel/508342', {games});
     await page.setViewportSize({width: 320, height: 700});
     await page.evaluate(() => document.fonts.ready);
+    if (!name) await page.waitForSelector('.tbl-scroll'); // Der Spielbericht wird nachgeladen
     const found = await page.evaluate(() => {
       const box = node => {
         const range = document.createRange();
@@ -317,12 +323,12 @@ test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabe
         return range.getBoundingClientRect();
       };
       const problems = [];
-      for (const team of document.querySelectorAll('.band .team')) {
-        const text = box([...team.childNodes].find(n => n.nodeType === 3 && n.data.trim())),
-          cell = team.getBoundingClientRect();
-        if (text.left < cell.left - 1 || text.right > cell.right + 1) problems.push('Name ragt hinaus: ' + team.textContent.trim());
-        if (getComputedStyle(team).hyphens !== 'manual') problems.push('Name mit Silbentrennung');
-      }
+      for (const line of document.querySelectorAll('.plate-m'))
+        if (
+          box(line).right > document.querySelector('.plate').getBoundingClientRect().right - 8 ||
+          getComputedStyle(line).hyphens === 'auto'
+        )
+          problems.push('Name ragt hinaus: ' + line.textContent.trim());
       for (const row of document.querySelectorAll('.cmp.skala')) {
         const label = row.querySelector('.bar > span'),
           mark = label.querySelector('.nb');
@@ -340,7 +346,7 @@ test('Kleines Handy (320 px): Teamnamen ganz, Teamvergleich im Rand, Spielertabe
   }
 });
 
-test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Flucht, Legende getrennt von den Spielinfos', async () => {
+test('Start und Spielseite: Seitentitel, Resultat als Wort, Balken in einer Flucht, Legende getrennt von den Spielinfos', async () => {
   let page = await open('/');
   assert.equal(await page.title(), 'Start · Kadetten');
   await page.setViewportSize({width: 320, height: 700});
@@ -349,15 +355,15 @@ test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Fluch
   await page.close();
 
   page = await open('/spiel/' + CHAMBERY);
-  const left = await page
-    .locator('[aria-labelledby="g-lage"] .rl .t')
-    .evaluateAll(list => list.map(el => Math.round(el.getBoundingClientRect().left)));
-  assert.equal(left.length, 2);
-  assert.equal(left[0], left[1], 'Ausgangslage: Namen in einer Flucht');
+  const bars = await page
+    .locator('.vg-bar')
+    .evaluateAll(list => list.map(el => [Math.round(el.getBoundingClientRect().left), Math.round(el.getBoundingClientRect().right)]));
+  assert.equal(bars.length, 2);
+  assert.deepEqual(bars[0], bars[1], 'Kadetten gegen …: beide Balken gleich breit');
   await page.close();
 
   page = await open('/spiel/508342');
-  assert.equal(await page.locator('.band .pill').first().textContent(), 'Sieg');
+  assert.equal(await page.locator('.plate-k').first().textContent(), 'Sieg');
   await page.locator('.tbl-legend').waitFor(); // Der Spielbericht wird nachgeladen
   const notes = await page.locator('[aria-labelledby="g-spieler"] p.fine').allTextContents();
   assert.match(notes[0], /Tore\/W = Tore\/Würfe/);
@@ -375,8 +381,8 @@ test('Start und Spielseite: Seitentitel, Resultat als Wort, Namen in einer Fluch
   assert.ok(await tag.evaluate(el => el.getBoundingClientRect().right <= el.closest('.card').getBoundingClientRect().right - 8));
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await page.goto(origin + '/#/spiel/' + last.id);
-  await page.waitForSelector('.band .score');
-  assert.equal(await page.locator('.band .pill').first().textContent(), 'Unentschieden');
+  await page.waitForSelector('.plate-n');
+  assert.equal(await page.locator('.plate-k').first().textContent(), 'Unentschieden');
   await page.close();
 });
 
@@ -1092,32 +1098,36 @@ test('Liveticker im Cup: Teams mit Liga-Zusatz «(QHL)» werden erkannt, Live-Ka
     await kachel.close();
     const seite = await open('/spiel/cup-live', {live, extraGames: [game]});
     await seite.waitForSelector('.ticker-section .event-list');
-    const tabs = await seite.locator('.seg a.on, .seg button.on').allTextContents();
-    assert.ok(tabs.length, 'Reiter gewählt: ' + tabs);
-    assert.match(await seite.locator('.ticker-section .event-list').textContent(), /Olsen Mikkel|OLSEN Mikkel|Mikkel Olsen/i);
+    const tabs = await seite.locator('.tabs a[aria-current="page"]').allTextContents();
+    assert.deepEqual(tabs, ['Live']);
+    assert.doesNotMatch(await seite.locator('.ticker-section').textContent(), /Olsen/i, 'live ohne Torschützen');
     assert.match(await seite.locator('.ticker-section .event-list').textContent(), /3:2/);
-    assert.ok(await seite.locator('.gscore').count(), 'Gewinnscore live im Cup (beide Teams in der QHL)');
-    assert.match(await seite.locator('.gscore').textContent(), /Weiterkommen/);
+    assert.ok(await seite.locator('.gs-open').count(), 'Gewinnscore live im Cup (beide Teams in der QHL)');
+    assert.match(await seite.locator('.gs-open').textContent(), /Weiterkommen/);
     const place = await seite.evaluate(() => {
       const top = sel => document.querySelector(sel).getBoundingClientRect().top;
       const left = sel => document.querySelector(sel).getBoundingClientRect().left;
       return {
-        latest: top('.latest .event'),
+        latest: top('.ticker-section .event'),
         nav: top('nav.nav'),
-        score: top('.gscore'),
-        chips: left('.ticker-section .chips'),
+        score: top('.gs-open'),
+        stand: top('.plate-n'),
+        title: left('.ticker-section h2'),
         list: left('.ticker-section .event-list')
       };
     });
-    assert.ok(place.latest < place.nav && place.latest < place.score, 'neustes Ereignis ohne Blättern sichtbar: ' + JSON.stringify(place));
-    assert.ok(Math.abs(place.chips - place.list) < 1, 'Filter bündig mit der Liste');
+    assert.ok(
+      place.stand < place.latest && place.latest < place.nav && place.latest < place.score,
+      'neustes Ereignis ohne Blättern sichtbar: ' + JSON.stringify(place)
+    );
+    assert.ok(Math.abs(place.title - place.list) < 1, 'Titel bündig mit der Liste');
     assert.deepEqual(seite.errors, []);
     await seite.close();
     const down = {...live, sources: {SHV: {ok: false, stale: true, since: NOW.toISOString()}}};
     const ausfall = await open('/spiel/cup-live', {live: down, extraGames: [game]});
-    await ausfall.waitForSelector('.pill.stale');
-    assert.match(await ausfall.locator('.pill.stale').textContent(), /^Stand \d\d:\d\d$/);
-    assert.equal(await ausfall.locator('.band .dot, .seg .dot').count(), 0, 'kein Live-Punkt bei Ausfall');
+    await ausfall.waitForSelector('.plate .pill.q');
+    assert.match(await ausfall.locator('.plate .pill.q').textContent(), /^Stand \d\d:\d\d$/);
+    assert.equal(await ausfall.locator('.plate .dot, .tabs .dot').count(), 0, 'kein Live-Punkt bei Ausfall');
     await ausfall.close();
   }
 });

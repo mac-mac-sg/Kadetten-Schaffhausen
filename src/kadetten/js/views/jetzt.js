@@ -23,98 +23,17 @@ import {liveNotice, liveScoreTime, staleLabel, waitingForLive} from '../live.js'
 import {tipPoints} from '../moments.js';
 import {tips, myGames, recapMarks} from '../personal.js';
 import {recapEvent} from '../rueckblick.js';
+import {plate, gameDay, RESULT_WORD} from './kachel.js';
 import {recapPlace, recapIntro} from './rueckblick-start.js';
-import {
-  homeBand,
-  topBar,
-  venueShort,
-  sectionHead,
-  heroCard,
-  crest,
-  kickoffTime,
-  scoreLine,
-  notice,
-  loading,
-  listRow,
-  storyRow,
-  storyImage,
-  tipCard
-} from './parts.js';
+import {homeBand, topBar, venueShort, sectionHead, crest, notice, loading, listRow, storyRow, storyImage, tipCard} from './parts.js';
 
 const venueName = game => venueShort(game?.venue);
-const metaLine = (game, now) => [dayLabel(game, now) || 'Heute', competitionName(game), venueName(game)].filter(Boolean).join(' · ');
 export const shareText = game =>
   hasScore(game)
     ? `${shortTeam(game.home)} – ${shortTeam(game.away)} ${game.score[0]}:${game.score[1]}${
         Array.isArray(game.half) && game.half.every(Number.isInteger) ? ` (${game.half[0]}:${game.half[1]})` : ''
       } · ${competitionName(game)}`
     : '';
-function liveFoot(game, state) {
-  const time = hasScore(game) ? liveScoreTime(state, game) : null;
-  const status = liveNotice(state, game);
-  return html`<p class="fresh">${
-    Array.isArray(game.half) && game.half.every(Number.isInteger)
-      ? html`<span class="num">Halbzeit ${game.half[0]}:${game.half[1]}</span>`
-      : ''
-  }${time && !status ? html`<span>Stand von ${time} Uhr</span>` : ''}${status || !hasScore(game) ? html`<span role="status">${status || 'Wartet auf Live-Daten'}</span>` : ''}</p>`;
-}
-
-export function liveHero(match, game, state, link = true) {
-  const stale = staleLabel(state, game || match);
-  return heroCard({
-    meta: [game?.cupStage ? competitionName(game) : match.league || game?.league, venueName(game)].filter(Boolean).join(' · '),
-    pill: stale || [match.phase, match.clock].filter(Boolean).join(' · ') || 'Live',
-    live: true,
-    stale: Boolean(stale),
-    home: game?.home || match.home,
-    away: game?.away || match.away,
-    middle: scoreLine(
-      match.score,
-      Array.isArray(match.score) ? `Spielstand ${match.score[0]} zu ${match.score[1]}` : 'Spielstand noch offen'
-    ),
-    foot: liveFoot(match, state),
-    link: link && game ? href.spiel(game.id) : '',
-    label: 'Zum Spiel'
-  });
-}
-
-export function resultHero(game, now, {link = true, actions = '', celebrate = false} = {}) {
-  const result = outcome(game);
-  return heroCard({
-    celebrate,
-    meta: metaLine(game, now),
-    pill: result ? RESULT_WORD[result] : 'Endresultat',
-    home: game.home,
-    away: game.away,
-    middle: scoreLine(game.score, `Endresultat ${game.score[0]} zu ${game.score[1]}`),
-    foot: html`<p class="fresh"><span>Endresultat bestätigt</span>${
-      Array.isArray(game.half) && game.half.every(Number.isInteger)
-        ? html`<span class="num">Halbzeit ${game.half[0]}:${game.half[1]}</span>`
-        : ''
-    }</p>`,
-    link: link && game.id ? href.spiel(game.id, 'bericht') : '',
-    label: 'Zum Spielbericht',
-    actions
-  });
-}
-
-export function previewHero(game, now, {link = true, actions = '', status = null} = {}) {
-  const tickets = ticketUrl(game, now);
-  return heroCard({
-    ticket: tickets ? {url: tickets, label: `Tickets für ${shortTeam(game.home)} – ${shortTeam(game.away)} kaufen (externe Seite)`} : null,
-    // Mit Ticket-Marke ohne Halle: Heimspiele sind in der BBC Arena, und die Kopfzeile bleibt einzeilig.
-    meta: tickets ? [dayLabel(game, now) || 'Heute', competitionName(game)].filter(Boolean).join(' · ') : metaLine(game, now),
-    pill: countdown(kickoff(game), now),
-    home: game.home,
-    away: game.away,
-    middle: kickoffTime(game.time),
-    foot: status ? html`<p class="fresh" role="status">${status}</p>` : '',
-    link: link ? href.spiel(game.id) : '',
-    label: 'Zur Spielvorschau',
-    actions
-  });
-}
-
 /** Tippspiel für ein Kadetten-Spiel: vor Anpfiff veränderbar, danach mit Punkten. */
 export function tipFor(game, now) {
   if (!game || (!isOwn(game.home) && !isOwn(game.away)) || kickoff(game) === null) return '';
@@ -158,15 +77,6 @@ export function startModel({data, live}, now) {
   return {phase, match: null, liveId: null, games, next, last, final4: final4FollowUp(all, now, last)};
 }
 
-/** Spieltag neben dem Countdown («morgen»): der Wochentag statt noch einmal «Morgen», sonst das Datum. */
-function gameDay(game, now) {
-  const label = dayLabel(game, now),
-    at = kickoff(game);
-  return (!label || /^(heute|morgen)$/i.test(label)) && at
-    ? new Intl.DateTimeFormat('de-CH', {weekday: 'long', timeZone: 'Europe/Zurich'}).format(at)
-    : label || '';
-}
-
 const league = game => competitionName(game).replace(/ [MF]$/, '');
 const st = (id, title, tag, body, cls = '') =>
   html`<section class="sec hs${cls}" aria-labelledby="${id}"><div class="card hs-c">
@@ -176,27 +86,11 @@ const button = (text, link, main = false) => html`<a class="btn${main ? ' pri' :
 const PLAN_BUTTONS = twoButtons(button('Spielplan', href.saison(), true), button('Tabelle', '#/statistik'));
 
 /** Zweiter Knopf auf Platz 1: vor Anpfiff der Tipp, danach der abgegebene Tipp oder die Spielwerte. */
-function tipButton(game, now) {
+export function tipButton(game, now, main = false) {
   const tip = tips()[game.id];
   if (kickoff(game) > now)
-    return html`<a class="btn" href="${href.spiel(game.id)}" data-to-tip>${tip ? `Dein Tipp ${tip[0]}:${tip[1]}` : 'Tippen'}</a>`;
+    return html`<a class="btn${main ? ' pri' : ''}" href="${href.spiel(game.id)}" data-to-tip>${tip ? `Dein Tipp ${tip[0]}:${tip[1]}` : 'Tippen'}</a>`;
   return tip ? button(`Dein Tipp ${tip[0]}:${tip[1]}`, href.ich()) : button('Statistik', href.spiel(game.id, 'bericht'));
-}
-
-/**
- * Platz 1 als orange Platte: Zeit oder Spielstand gross, beide Wappen ragen über die Kante, die zwei Wege liegen als Glasleiste darauf.
- * title: Überschrift der Platte, lines: Angaben darunter, value: grosse Zahl, link: Ziel der ganzen Platte.
- */
-function plate({title, lines, value, teams, link = '', label = '', actions, tickets = null, live = false, small = false}) {
-  const chips = html`<span class="plate-crests" aria-hidden="true">${teams.map(t => html`<span class="crest-chip">${t ? crest(t) : html`<span class="crest">?</span>`}</span>`)}</span>`;
-  return html`<section class="sec hs plate-sec match-score${live ? ' match-live' : ''}" aria-labelledby="j-next">
-    <div class="plate">${chips}
-      ${link ? html`<a class="plate-link" href="${link}" aria-label="${label}"></a>` : ''}
-      <h2 class="plate-k" id="j-next">${title}</h2>
-      ${lines.filter(Boolean).map(x => html`<p class="plate-m">${x}</p>`)}
-      <p class="plate-n num${small ? ' sm' : ''}">${value}</p>
-      ${tickets || ''}</div>
-    ${actions}</section>`;
 }
 
 /** Platz 1: der nächste Match, während des Spiels der Live-Stand. */
@@ -234,7 +128,7 @@ function nextPlace({match, next, final4}, state, now) {
       title: `Nächster Match, ${today ? 'heute' : 'morgen'}`,
       lines: [[title, venueShort(final4.semi.venue)].filter(Boolean).join(' · '), 'Gegner folgt'],
       value: 'offen',
-      small: true,
+      size: 'sm',
       teams: [OWN_TEAM, null],
       actions: PLAN_BUTTONS
     });
@@ -244,7 +138,7 @@ function nextPlace({match, next, final4}, state, now) {
       title: 'Nächster Match',
       lines: ['Der nächste Match steht noch nicht im Spielplan.'],
       value: 'offen',
-      small: true,
+      size: 'sm',
       teams: [OWN_TEAM, null],
       actions: PLAN_BUTTONS
     });
@@ -271,7 +165,6 @@ function nextPlace({match, next, final4}, state, now) {
 }
 
 const JUST_ENDED = 4 * 3600000; // «Eben beendet» bis vier Stunden nach Anpfiff
-const RESULT_WORD = {S: 'Sieg', U: 'Unentschieden', N: 'Niederlage'};
 /** Sieg, bis vier Stunden nach Anpfiff: Platz 2 leuchtet. */
 const isFreshWin = ({phase, last}, now) =>
   Boolean(last) && phase === 'nachspiel' && now - kickoff(last) < JUST_ENDED && outcome(last) === 'S';

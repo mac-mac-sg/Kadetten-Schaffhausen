@@ -21,7 +21,7 @@ import {
 } from '../src/kadetten/js/quiz.js';
 import {QUESTIONS} from '../src/kadetten/data/quiz.js';
 import {needsWelcome, markWelcome, toggleFavourite} from '../src/kadetten/js/personal.js';
-import {gegnerCheck} from '../src/kadetten/js/views/spiel.js';
+import {vergleich} from '../src/kadetten/js/views/spiel.js';
 import {playoffSeries, playoffStage, seriesText} from '../src/kadetten/js/playoffs.js';
 import {updateRankHistory} from '../server/rank-history.mjs';
 
@@ -237,12 +237,12 @@ test('Erster Start: einmalig und nur ohne persönliche Angaben', () => {
   assert.equal(href.start(2), '#/start/2');
 });
 
-test('Gegner-Check: Vergleich aus der Tabelle, sonst nichts', () => {
+test('Kadetten gegen …: Vergleich aus der Tabelle, sonst nichts', () => {
   const g = game('7', '2026-12-01', OWN, 'Pfadi Winterthur');
   const own = {played: 8, goalsFor: 262, goalsAgainst: 232},
     opp = {played: 8, goalsFor: 250, goalsAgainst: 234};
-  assert.equal(String(gegnerCheck({game: g, own: null, opp: null})), '');
-  const out = String(gegnerCheck({game: g, own, opp}));
+  assert.equal(String(vergleich({game: g, own: null, opp: null})), '');
+  const out = String(vergleich({game: g, own, opp}));
   assert.match(out, /32,8/);
   assert.match(out, /31,3/);
   assert.doesNotMatch(out, /beste Werfer/);
@@ -272,10 +272,10 @@ test('Playoffs: Serien aus dem Spielplan, Cup-Final zählt nicht', () => {
   assert.equal(seriesText(won), 'Serie gewonnen 3:1');
 });
 
-test('Gegner-Check gilt auch für European League', () => {
+test('Kadetten gegen … gilt auch für European League', () => {
   const g = game('e1', '2026-11-24', OWN, 'Chambery Savoie Mont Blanc HB', null, {league: 'EHL'});
   const out = String(
-    gegnerCheck({game: g, own: {played: 1, goalsFor: 39, goalsAgainst: 32}, opp: {played: 1, goalsFor: 33, goalsAgainst: 34}})
+    vergleich({game: g, own: {played: 1, goalsFor: 39, goalsAgainst: 32}, opp: {played: 1, goalsFor: 33, goalsAgainst: 34}})
   );
   assert.match(out, /39/);
   assert.match(out, /Gruppenphase der European League nach 1 Spiel\./);
@@ -317,7 +317,7 @@ test('Spielort: Halle ohne Ort davor, BBC Arena mit Adresse, Kartenlink auf die 
       assert.ok(h.author && h.license && h.url.startsWith('https://commons.wikimedia.org/'), h.image);
   }
   const out = String(spielort({venue: 'Thun Lachen, Thun'}));
-  assert.match(out, /<a class="ort-map"[^>]*>In Karten öffnen/, 'Kartenlink als Textlink, kein grosser Knopf');
+  assert.match(out, /<a class="ort-c"[\s\S]*Lachen[\s\S]*In Karten öffnen/, 'die Legende führt in die Karten-App');
   assert.doesNotMatch(out, /class="btn/);
   assert.match(out, /target="_blank" rel="noopener noreferrer"/);
   assert.equal(String(spielort({})), '');

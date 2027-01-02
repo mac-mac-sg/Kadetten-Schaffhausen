@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseHTML} from 'linkedom';
-import {renderLatest, renderTicker, eventKind, focusEvents} from '../src/kadetten/js/ticker.js';
+import {renderTicker, eventKind, focusEvents} from '../src/kadetten/js/ticker.js';
 import {percents} from '../src/kadetten/js/gewinnscore.js';
 
 const doc = markup => parseHTML('<html><body>' + String(markup) + '</body></html>').document;
@@ -98,22 +98,20 @@ test('Gewinnchance: Sieg und Niederlage nie 0 oder 100 %, Summe immer 100, Cup-R
   assert.deepEqual(percents({win: 0.59, draw: 0.08, loss: 0.33}), [59, 8, 33], 'normale Werte bleiben');
 });
 
-test('Ticker: «Zuletzt» zeigt die drei neusten Tore und Strafen; die erste Halbzeit ist ab der zweiten eingeklappt', () => {
-  const goal = (id, seconds, score) => ({id, seconds, time: '', score, action: 'Tor', homePlayer: 'MEIER Jan', awayPlayer: null});
-  const teams = {home: 'Kadetten Schaffhausen', away: 'Pfadi Winterthur'};
-  const first = [goal(1, 60, [1, 0]), goal(2, 900, [2, 0]), goal(3, 1790, [3, 0])];
-  const ids = (node, sel) => [...node.querySelectorAll(sel)].map(e => e.getAttribute('data-event-id'));
-  const half = {...teams, details: {ok: true, events: first}};
-  assert.equal(doc(renderTicker(half)).querySelector('.ticker-half'), null, 'vor der Pause keine Teilung');
-  const later = {...teams, details: {ok: true, events: [...first, goal(4, 1900, [4, 0])]}};
-  assert.deepEqual(ids(doc(renderLatest(later)), '.event'), ['4', '3', '2']);
-  const d = doc(renderTicker(later));
-  assert.deepEqual(ids(d, '.ticker-half .event'), ['3', '2', '1']);
-  assert.equal(d.querySelector('.ticker-half summary .num').textContent, '3:0', 'Stand aus dem letzten Ereignis der ersten Halbzeit');
-  assert.equal(
-    doc(renderTicker({...later, half: [3, 1]})).querySelector('.ticker-half summary .num').textContent,
-    '3:1',
-    'Quelle hat Vorrang'
-  );
-  assert.equal(String(renderLatest({...teams, details: {ok: true, events: []}})), '');
+test('Ticker: die fünf neusten offen, frühere eingeklappt; jedes Ereignis genau einmal und ohne Spielernamen', () => {
+  const goal = (id, seconds) => ({id, seconds, time: '', score: [id, 0], action: 'Tor', homePlayer: 'MEIER Jan', awayPlayer: null});
+  const list = n => ({
+    home: 'Kadetten Schaffhausen',
+    away: 'Pfadi Winterthur',
+    details: {ok: true, events: Array.from({length: n}, (_, i) => goal(i + 1, 60 * (i + 1)))}
+  });
+  const ids = nodes => [...nodes].map(e => e.getAttribute('data-event-id'));
+  assert.equal(doc(renderTicker(list(5))).querySelector('details'), null, 'bis fünf Ereignisse nichts zum Aufklappen');
+  const d = doc(renderTicker(list(8)));
+  assert.deepEqual(ids(d.querySelectorAll('.ticker-section > .event-list > .event')), ['8', '7', '6', '5', '4']);
+  assert.deepEqual(ids(d.querySelectorAll('.ticker-more .event')), ['3', '2', '1']);
+  const all = ids(d.querySelectorAll('.event'));
+  assert.equal(new Set(all).size, all.length, 'kein Ereignis doppelt');
+  assert.match(d.querySelector('.ticker-more summary').textContent, /Ganzen Verlauf anzeigen/);
+  assert.doesNotMatch(d.body.textContent, /Meier/i, 'keine Torschützen');
 });

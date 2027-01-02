@@ -1,10 +1,9 @@
 /* Milchglas, gezielt: Aktionsleiste der Spieltagskachel, Reiterleiste, Knöpfe im Band, News-Aufmacher, Blatt.
    Nie auf Tabellen, Listen, Ticker oder Fliesstext. Nur wenn der Browser Unschärfe kann; sonst und bei
    «Transparenz reduzieren» bleiben die deckenden Flächen aus components.css und views.css. */
-.band .hero { box-shadow: none; }
 
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  .glassbar { background: var(--glass-float); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: var(--glass-rim), var(--float-shadow); }
+  .glassbar, .sec.ort:not(.plain) .ort-c { background: var(--glass-float); -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%); box-shadow: var(--glass-rim), var(--float-shadow); }
   .nav { background: var(--glass-nav); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border-top-color: var(--glass-edge); }
   .icb:not(.on), .back { background: var(--glass-on-band); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: inset 0 0 0 1px var(--glass-on-band-edge); }
   .icb:not(.on):hover, .back:hover { background: var(--glass-on-band-hover); }
@@ -16,7 +15,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glassbar { background: var(--c-surface-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float-shadow); }
+  .glassbar, .sec.ort:not(.plain) .ort-c { background: var(--c-surface-2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--float-shadow); }
   .nav { background: var(--c-nav-bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-top-color: var(--c-line); }
   .icb:not(.on), .back { background: var(--c-ink-glass); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
   .lead-story:has(> img) .lead-copy { padding-top: 64px; background: linear-gradient(transparent, var(--c-shade-strong)); }

@@ -184,14 +184,15 @@ test('Kader: Zugang zum Verein als dunkle Hinweis-Kachel unter den Filtern, bei 
   assert.equal(d.querySelectorAll('a[href="#/verein"]').length, 1, 'nur ein Weg zum Verein');
 });
 
-test('Unterseiten: schmales Kopfband mit Zurück; Spielkarte der Spielseite liegt im Band', () => {
+test('Unterseiten: schmales Kopfband mit Zurück; auf der Spielseite steht die Zahl gross auf der Kachel', () => {
   const player = render('#/team/10');
   assert.ok(player.querySelector('header.band-slim a.back[href="#/team"]'));
   assert.match(player.querySelector('.big-hero .no').textContent, /^10$/, 'Rückennummer gross');
   const game = render('#/spiel/508393');
-  assert.ok(game.querySelector('header.band-match .match-score .hero'), 'Spielstand im Kopfband');
+  assert.equal(game.querySelector('header.band-game + .plate-sec .plate-n').textContent, '19:15', 'Anspielzeit auf der Kachel');
+  assert.equal(game.querySelectorAll('.plate .crest-chip').length, 2, 'beide Wappen ragen über die Kante');
   assert.equal(game.querySelectorAll('h1').length, 1);
-  assert.ok(game.querySelector('header.band-match a.back'));
+  assert.ok(game.querySelector('header.band-game a.back'));
 });
 
 test('Kader: Karten zeigen Porträt, grosse Nummer, Name und Position', () => {
@@ -635,7 +636,7 @@ test('Abgeschlossenes QHL-Spiel (ebenso Cup und Test): eine Ansicht ohne Reiter,
     '#/spiel/508338/vorschau'
   ]) {
     const d = render(hash, {}, ready);
-    assert.equal(d.querySelectorAll('nav.seg a').length, 0, hash + ': keine Reiterleiste');
+    assert.equal(d.querySelectorAll('.tabs a').length, 0, hash + ': keine Reiterleiste');
     assert.ok(
       d.querySelector('[aria-labelledby="g-verlauf"]') &&
         d.querySelector('[aria-labelledby="g-cmp"]') &&
@@ -652,8 +653,8 @@ test('Abgeschlossenes QHL-Spiel (ebenso Cup und Test): eine Ansicht ohne Reiter,
 test('Vor Anpfiff gibt es keine Reiterleiste, nur die Vorschau', () => {
   for (const hash of ['#/spiel/508393', '#/spiel/508393/live', '#/spiel/508393/bericht']) {
     const next = render(hash);
-    assert.equal(next.querySelectorAll('nav.seg a').length, 0, hash);
-    assert.match(next.body.textContent, /Ausgangslage/, hash);
+    assert.equal(next.querySelectorAll('.tabs a').length, 0, hash);
+    assert.match(next.body.textContent, /Kadetten gegen Suhr Aarau/, hash);
     assert.match(next.body.textContent, /ab Anpfiff/, hash);
   }
 });
@@ -906,7 +907,7 @@ test('Milchglas: nur an fünf Stellen, nur mit Unterstützung, mit deckendem Rü
   assert.match(supports, /^@supports \(\(-webkit-backdrop-filter: blur\(1px\)\) or \(backdrop-filter: blur\(1px\)\)\)/);
   const selectors = [...supports.matchAll(/^\s{2}([^{@]+)\{[^}]*backdrop-filter/gm)].map(m => m[1].trim());
   assert.deepEqual(selectors, [
-    '.glassbar',
+    '.glassbar, .sec.ort:not(.plain) .ort-c',
     '.nav',
     '.icb:not(.on), .back',
     '.lead-story:has(> img) .lead-copy::before',

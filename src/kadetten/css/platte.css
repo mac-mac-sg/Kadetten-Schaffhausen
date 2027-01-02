@@ -32,6 +32,67 @@
 .hs-c .hs-r { margin-top: 6px; }
 .hs .ev-b, .hs .ev-n, .hs-c .tag-ink::before { border-radius: var(--r-tag); }
 
+/* Spielseite: schmales Titelband, darauf dieselbe Kachel; alle Karten darunter mit denselben weichen Ecken */
+.band-game { min-height: calc(138px + max(env(safe-area-inset-top), 24px) + var(--cut)); padding-bottom: 0; }
+.plate-n.xl { font-size: clamp(112px, 37.5vw, 190px); }
+.plate-sec:not(:has(.glassbar)) .plate { padding-bottom: calc(var(--rise) * .5 + 14px); }
+.glassbar.one { grid-template-columns: minmax(0, 1fr); margin-left: 50%; }
+.glassbar .btn .icon { margin-right: 6px; }
+.plate-sec ~ .sec:not(.hs) { --r-card: var(--r-soft); --r-tile: var(--r-bar); --card-shadow: var(--soft-shadow); }
+.plate-sec ~ .sec:not(.hs) :is(.btn, .chip, .tip-btn, .seg > a, .seg > button)::before { border-radius: var(--r-btn); }
+.plate-sec ~ .sec:not(.hs) :is(.tag-ink, .f)::before { border-radius: var(--r-tag); }
+.vg, .ticker-section, .gs-open { padding: 14px var(--s-5) var(--s-3); border-radius: var(--r-soft); background: var(--c-card); box-shadow: var(--soft-shadow); }
+
+/* Kacheln: kurze Kennzahl, ganze Fläche antippbar */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+.duo.one { grid-template-columns: minmax(0, 1fr); }
+.tl-c { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: var(--s-4) 18px; color: inherit; }
+.tl-k { margin: 0; font: 600 var(--fs-body)/1.35 var(--f-text); }
+.tl-n { margin: 14px 0 10px -2px; font: italic 600 clamp(52px, 16.4vw, 68px)/1 var(--f-display); letter-spacing: -.01em; white-space: nowrap; }
+.tl-n.acc { color: var(--c-accent-text); }
+.tl-s { font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
+.duo .gs-bar { width: 100%; margin: 2px 0 0; }
+.duo .gs-leg > :first-child:not(:last-child) { display: none; }
+.duo .gs-leg { justify-content: flex-start; flex-wrap: wrap; gap: 0 var(--s-2); margin-top: var(--s-2); }
+
+/* Liveticker: eine Liste, ohne Namen */
+.ticker-section .event-list { margin: 0; }
+.ticker-section .event { align-items: center; min-height: 60px; padding: 0; }
+.ticker-section .event-list:first-of-type > .event:first-child { border-top: 0; }
+.ticker-section .event-minute { font-size: 24px; color: var(--c-text-muted); }
+.duo + .gs-more { margin: var(--s-2) var(--s-2) 0; }
+.ticker-more, .gs-open .gs-more { margin: 0; padding: 0; border-top: 1px solid var(--c-line); }
+.ticker-more summary { font-weight: 600; }
+.ticker-more .chips { margin: var(--s-2) 0 var(--s-3); }
+
+/* Siegchance live, offen */
+.gs-row { display: flex; align-items: flex-end; gap: var(--s-5); margin-bottom: var(--s-4); }
+.gs-n { font: italic 600 clamp(80px, 26.6vw, 120px)/.8 var(--f-display); letter-spacing: -.03em; white-space: nowrap; color: var(--c-accent-text); }
+.gs-row .tl-s span { display: block; }
+.gs-open .gs-more .fine { padding-bottom: var(--s-3); }
+
+/* Vergleich beider Teams */
+.vg-h, .vg-f { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.vg-h { padding: var(--s-2) 0 var(--s-1); font: 600 var(--fs-body)/1.35 var(--f-text); }
+.vg-h > :last-child { text-align: right; }
+.vg-f { min-height: 32px; }
+.vg-r { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; padding: var(--s-3) 0; }
+.vg-r b { font: italic 600 var(--fs-h1)/1 var(--f-display); }
+.vg-r b.own { color: var(--c-accent-text); }
+.vg-r b + .tl-s + b { text-align: right; }
+.vg-bar { grid-column: 1 / -1; display: flex; gap: 4px; height: 8px; margin-top: var(--s-2); transform: skewX(var(--skew)); }
+.vg-bar i { border-radius: var(--r-line); background: var(--c-line-strong); }
+.vg-bar .w { background: var(--c-accent); }
+
+/* Spielort: Foto mit Legende */
+.sec.ort { position: relative; padding: 0 0 42px; }
+.sec.ort .ort-img { width: 100%; height: auto; aspect-ratio: 1.63; border-radius: var(--r-card); clip-path: none; }
+.ort-c { position: absolute; right: 0; bottom: 0; left: 56px; display: flex; align-items: center; gap: var(--s-3); min-height: 70px; padding: var(--s-3) 18px; border-radius: var(--r-card); background: var(--c-card); box-shadow: var(--float-shadow); color: inherit; }
+.ort-c b, .ort-c .tl-s { display: block; }
+.ort-c b { font: 600 var(--fs-body)/1.35 var(--f-text); }
+.sec.ort.plain { padding: 0; }
+.sec.ort.plain .ort-c { position: static; box-shadow: var(--card-shadow); }
+
 /* News: Bild über die ganze Breite im Schnitt, Titel darunter, dann vier weitere Meldungen */
 .news-open .h2 { font-size: var(--fs-figure); }
 .news-open .h2::before { display: none; }
@@ -43,10 +104,15 @@
 .news-date { font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
 
 /* Luft unter der schwebenden Leiste */
-.plate-sec + .hs { margin-top: 28px; }
+.plate-sec + .sec { margin-top: 28px; }
 
 @media (max-width: 350px) {
   .crest-chip { width: 60px; height: 60px; }
   .plate { padding-inline: 22px; }
   .glassbar { margin-left: 24px; }
+  .tl-c { padding-inline: 14px; }
+  .vg-h { font-size: var(--fs-small); }
+  .gs-row { gap: var(--s-3); }
+  .gs-n { font-size: 68px; }
+  .gs-row .tl-k { font-size: var(--fs-small); }
 }

@@ -73,8 +73,7 @@ Spielseite (von Jetzt, Spielplan, Spieler, Artikel) ─ Vorschau → Live → Be
 
 ### Reihenfolge, Ausfall und Halbzeit (1. Januar 2027)
 
-- **Zuletzt zuoberst:** Der Live-Reiter beginnt mit den drei neusten Toren und Strafen (`renderLatest` in `js/ticker.js`), damit das letzte Tor ohne Blättern sichtbar ist. Danach folgen Gewinnscore (Erklärung eingeklappt unter «So gerechnet»), Fan-Wahl und der ganze Ticker. «Spielstand teilen» ist das Zeichen oben rechts, wie beim beendeten Spiel.
-- **Halbzeiten:** Sobald Ereignisse nach 30:00 vorliegen, ist die erste Halbzeit eingeklappt und trägt den Halbzeitstand (`match.half`, sonst das letzte Ereignis mit Stand vor 30:00).
+- **Resultat im Mittelpunkt:** Oben steht der Spielstand gross auf der Kachel, darunter die fünf neusten Tore und Strafen und «Ganzen Verlauf anzeigen» mit den früheren Ereignissen und dem Filter (`renderTicker` in `js/ticker.js`). Jedes Ereignis steht genau einmal. Torschützen werden live nicht genannt, weil im Handball das nächste Tor zu schnell folgt; sie stehen in der Statistik. Danach kommen Siegchance und Fan-Wahl.
 - **Ausfall der Quelle:** Die Marke zeigt statt Phase und Uhr «Stand 19:30» (`staleLabel` in `js/live.js`); der Live-Punkt entfällt im Titelbereich, im Reiter, auf der Startseite und in der Live-Kachel.
 - **Teilbilder:** Halbzeit und Spielstand verwenden die Bildsprache des Siegerplakats, aber ohne Strahlen und Stempel (`drawRunning`).
 
@@ -301,7 +300,7 @@ Vorschau und Live-Reiter jedes QHL-Spiels zeigen die Siegchance der Kadetten mit
 
 ## Tickets in der Spieltagskarte
 
-Bei Kadetten-Heimspielen vor Anpfiff steht in der Kopfzeile der Spielseite neben dem Countdown und auf der Spieltagskachel der Titelseite die Marke «Tickets». Sie öffnet den Ticket-Shop in einem neuen Fenster; die Karte selbst führt weiter zur Vorschau. Mit Marke entfällt die Halle in der Kopfzeile (Heimspiele sind in der BBC Arena), die Karte bleibt gleich hoch.
+Bei Kadetten-Heimspielen vor Anpfiff steht auf der Spieltagskachel der Titelseite die Marke «Tickets» und auf der Spielseite der Knopf «Tickets» in der Leiste der Kachel. Sie öffnet den Ticket-Shop in einem neuen Fenster; die Karte selbst führt weiter zur Vorschau. Mit Marke entfällt die Halle in der Kopfzeile (Heimspiele sind in der BBC Arena), die Karte bleibt gleich hoch.
 
 - Quelle: `https://kadettensh.ch/wp-content/uploads/tickets.json`, dieselbe Datei, aus der die Kadetten-Homepage ihre Ticket-Knöpfe füllt (Spiel-ID des Matchcenters → Link). Der Datendienst liest sie bei jeder Spielplan-Aktualisierung mit (`server/update.mjs`: `parseTickets`, `withTickets`) und schreibt den Link ins Feld `tickets` des Spiels; Status unter `status.tickets`.
 - Übernommen werden nur https-Links auf ticketmaster.ch und ticketcorner.ch (Datendienst und App prüfen beide). Fehlt die Datei, bleiben die bisherigen Links; fehlt ein Eintrag, wird ein alter Link entfernt. Kein Ersatzlink.
@@ -477,6 +476,14 @@ Zuunterst in der Vorschau von QHL- und EHL-Spielen steht der beste Werfer beider
 - **Auftakt** (`recapIntro`): je Rückblick einmal beim ersten Öffnen der Startseite, mit «Rückblick ansehen» und «Später» (auch Escape). Startseite und Navigation dahinter sind so lange `inert`.
 - **Platz 3** (`recapPlace`): leuchtet bis zum Ansehen und ist gleich hoch wie der Saisonstreifen. Danach steht dort wieder der Streifen, mit dem kurzen Link «Rückblick». Weisse Streifen sind Spiele mit Hallenbesuch; ohne Hallenbesuch sind alle weiss und die Legende entfällt.
 - **Merker** `v2:app-rueckblick` (`intro`, `seen`) nur auf dem Gerät. Von der Startseite geöffnet, führt Schliessen dorthin zurück.
+
+## Spielseite mit Spieltagskachel (2. Januar 2027)
+
+Kopf in allen Zuständen gleich (`js/views/kachel.js`): oranges Titelband mit «Zurück», darüber die weisse Kachel der Startseite mit beiden Wappen, grosser Zahl und Glasleiste. Darunter Karten mit denselben weichen Ecken (`css/platte.css`).
+
+- **Vor Anpfiff:** Anspielzeit; Leiste mit «Tippen» (rollt zu «Mein Tipp») und bei Heimspielen «Tickets». Es folgen Schlagzeile, Siegchance und Form als Kachelpaar, «Kadetten gegen …» mit Platz, Punkten und Toren pro Spiel, «Mein Tipp» und der Spielort als Bild.
+- **Live:** Spielstand; die Leiste trägt die Reiter «Live» und «Statistik», «Spielstand teilen» steht oben rechts.
+- **Nach dem Schlusspfiff:** Endresultat mit «Sieg», «Niederlage» oder «Unentschieden»; Leiste mit «Spiel-Story» und «Teilen». Darunter die Schlagzeile und der Spielbericht.
 
 ## Startseite: vier feste Plätze mit Saisonstreifen (30. Dezember 2026)
 

@@ -78,8 +78,8 @@ test('Spieltag in Karten: Geschichte mit Balken, Schliessen zum Spiel, letzte Ka
   assert.match(first.querySelector('.rb-head .rb-tag').textContent, /QHL/, 'kurzer Wettbewerb bleibt als Marke im Satz');
 });
 
-test('Spiel-Story: Schlagzeile nach Resultat und Ort, Tipp-Punkte in der Unterzeile', async () => {
-  const {storyHeadline, storyTeaser} = await import('../src/kadetten/js/views/story.js');
+test('Spiel-Story: Schlagzeile nach Resultat und Ort', async () => {
+  const {storyHeadline} = await import('../src/kadetten/js/views/story.js');
   assert.equal(storyHeadline(games[1]), 'Der Sieg in der BBC Arena');
   assert.equal(
     storyHeadline({...games[1], home: 'HC Izvidac', away: OWN, score: [29, 34], venue: 'Sportska Dvorana Ljubuski, Ljubuski'}),
@@ -90,11 +90,6 @@ test('Spiel-Story: Schlagzeile nach Resultat und Ort, Tipp-Punkte in der Unterze
     'Die Niederlage in Thun'
   );
   assert.equal(storyHeadline({...games[1], score: [28, 28]}), 'Das Remis gegen Kriens-Luzern');
-  const d = parseHTML('<html><body>' + String(storyTeaser(games[1])) + '</body></html>').document;
-  assert.equal(d.querySelector('a.teaser').getAttribute('href'), '#/spiel/2/kurz');
-  assert.equal(d.querySelector('.teaser-k').textContent, 'Spiel-Story');
-  assert.match(d.querySelector('.teaser-s').textContent, /^Resultat, Wendepunkt, bester Werfer$/);
-  assert.equal(String(storyTeaser(games[2])), '', 'ohne Resultat keine Kachel');
 });
 
 test('Spiel-Story im Cup: Wettbewerb steht in der Kopfzeile statt im Satz, «Weiter im Cup!», keine Siegerkarte bei Niederlage', () => {
