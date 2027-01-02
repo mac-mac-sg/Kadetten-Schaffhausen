@@ -86,9 +86,6 @@ export const homeBand = () =>
 /** Schmales Kopfband mit Zurück-Knopf und optionaler Aktion (Unterseiten). */
 export const backBar = (label, target, action = '', returnToOrigin = false) =>
   html`<header class="band band-slim"><div class="band-bar">${backLink(label, target, returnToOrigin)}${action}</div></header>`;
-/** Kopfband der Spielseite: Zurück, Teilen und die Spielkarte im Band. */
-export const matchBand = (back, action, body) =>
-  html`<header class="band band-slim band-match"><div class="band-bar">${back}${action}</div>${body}</header>`;
 export const backLink = (label, target, returnToOrigin = false) =>
   html`<a class="back" href="${target}"${returnToOrigin ? html` data-route-back` : ''}>${icon('back')}${label}</a>`;
 
@@ -130,48 +127,6 @@ export function formRow(results, small = false) {
 }
 export const formBadge = (result, small = true) => (result ? formRow([result], small) : '');
 
-/** Spielkarte (Hero) mit Hallenfoto. middle: Anpfiffzeit oder Spielstand. */
-export function heroCard({
-  meta,
-  pill,
-  live = false,
-  stale = false,
-  home,
-  away,
-  middle,
-  foot = '',
-  actions = '',
-  link,
-  label,
-  celebrate = false,
-  ticket = null
-}) {
-  const pillHtml = pill
-    ? html`<span class="pill${stale ? ' stale' : ''}">${live && !stale ? html`<i class="dot"></i>` : ''}${pill}</span>`
-    : '';
-  // Ticket-Marke: eigener Link neben dem Countdown. Die Karte verlinkt dann über eine Fläche dahinter (kein Link im Link).
-  const ticketHtml = ticket
-    ? html`<a class="pill tk" href="${ticket.url}" target="_blank" rel="noopener noreferrer" aria-label="${ticket.label}">${icon('ticket', 16)}Tickets</a>`
-    : '';
-  const body = html`<div class="meta${ticket ? ' has-tk' : ''}">
-    <span>${meta}</span>${ticket ? html`<span class="pills">${pillHtml}${ticketHtml}</span>` : pillHtml}</div>
-    <div class="vs">
-      <span class="team">${crest(home)}${shortTeam(home)}</span>${middle}<span class="team">${crest(away)}${shortTeam(away)}</span></div>
-      ${foot}`;
-  return html`<div class="hero${celebrate ? ' celebrate' : ''}"${
-    celebrate ? html` data-celebrate="${home + ':' + away + ':' + (meta || '')}"` : ''
-  }>${
-    link && ticket
-      ? html`<a class="hero-link cover" href="${link}" aria-label="${label || ''}"></a>${body}`
-      : link
-        ? html`<a class="hero-link" href="${link}">${body}${label ? html`<span class="sr">${label}</span>` : ''}</a>`
-        : body
-  }${actions}</div>`;
-}
-
-export const kickoffTime = (time, label = 'Anpfiff') => html`<span class="kick num">${time || '–'}<small>${label}</small></span>`;
-export const scoreLine = (score, label) =>
-  html`<span class="score num"${label ? html` aria-label="${label}"` : ''}>${Array.isArray(score) ? `${score[0]}:${score[1]}` : '–:–'}</span>`;
 export const notice = (text, name = 'offline') => html`<p class="note" role="status">${icon(name, 18)}<span>${text}</span></p>`;
 export const loading = text => html`<p class="note loading" role="status">${icon('jetzt')}<span>${text || 'Wird geladen …'}</span></p>`;
 

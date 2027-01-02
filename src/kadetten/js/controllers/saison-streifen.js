@@ -72,7 +72,12 @@ export function createSaisonStreifen({app, ui, store}) {
     choose(root, next, m);
   });
   app.addEventListener('click', e => {
-    if (e.target.closest?.('a[data-to-tip]')) toTip = true;
+    const link = e.target.closest?.('a[data-to-tip]');
+    if (!link) return;
+    // Auf der Spielseite selbst ändert sich die Adresse nicht: direkt zum Tipp rollen.
+    if (link.getAttribute('href') !== location.hash) return void (toTip = true);
+    e.preventDefault();
+    document.querySelector('[id^="tip-"]')?.scrollIntoView({block: 'center', behavior: 'instant'});
   });
 
   return {

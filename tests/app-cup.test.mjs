@@ -79,7 +79,7 @@ test('Final4: Startseite zeigt den zweiten Turniertag statt des nächsten Spiels
         String(renderJetzt({state: {data: {games, tables: {}}}, now, load: () => ({status: 'loading'}), api: {}, ui: {}})) +
         '</body></html>'
     ).document;
-  const card = d => d.querySelector('.match-score').textContent.replace(/\s+/g, ' ');
+  const card = d => d.querySelector('.plate-sec').textContent.replace(/\s+/g, ' ');
   const nach = page(season([30, 28]), evening);
   assert.match(card(nach), /Nächster Match, morgen.*Cupfinal · Kriens Pilatus Arena.*Gegner folgt/);
   assert.doesNotMatch(card(nach), /Elverum/, 'kein Hinweis auf Elverum');

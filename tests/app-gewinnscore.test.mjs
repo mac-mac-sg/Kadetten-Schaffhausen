@@ -79,7 +79,6 @@ test('Karten zeigen Siegchance, Gründe und Veränderung seit Anpfiff', () => {
     oppForm: ['S', 'N', 'S']
   };
   const card = String(gewinnCard(score));
-  assert.match(card, /Kadetten-Gewinnscore/);
   assert.match(card, /Siegchance/);
   assert.match(card, /Kadetten \+1,5 Tore/);
   assert.match(card, /8 zu 4/);

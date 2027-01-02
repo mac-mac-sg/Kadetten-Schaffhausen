@@ -292,24 +292,8 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 .vote-tags .tag-ink { margin: 0 2px; }
 
 /* Spielkarte im Kopfband der Spielseite: Tinte auf Orange, keine eigene Karte */
-.band-match { padding-bottom: calc(var(--cut) + var(--s-5)); }
-.band-match .match-score { margin-top: var(--s-2); }
-.band .hero { background: none; border: 0; padding: 0; color: var(--c-ink); }
-.band .hero .meta, .band .hero .fresh, .band .hero .kick small { color: var(--c-ink); }
-.band .hero .pill { --fill: var(--c-ink); color: var(--c-on-ink); }
-.band .hero .crest:not(.logo):not(.own) { background: var(--c-ink); color: var(--c-on-ink); }
-.band .hero .crest.own { width: 38px; height: 44px; }
-.band .hero .team { font-size: var(--fs-small); font-weight: 600; }
-.band .hero .score { font-size: clamp(64px, 19vw, 92px); }
-.band .hero .vs { margin-top: var(--s-3); }
-.band .hero .dot { background: var(--c-on-ink); }
-.match-live .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: var(--stripes); }
 
 /* Titelseite und Meldungen */
-.match-score .hero { padding: var(--s-4) var(--s-5) var(--s-5); }
-.band .hero .meta { flex-direction: column; justify-content: center; gap: var(--s-2); text-align: center; }
-.match-score .crest { width: 44px; height: 44px; }
-.match-score .team { font-size: var(--fs-small); }
 .editorial { margin-top: var(--s-6); }
 .lead-story { display: block; position: relative; overflow: hidden; background: var(--c-surface-2); border-radius: var(--r-card) var(--r-card) 0 0; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut) * .4), 0 100%); }
 .lead-story > img { width: 100%; aspect-ratio: 1.35; height: auto; object-fit: cover; }
@@ -320,7 +304,6 @@ html.has-tile .rail { height: calc(100dvh - var(--nav-h) - env(safe-area-inset-t
 /* Datum auf dem Foto-Aufmacher: schräger Tintenchip wie «Tradition seit 1791», lesbar bei jedem Foto */
 .lead-story:has(> img) .story-date { position: relative; isolation: isolate; display: inline-block; margin-bottom: 8px; padding: 4px 12px; font-weight: 600; color: var(--c-on-ink); }
 .lead-story:has(> img) .story-date::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--c-ink); transform: skewX(var(--skew)); }
-.news-heading { margin-top: var(--s-6); }
 .news-rows .rl { padding: var(--s-3) 0; min-height: 92px; }
 .news-rows .t { font-weight: 600; }
 .news-rows .topic { margin-right: 8px; font: var(--over); letter-spacing: var(--over-ls); text-transform: uppercase; color: var(--c-accent-text); }
@@ -725,19 +708,10 @@ a.sk:active { transform: scale(.97); }
 
 /* Spielort in der Vorschau */
 .ort { padding: var(--s-3) var(--s-4) var(--s-4); }
-.ort-row { display: flex; align-items: center; gap: var(--s-3); }
-.ort-row .t { display: flex; align-items: center; gap: var(--s-2); font: 600 var(--fs-body)/1.3 var(--f-text); }
-.ort-row .s { display: block; margin-top: 2px; font: 400 var(--fs-small)/1.35 var(--f-text); color: var(--c-text-muted); }
 .ort .btn { margin-top: var(--s-3); }
-.ort-map { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font: 600 var(--fs-small)/1.3 var(--f-text); color: var(--c-accent-text); text-decoration: none; }
 .tag-ink.sm { padding: 2px 7px; font-size: var(--fs-micro); }
 .ort .lead { color: var(--c-accent-text); }
 .gscore { padding: var(--s-4); }
-.gs-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2); margin: 0; }
-.gs-big b { white-space: nowrap; font: italic 600 52px/0.9 var(--f-display); color: var(--c-accent-text); }
-.gs-big span { font: 500 var(--fs-small)/1.3 var(--f-text); color: var(--c-text-muted); }
-.gs-big em { margin-left: auto; font: 600 var(--fs-small)/1.3 var(--f-text); font-style: normal; color: var(--c-text-muted); }
-.gs-big em.up { color: var(--c-accent-text); }
 .gs-bar { display: flex; gap: 3px; height: 12px; margin-top: var(--s-3); }
 .gs-bar i { display: block; min-width: 0; height: 100%; transform: skewX(-8deg); }
 .gs-bar .w { background: var(--c-win); }
@@ -1151,8 +1125,6 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .hs-l > *, .hs-lk { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1 var(--f-text); color: var(--c-accent-text); }
 .hs-lk { margin: -8px 0; white-space: nowrap; }
 .hs-none { min-height: 97px; display: flex; align-items: center; margin-bottom: calc(-1 * var(--s-3)); font: 400 var(--fs-small)/1.4 var(--f-text); color: var(--c-text-muted); }
-.hs-win { position: relative; }
-.hs-win.celebrate::before { inset: 0 var(--s-4); border-radius: var(--r-card); }
 /* Saisonstreifen: Sieg nach oben, Niederlage nach unten, Höhe = Tordifferenz. Waagrecht streichen wählt, senkrecht scrollt die Seite. */
 .ss { margin: var(--s-2) 0 0; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .ss svg { display: block; width: 100%; height: auto; }
@@ -1171,14 +1143,9 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 .ss-opp { font-weight: 600; color: var(--c-text); }
 .ss-go { font: 600 var(--fs-title)/1 var(--f-text); color: var(--c-accent-text); }
 @media (max-width: 365px) {
-  /* Teamnamen brechen nur zwischen Wörtern um, nie mitten im Wort («Kadet-ten») */
-  .match-score .team { font-size: var(--fs-caption); hyphens: manual; }
-  .match-score .vs { gap: var(--s-1); }
   /* «Letzter Match»: Datum, Wettbewerb und Ort bleiben lesbar */
   .hs-r { gap: 6px; }
   .hs-r small { white-space: normal; }
-  .band .hero { margin-inline: calc(-1 * var(--s-3)); }
-  .band .hero .score { font-size: var(--fs-kick); }
 }
 @media (max-width: 350px) { .ss-f { gap: var(--s-1) 6px; font-size: var(--fs-micro); } .hs-h .pill { padding: 0 var(--s-2); } .hs-a .btn { font-size: var(--fs-small); } }
 
@@ -1277,16 +1244,9 @@ a.teaser::after { content: ''; position: absolute; right: 14px; top: 50%; width:
 @media (prefers-reduced-motion: reduce) { .fan.stage::before, .fan.stage:has(.is-top.r-legende)::before { animation: none; transition: none; } }
 
 /* Live-Spiel: «Zuletzt» zuoberst, Filter bündig und in Tinte, erste Halbzeit eingeklappt, Ausfall der Quelle ohne Live-Zeichen. */
-.latest .event-list { margin-top: 0; }
-.latest .event:first-child { border-top: 0; }
-.latest .event { padding: var(--s-3) 0; }
 .ticker-section .chips { margin: 0 0 var(--s-3); }
 .ticker-section .chip.on { --fill: var(--c-text); color: var(--c-bg); }
-.ticker-half { margin-top: 0; padding: 0; border: solid var(--c-line); border-width: 1px 0; }
-.ticker-half .event:first-child { border-top: 1px solid var(--c-line); }
-.ticker-half summary .num { margin-left: auto; font: italic 600 var(--fs-title)/1 var(--f-display); }
 .hs-status { display: block; margin-top: 2px; }
-.band .hero .pill.stale { --fill: var(--c-ink-glass-strong); color: var(--c-on-ink); }
 .gscore > .gs-more { margin-bottom: calc(-1 * var(--s-3)); }
 
 /* Saisonrückblick in der Bildsprache der Plakate: Die Grafik sitzt unten auf einer Fläche im 8°-Schnitt, Orange bleibt den Höhepunkten. */

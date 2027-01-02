@@ -6,7 +6,7 @@ import {sectionHead, kpis, venueInfo} from './parts.js';
 /** Aufmacher: Schlagzeile als Satz mit drei Fakten als schräge Marken. */
 export function leadBlock(story) {
   if (!story) return '';
-  return html`<section class="sec first lead-sec" aria-labelledby="g-lead"><p class="lead-k">${story.kicker}</p>
+  return html`<section class="sec first lead-sec" aria-labelledby="g-lead">${story.kicker === 'Vorschau' ? '' : html`<p class="lead-k">${story.kicker}</p>`}
     <h2 class="lead-h" id="g-lead">${story.headline}</h2>
     ${story.facts.length ? html`<ul class="lead-facts" aria-label="Fakten">${story.facts.map(f => html`<li class="lead-fact${f.hot ? ' hot' : ''}">${f.text}</li>`)}</ul>` : ''}</section>`;
 }

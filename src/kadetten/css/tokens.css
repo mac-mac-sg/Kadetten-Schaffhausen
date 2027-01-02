@@ -93,8 +93,8 @@
   /* Drei Kachelarten (Fokus, Zeile, Kennzahl): feste Masse, siehe docs/kadetten-app.md */
   --tile-h: 76px; --kn-h: 96px; --tile-pad: var(--s-4);
   /* Radien: Karte 12, Kachel, Bild und Eingabefeld 8, feine Balken 2, runde Zähler und «Zurück». Knöpfe und Chips haben keine Rundung.
-     Nur die Startseite: Spieltagskachel 32, Glasleiste 22, Knöpfe darin 15, Karten darunter 24, Marken 7. */
-  --r-card: 12px; --r-tile: 8px; --r-line: 2px; --r-round: 999px; --r-ctl: 0px; --r-hero: 12px; --r-plate: 32px; --r-soft: 24px; --r-tag: 7px; --r-glass: 22px; --r-bar: 15px;
+     Nur Startseite und Spielseite: Spieltagskachel 32, Glasleiste 22, Knöpfe darin 15, Karten darunter 24, übrige Knöpfe 11, Marken 7. */
+  --r-card: 12px; --r-tile: 8px; --r-line: 2px; --r-round: 999px; --r-ctl: 0px; --r-hero: 12px; --r-plate: 32px; --r-soft: 24px; --r-tag: 7px; --r-glass: 22px; --r-bar: 15px; --r-btn: 11px;
   --tap: 44px;
   --nav-h: 84px;
   --ease: cubic-bezier(.22, 1, .36, 1);

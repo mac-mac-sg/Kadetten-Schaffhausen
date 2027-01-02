@@ -107,7 +107,7 @@ test('Livetab zeigt Ereignisse, Statistik bleibt separat erreichbar', () => {
   assert.match(d.querySelector('.event-list').textContent, /Tor Kadetten/);
   assert.equal(d.querySelector('[aria-current="page"]').textContent.trim(), 'Live');
   assert.deepEqual(
-    [...d.querySelectorAll('.seg a')].map(a => a.textContent.trim()),
+    [...d.querySelectorAll('.tabs a')].map(a => a.textContent.trim()),
     ['Live', 'Statistik'],
     'keine doppelte Übersicht während des Spiels'
   );
@@ -192,7 +192,7 @@ test('Der Saisonrückblick steht in «Mein Bereich», nicht auf der Startseite; 
   const state = {data: {...data, games: [over]}};
   const end = doc(renderJetzt({...ctx, now: after, state}));
   assert.equal(end.querySelector('a.teaser'), null);
-  assert.match(end.querySelector('.match-score').textContent, /steht noch nicht im Spielplan/);
+  assert.match(end.querySelector('.plate-sec').textContent, /steht noch nicht im Spielplan/);
   const mein = doc(renderMein({...ctx, now: after, state}));
   assert.match(mein.querySelector('a.teaser[href="#/rueckblick"]').textContent, /Deine Saison ist da\./);
 });
